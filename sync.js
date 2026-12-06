@@ -40,16 +40,112 @@
   }
   // Voegt extern samen met wat NU lokaal staat en schrijft alleen weg als er iets verandert.
   function voegSamenLokaal(extern) {
+    detecteerNieuw();   // eigen nieuwe toets eerst in de meldingswachtrij, vóór er externe records bijkomen
     var lokaal = leesRes();
     if (lokaal === null) throw new Error("De lokale scores zijn onleesbaar – er is niets aangepast.");
     var samen = merge(lokaal, extern);
     var oud = JSON.stringify(lokaal), nieuw = JSON.stringify(samen);
+    onthoud(samen);     // binnengekomen via sync/import: nooit een melding
     if (oud !== nieuw) {
       if (lokaal.length) localStorage.setItem(BACKUP_KEY, oud);
       localStorage.setItem(RES_KEY, nieuw);
     }
     return { samen: samen, toegevoegd: samen.length - merge(lokaal, []).length };
   }
+
+  // ---------- pushmelding via ntfy ("Toets gedaan") ----------
+  // Instellingen gaan via de gist mee naar alle gekoppelde apparaten (nieuwste 'bijgewerkt' wint).
+  // Het topic staat alleen in localStorage en in de privé-gist, nooit in de bron.
+  var INST_KEY = "julian-toetsen-instellingen";   // {ntfy: "<topic>" | "", bijgewerkt: ISO}
+  var MELD_KEY = "julian-toetsen-meldingen";      // {wachtrij: [{k, tekst, tijd}], gemeld: [k]}
+  var NTFY = window.JT_NTFY_SERVER || "https://ntfy.sh";
+  var IS_TOETS = /\/Oefentoets\//i.test(decodeURIComponent(location.pathname));
+  function leesJson(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  function leesInst() { return leesJson(INST_KEY); }
+  function zetInst(i) { localStorage.setItem(INST_KEY, JSON.stringify(i)); meld(); }
+  function instTijd(i) { return (i && i.bijgewerkt) || ""; }
+  function nieuwsteInst(a, b) { return (Date.parse(instTijd(b)) || 0) > (Date.parse(instTijd(a)) || 0) ? b : (a || {}); }
+  function zetNtfy(aan) {
+    var topic = "";
+    if (aan) {
+      var abc = "abcdefghijkmnpqrstuvwxyz23456789", b = new Uint8Array(20);
+      crypto.getRandomValues(b); topic = "ot-";
+      for (var i = 0; i < 20; i++) topic += abc[b[i] & 31];
+    }
+    zetInst(Object.assign({}, leesInst(), { ntfy: topic, bijgewerkt: new Date().toISOString() }));
+    probeerSync();
+    return topic;
+  }
+  function meldSleutel(r) { return [r.vak, r.toets, r.datum].join("|"); }   // zonder score: zelf nakijken = geen 2e melding
+  function tekstVoor(r) {
+    var c = typeof r.cijfer === "number" ? r.cijfer.toFixed(1).replace(".", ",") : (r.cijfer || "?");
+    var d = Math.max(0, Math.round(r.duurSec || 0));
+    return (r.vak || "Toets") + ": " + c + " (" + r.score + "/" + r.max + ") in " + Math.floor(d / 60) + ":" + ("0" + d % 60).slice(-2);
+  }
+  var bekend = {};
+  function onthoud(lijst) { (lijst || []).forEach(function (r) { if (r && typeof r === "object") bekend[meldSleutel(r)] = 1; }); }
+  onthoud(leesRes());
+  // Alleen op een toetspagina: een record dat hier nieuw verschijnt, is op dít apparaat gemaakt.
+  function detecteerNieuw() {
+    if (!IS_TOETS) return;
+    var lijst = leesRes(); if (!lijst) return;
+    var m = leesJson(MELD_KEY), w = m.wachtrij || [], g = m.gemeld || [], erbij = false;
+    lijst.forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      var k = meldSleutel(r); if (bekend[k]) return; bekend[k] = 1;
+      if (g.indexOf(k) >= 0 || w.some(function (x) { return x.k === k; })) return;
+      w.push({ k: k, tekst: tekstVoor(r), tijd: new Date().toISOString() }); erbij = true;
+    });
+    if (erbij) { m.wachtrij = w.slice(-50); localStorage.setItem(MELD_KEY, JSON.stringify(m)); setTimeout(verstuurMeldingen, 0); }
+  }
+  if (IS_TOETS) {
+    // Inhaken op het opslaan door de toets zelf (synchroon, alleen in de wachtrij zetten; versturen gebeurt los).
+    var origSet = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      origSet.call(this, k, v);
+      if (this === window.localStorage && k === RES_KEY) { try { detecteerNieuw(); } catch (e) {} }
+    };
+    // Door een ander tabblad (bv. sync op de index) toegevoegd = niet hier gemaakt.
+    window.addEventListener("storage", function (e) { if (e.key === RES_KEY) onthoud(leesRes()); });
+  }
+  function stuur(topic, tekst, titel) {
+    return fetch(NTFY + "/" + encodeURIComponent(topic), { method: "POST", cache: "no-store", body: tekst,
+      headers: { "Title": titel || "Toets gedaan", "Tags": "white_check_mark" } })
+      .then(function (r) { return r.ok; }, function () { return false; });
+  }
+  var verzendt = false;
+  // Eén tabblad (de 'leider', via Web Locks) verstuurt; zo gaan meldingen nooit dubbel bij meerdere open tabbladen.
+  var leider = !(navigator.locks && navigator.locks.request);
+  if (!leider) navigator.locks.request("julian-toetsen-ntfy", function () {
+    leider = true; verstuurMeldingen(); return new Promise(function () {});
+  }).catch(function () { leider = true; });
+  window.addEventListener("storage", function (e) { if (e.key === MELD_KEY || e.key === INST_KEY) verstuurMeldingen(); });
+  async function verstuurMeldingen() {
+    if (!leider || verzendt || !navigator.onLine) return;
+    verzendt = true;
+    try {
+      for (var n = 0; n < 50; n++) {
+        var inst = leesInst(), m = leesJson(MELD_KEY), w = m.wachtrij || [], g = m.gemeld || [], nu = Date.now();
+        var vanaf = Date.parse(inst.bijgewerkt) || 0;
+        // Vervalt: al gemeld, ouder dan 7 dagen, of gemaakt vóór het (opnieuw) aan-/uitzetten.
+        var w2 = w.filter(function (x) { var t = Date.parse(x.tijd) || 0;
+          return g.indexOf(x.k) < 0 && nu - t < 7 * 864e5 && !(inst.ntfy && t < vanaf); });
+        if (w2.length !== w.length) { m.wachtrij = w2; localStorage.setItem(MELD_KEY, JSON.stringify(m)); }
+        if (!inst.ntfy) return;   // (nog) geen topic: wachtrij bewaren tot het via de gist binnenkomt
+        var item = w2.filter(function (x) { return !(x.bezig && nu - x.bezig < 30000); })[0];
+        if (!item) return;
+        item.bezig = nu; localStorage.setItem(MELD_KEY, JSON.stringify(m));   // ander tabblad slaat 'm dan over
+        var ok = await stuur(inst.ntfy, item.tekst);
+        m = leesJson(MELD_KEY);
+        m.wachtrij = (m.wachtrij || []).filter(function (x) { if (x.k === item.k && !ok) delete x.bezig; return !(ok && x.k === item.k); });
+        if (ok) m.gemeld = (m.gemeld || []).concat(item.k).slice(-500);
+        localStorage.setItem(MELD_KEY, JSON.stringify(m));
+        if (!ok) return;
+      }
+    } finally { verzendt = false; }
+  }
+  function ntfyInfo() { var t = leesInst().ntfy || ""; return { topic: t, url: t ? NTFY + "/" + t : "" }; }
+  function testMelding() { var t = leesInst().ntfy; return t ? stuur(t, "Meldingen werken! Je krijgt hier een bericht als er een toets is gedaan.", "Testmelding") : Promise.resolve(false); }
 
   // ---------- base64url + compressie ----------
   function b64u(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
@@ -143,7 +239,9 @@
     if (!f) return [];
     var txt = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
     var data = JSON.parse(txt || "{}");
-    return Array.isArray(data) ? data : (data.resultaten || []);
+    var lijst = Array.isArray(data) ? data : (data.resultaten || []);
+    lijst.instellingen = (!Array.isArray(data) && data.instellingen) || null;
+    return lijst;
   }
   // Bestaande sync-gists van dit account zoeken (nieuwste eerst), zodat een kaal token geen 2e gist maakt.
   async function zoekGists(c) {
@@ -157,8 +255,16 @@
     return gevonden.sort(function (a, b) { return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0); });
   }
   function gistInhoud(lijst) {
-    var o = {}; o[GIST_FILE] = { content: JSON.stringify({ versie: 1, bijgewerkt: new Date().toISOString(), resultaten: lijst }, null, 1) };
+    var data = { versie: 1, bijgewerkt: new Date().toISOString(), resultaten: lijst }, inst = leesInst();
+    if (instTijd(inst)) data.instellingen = inst;   // extra veld; oude clients lezen alleen 'resultaten'
+    var o = {}; o[GIST_FILE] = { content: JSON.stringify(data, null, 1) };
     return o;
+  }
+  // Nieuwste instellingen (lokaal of uit de gist) lokaal bewaren; true = de gist loopt achter.
+  function neemInst(vanGist) {
+    var lok = leesInst(), best = nieuwsteInst(lok, vanGist);
+    if (instTijd(best) !== instTijd(lok)) zetInst(best);
+    return instTijd(best) !== instTijd(vanGist);
   }
   var bezig = null, laatsteStart = 0;
   function sync() {
@@ -174,23 +280,28 @@
           var treffers = await zoekGists(c);
           if (treffers.length) {
             c.gistId = treffers[0].id;
-            for (var i = 1; i < treffers.length; i++) extra = merge(extra, await leesGist(c, treffers[i].id));   // andere gists: alleen lezen
+            for (var i = 1; i < treffers.length; i++) {   // andere gists: alleen lezen
+              var ander = await leesGist(c, treffers[i].id);
+              neemInst(ander.instellingen); extra = merge(extra, ander);
+            }
           }
         }
         if (c.gistId) hoofd = await leesGist(c, c.gistId);
+        var instAchter = neemInst(hoofd.instellingen);
         var uit = voegSamenLokaal(merge(hoofd, extra));
         var binnen = uit.toegevoegd;
         if (!c.gistId) {
           var nieuw = await api(c, "POST", "/gists", { description: GIST_DESC, public: false, files: gistInhoud(uit.samen) });
           c.gistId = nieuw.id;
-        } else if (JSON.stringify(uit.samen) !== JSON.stringify(merge(hoofd, []))) {
+        } else if (instAchter || JSON.stringify(uit.samen) !== JSON.stringify(merge(hoofd, []))) {
           // Schrijven en controleren: kwam er tegelijk een ander apparaat tussen, dan opnieuw samenvoegen (max 3x).
           await api(c, "PATCH", "/gists/" + c.gistId, { files: gistInhoud(uit.samen) });
           for (var poging = 0; poging < 3; poging++) {
             var opGist = await leesGist(c, c.gistId), ids = {};
             merge(opGist, []).forEach(function (r) { ids[r.id] = 1; });
             var lokaal = merge(leesRes() || [], []);
-            if (lokaal.every(function (r) { return ids[r.id]; })) break;
+            var instMist = neemInst(opGist.instellingen);
+            if (!instMist && lokaal.every(function (r) { return ids[r.id]; })) break;
             uit = voegSamenLokaal(opGist); binnen += uit.toegevoegd;
             await api(c, "PATCH", "/gists/" + c.gistId, { files: gistInhoud(uit.samen) });
           }
@@ -198,6 +309,7 @@
         c = Object.assign(leesCfg(), { gistId: c.gistId, laatst: new Date().toISOString(), fout: "" });
         schrijfCfg(c);
         laatsteWaarde = localStorage.getItem(RES_KEY);
+        setTimeout(verstuurMeldingen, 0);   // topic kan net binnengekomen zijn
         return { ok: true, binnen: binnen, totaal: uit.samen.length };
       } catch (e) {
         schrijfCfg(Object.assign(leesCfg(), { fout: foutTekst(e), foutTijd: new Date().toISOString() }));
@@ -217,6 +329,8 @@
     if (v !== laatsteWaarde) { laatsteWaarde = v; probeerSync(); }
   }, 2000);
   window.addEventListener("online", probeerSync);
+  window.addEventListener("online", verstuurMeldingen);
+  setTimeout(verstuurMeldingen, 0);   // wachtrij van een eerdere (offline) toets
   // Terug uit de achtergrond (iPhone-app!) of uit de bfcache: ophalen, hooguit eens per ~30 s.
   function ophalen() {
     if (document.visibilityState === "hidden" || Date.now() - laatsteStart < 30000) return;
@@ -335,5 +449,6 @@
   })();
 
   window.JTSync = { merge: merge, sync: sync, status: status, koppel: koppel, ontkoppel: ontkoppel, koppelCode: koppelCode,
-    exportCode: exportCode, importeer: importeer, deelUrl: deelUrl, qrSvg: QR.svg, qrMatrix: QR.matrix, RES_KEY: RES_KEY };
+    exportCode: exportCode, importeer: importeer, deelUrl: deelUrl, qrSvg: QR.svg, qrMatrix: QR.matrix, RES_KEY: RES_KEY,
+    ntfy: ntfyInfo, zetNtfy: zetNtfy, testMelding: testMelding };
 })();

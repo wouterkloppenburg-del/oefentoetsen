@@ -88,6 +88,13 @@
   #sync summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
   .syncstatus { margin:0; font-size:.92rem; }
   .syncstatus.fout { color:var(--rood); }
+  #ntfy .knoppen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  #ntfy button { min-height:40px; }
+  #ntfy button.licht { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; }
+  #ntfy .paneel { background:var(--bg); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  #ntfy .paneel p { margin:0 0 8px; font-size:.9rem; overflow-wrap:anywhere; }
+  #ntfy .qrvak { text-align:center; margin:6px 0; }
+  #ntfy svg.qr { max-width:100%; height:auto; }
   .koppelbanner { border:3px solid var(--oranje); background:#fff6ea; margin-bottom:18px; }
   .koppelbanner h2 { margin-top:0; }
   .koppelbanner .knoppen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; }
@@ -156,6 +163,21 @@
         <div class="knoppen"><button type="button" id="importDoe">Samenvoegen</button></div>
       </div>
     </details>
+  </section>
+  <section class="card" id="ntfy" style="margin-top:18px">
+    <h2>🔔 Melding als er een toets is gedaan</h2>
+    <p id="ntfyStatus" class="syncstatus">Meldingen staan uit.</p>
+    <div class="knoppen">
+      <button type="button" id="ntfyAan">Meldingen aanzetten</button>
+      <button type="button" id="ntfyTest" class="licht" hidden>Testmelding</button>
+      <button type="button" id="ntfyUit" class="licht" hidden>Uitzetten</button>
+    </div>
+    <div id="ntfyPaneel" class="paneel" hidden>
+      <p>Installeer de gratis app <b>ntfy</b> (geen account nodig), tik op <b>+</b> en abonneer je op dit onderwerp. Of scan de QR-code of open de link. Je krijgt dan een pushmelding (vak, cijfer en tijd) zodra er op een gekoppeld apparaat een toets is ingeleverd. Houd het onderwerp geheim.</p>
+      <p>Onderwerp: <code id="ntfyTopic"></code></p>
+      <div class="qrvak" id="ntfyQr"></div>
+      <p><a id="ntfyLink" target="_blank" rel="noopener"></a></p>
+    </div>
   </section>
   <div id="geenManifest" class="card" style="display:none">
     ⚠️ <b>toetsen.js</b> ontbreekt. Draai <code>update-manifest.ps1</code> in deze map.
@@ -465,7 +487,24 @@ if (S) {
   $("kopieerExport").onclick = () => kopieer("exportTekst");
   $("importKnop").onclick = () => { const p = $("paneelImport"); p.hidden = !p.hidden; $("paneelExport").hidden = true; };
   $("importDoe").onclick = async () => { if (await importeerCode($("importInvoer").value)) $("importInvoer").value = ""; };
-  window.addEventListener("jt-sync", () => { herrender(); toonSync(); });
+  window.addEventListener("jt-sync", () => { herrender(); toonSync(); toonNtfy(); });
+  function toonNtfy(){
+    const n = S.ntfy(), aan = !!n.topic;
+    $("ntfyStatus").textContent = aan
+      ? "✅ Meldingen staan aan" + (S.status().gekoppeld ? " voor alle gekoppelde apparaten." : " – alleen voor toetsen op dit apparaat (sync is niet ingesteld).")
+      : "Meldingen staan uit.";
+    $("ntfyAan").hidden = aan; $("ntfyTest").hidden = !aan; $("ntfyUit").hidden = !aan;
+    if (!aan) { $("ntfyPaneel").hidden = true; return; }
+    if ($("ntfyTopic").textContent !== n.topic) {
+      $("ntfyTopic").textContent = n.topic; $("ntfyLink").href = n.url; $("ntfyLink").textContent = n.url;
+      $("ntfyQr").innerHTML = S.qrSvg(n.url, 200);
+    }
+    $("ntfyPaneel").hidden = false;
+  }
+  $("ntfyAan").onclick = () => { S.zetNtfy(true); toonNtfy(); toonMelding("🔔 Meldingen aan – abonneer je in de ntfy-app"); };
+  $("ntfyUit").onclick = () => { if (confirm("Meldingen uitzetten (op alle gekoppelde apparaten)?")) { S.zetNtfy(false); toonNtfy(); toonMelding("🔕 Meldingen uit"); } };
+  $("ntfyTest").onclick = async () => { toonMelding(await S.testMelding() ? "📨 Testmelding verstuurd" : "⚠️ Testmelding mislukt – ben je online?"); };
+  toonNtfy();
   toonSync();
   // Link uit een gescande QR-code: #koppel=… of #import=…
   function verwerkHash(){
@@ -481,7 +520,7 @@ if (S) {
   else if (S.status().ingesteld && navigator.onLine) {
     S.sync().then(() => { herrender(); toonSync(); });
   }
-} else toonSync();
+} else { toonSync(); $("ntfy").style.display = "none"; }
 </script>
 </body>
 </html>
