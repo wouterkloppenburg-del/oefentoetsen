@@ -4,12 +4,13 @@
  * - Bij installeren worden index, toetsen.js, sync.js en alle toetsen uit toetsen.js vooraf gecachet.
  * Wijzigt toetsen.js (nieuwe toets), dan ziet de browser dat via importScripts en installeert hij opnieuw.
  */
-var CACHE = "toetsweek-v1";
+var CACHE = "toetsweek-v2";
 self.window = self;
 try { importScripts("toetsen.js"); } catch (e) {}
 
 function kernUrls() {
-  var l = ["./", "index.html", "toetsen.js", "sync.js"];
+  var l = ["./", "index.html", "toetsen.js", "sync.js", "manifest.webmanifest", "favicon.ico",
+    "icons/icon.svg", "icons/favicon-32.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png"];
   (self.TOETSEN || []).forEach(function (t) { l.push(encodeURI(t.pad)); });
   return l.map(function (u) { return new URL(u, self.registration.scope).href; });
 }
