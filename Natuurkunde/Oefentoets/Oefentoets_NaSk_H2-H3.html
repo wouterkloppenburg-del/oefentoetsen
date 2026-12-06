@@ -40,6 +40,19 @@
   .hidden { display:none; }
   .hint { color:#555; font-size:.9rem; }
   svg text { font-family: Arial, sans-serif; }
+  svg { max-width:100%; height:auto; }
+  .tables > * { max-width:100%; overflow-x:auto; }
+  .timeup { background:#fdecea; border-left:5px solid var(--red); font-weight:bold; }
+  .q h3 span, label.opt, .feedback { overflow-wrap:anywhere; }
+  @media (max-width:480px) {
+    header { flex-wrap:wrap; gap:6px; padding:8px 10px; }
+    header h1 { font-size:.95rem; flex:1 1 100%; order:3; }
+    main { padding:0 8px 60px; margin-top:12px; }
+    .card { padding:14px 12px; }
+    input[type=text] { width:100%; max-width:100%; margin-bottom:6px; }
+    select { max-width:100%; }
+    td, th { padding:3px 5px; }
+  }
 </style>
 </head>
 <body>
@@ -56,7 +69,7 @@
     <ul>
       <li>Je hebt <b>30 minuten</b>. Als de tijd op is, wordt de toets automatisch ingeleverd.</li>
       <li>Gebruik een rekenmachine en kladpapier. Schrijf bij rekenvragen eerst <i>gegeven – gevraagd – formule – uitwerking</i> op je kladpapier.</li>
-      <li>Decimalen mag je met een komma of punt typen (bijv. 2,7 of 2.7).</li>
+      <li>Decimalen mag je met een komma of punt typen (bijv. 2,7 of 2.7). Let op: een punt met precies drie cijfers erachter telt als duizendtal (2.500 = 2500).</li>
       <li>Kies bij rekenvragen ook de juiste <b>eenheid</b> – anders kost dat een punt.</li>
       <li>Onderaan de pagina staan tabellen met dichtheden en smelt-/kookpunten.</li>
       <li>De volgorde van de meerkeuze-antwoorden verandert elke keer, dus je kunt de toets vaker maken.</li>
@@ -172,24 +185,11 @@ const QUESTIONS = [
   bron:"§2.2 Mengsels, blz. 42 (concentratie in mg/L)"},
 
  {sec:"Deel B – Massa, volume en dichtheid (§2.3 en §2.4)"},
- {type:"num", pts:1, q:"Reken om: 2,5 L = … cm³",
-  value:2500, tol:0, expl:"1 L = 1 dm³ = 1000 cm³, dus 2,5 × 1000 = <b>2500 cm³</b>.",
-  onderwerp:"Volume en eenheden",
-  bron:"§2.3 Massa en volume, blz. 49"},
- {type:"num", pts:1, q:"Reken om: 350 g = … kg",
-  value:0.35, tol:0.0001, expl:"1 kg = 1000 g, dus 350 : 1000 = <b>0,35 kg</b>.",
-  onderwerp:"Massa en gewicht",
-  bron:"§2.3 Massa en volume, blz. 48"},
  {type:"mc", pts:1, q:"Een maansteen heeft op aarde een massa van 213 g. Wat is de massa van deze steen op de maan?",
   options:["Ook 213 g, want massa is een maat voor de hoeveelheid stof","Minder dan 213 g, want op de maan is de zwaartekracht kleiner","Meer dan 213 g, want op de maan is de zwaartekracht groter","0 g, want op de maan is alles gewichtloos"],
   expl:"Massa is een maat voor de hoeveelheid stof en verandert niet. Het <b>gewicht</b> hangt wel af van de zwaartekracht.",
   onderwerp:"Massa en gewicht",
   bron:"§2.3 Massa en volume, blz. 48 (massa en gewicht)"},
- {type:"num", pts:2, q:"Je doet 45 mL water in een maatcilinder. Je laat er een steentje in zakken. Het water staat nu op 63 mL. Wat is het volume van het steentje?",
-  value:18, tol:0, units:["cm³","mL","g","dm³"], unitAlso:["mL"],
-  expl:"Onderdompelmethode: eindstand − beginstand = 63 − 45 = <b>18 mL = 18 cm³</b>.",
-  onderwerp:"Volume meten",
-  bron:"§2.3 Massa en volume, blz. 49–50 (onderdompelmethode)"},
  {type:"num", pts:2, q:"Een metalen blokje is 4,0 cm lang, 2,5 cm breed en 3,0 cm hoog. De massa is 81 g. Bereken de dichtheid.",
   value:2.7, tol:0.05, units:["g/cm³","kg","cm³","g"],
   expl:"V = l · b · h = 4,0 · 2,5 · 3,0 = 30 cm³. ρ = m / V = 81 / 30 = <b>2,7 g/cm³</b>.",
@@ -200,11 +200,6 @@ const QUESTIONS = [
   expl:"2,7 g/cm³ hoort bij aluminium. Dichtheid is een stofeigenschap.",
   onderwerp:"Dichtheid",
   bron:"§2.4 Dichtheid, blz. 57 (tabel 1)"},
- {type:"num", pts:2, q:"Een ring heeft een massa van 12,6 g en een volume van 1,2 cm³. De verkoper zegt dat hij van zuiver goud is. Bereken de dichtheid van de ring.",
-  value:10.5, tol:0.05, units:["g/cm³","g","cm³","kg/m"],
-  expl:"ρ = m / V = 12,6 / 1,2 = <b>10,5 g/cm³</b>. Goud heeft 19,3 g/cm³, dus de ring is <b>niet</b> van zuiver goud (10,5 g/cm³ hoort bij zilver).",
-  onderwerp:"Dichtheid",
-  bron:"§2.4 Dichtheid, blz. 57–58 (tabel 1 en voorbeeldopdracht armband)"},
  {type:"num", pts:2, q:"In een maatcilinder staat 40 mL water. Je laat er een stukje metaal met een massa van 79 g in zakken. Het water staat nu op 50 mL. Bereken de dichtheid van het metaal.",
   value:7.9, tol:0.05, units:["g/cm³","g","cm³","mL"],
   expl:"V = 50 − 40 = 10 mL = 10 cm³. ρ = m / V = 79 / 10 = <b>7,9 g/cm³</b> (dat is ijzer).",
@@ -267,8 +262,8 @@ const QUESTIONS = [
   onderwerp:"Water: een uitzondering",
   bron:"§3.3 Faseovergangen, blz. 100–101 (water: een uitzondering)"},
  {type:"num", pts:2, q:"Je zet een fles met 1,5 dm³ water van 0 °C in de vriezer. Het volume neemt bij het bevriezen met ongeveer 10% toe. Hoe groot is het volume van het ijs?",
-  value:1.65, tol:0.02, units:["dm³","kg","g","mL"], unitAlso:["L"],
-  expl:"10% van 1,5 dm³ = 0,15 dm³. 1,5 + 0,15 = <b>1,65 dm³</b>. (Boek: 1 dm³ water wordt ongeveer 1,1 dm³ ijs.)",
+  value:1.65, tol:0.02, units:["dm³","L","mL","kg","g"], unitAlso:["L"], alt:[{value:1650, tol:20, unit:"mL"}],
+  expl:"10% van 1,5 dm³ = 0,15 dm³. 1,5 + 0,15 = <b>1,65 dm³</b> (= 1,65 L = 1650 mL). (Boek: 1 dm³ water wordt ongeveer 1,1 dm³ ijs.)",
   onderwerp:"Water: een uitzondering",
   bron:"§3.3 Faseovergangen, blz. 101"},
 
@@ -326,7 +321,13 @@ let remaining = DURATION, timerId = null, submitted = false;
 const form = document.getElementById('quiz');
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const norm = s => s.trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!]$/,'');
-const parseNum = s => { s = s.trim().replace(/\s/g,'').replace(',', '.'); return s==='' || isNaN(Number(s)) ? null : Number(s); };
+const parseNum = s => {
+  s = s.trim().replace(/\s/g,'');
+  // punt gevolgd door precies 3 cijfers = duizendtalscheiding (2.500 = 2500)
+  if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g,'');
+  s = s.replace(',', '.');
+  return s==='' || isNaN(Number(s)) ? null : Number(s);
+};
 const fmt = n => String(n).replace('.', ',');
 
 function build() {
@@ -368,7 +369,7 @@ function saveResult(score, max, cijfer, duurSec, onderwerpen) {
 
 function grade() {
   if (submitted) return; submitted = true;
-  clearInterval(timerId);
+  clearInterval(timerId); clearState();
   let score = 0, max = 0;
   const perTopic = {};
   QUESTIONS.forEach((q, idx) => {
@@ -384,13 +385,17 @@ function grade() {
       div.querySelectorAll('label.opt').forEach((l,i)=>{ if(i===goodIdx) l.style.background='#e5f5ec'; else if(sel && Number(sel.value)===i) l.style.background='#fdecea'; });
     } else if (q.type==='num') {
       const v = parseNum(form[`a${idx}`].value);
-      const valOk = v!==null && Math.abs(v - q.value) <= q.tol + 1e-9;
+      const u = q.units ? form[`u${idx}`].value : '';
+      let valOk = v!==null && Math.abs(v - q.value) <= q.tol + 1e-9;
       let unitOk = true;
       if (q.units) {
-        const u = form[`u${idx}`].value;
         const okUnits = [q.units[0], ...(q.unitAlso||[])].map(x=>x.trim());
         unitOk = okUnits.includes(u);
       }
+      // alternatieve juiste combinatie getal + eenheid (bijv. 1650 mL)
+      (q.alt||[]).forEach(a => {
+        if (v!==null && Math.abs(v - a.value) <= a.tol + 1e-9 && (!valOk || !unitOk)) { valOk = true; unitOk = (u === a.unit); }
+      });
       if (valOk && unitOk) got = q.pts;
       else if (valOk && !unitOk) got = Math.max(q.pts-1, 0);
       correct = fmt(q.value) + (q.units ? ' ' + q.units[0].trim() : '');
@@ -407,6 +412,7 @@ function grade() {
     fb.innerHTML = `<b>${got===q.pts?'✔ Goed':got>0?'◐ Deels goed':'✘ Fout'} – ${got}/${q.pts} p.</b> Juiste antwoord: <b>${correct}</b><br>${q.expl}<br><i class="bron">Bron: ${q.bron}</i>`;
   });
   const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  if (endTime) remaining = Math.max(0, Math.ceil((endTime - Date.now())/1000));
   const used = DURATION - remaining, mm = Math.floor(used/60), ss = used%60;
   saveResult(score, max, cijfer, Math.min(DURATION, used), Object.values(perTopic));
   const res = document.getElementById('result');
@@ -420,21 +426,72 @@ function grade() {
   res.scrollIntoView({behavior:'smooth'});
 }
 
+const STATE_KEY = 'nask-h2h3-state';
+let endTime = null;
+function saveState() {
+  if (submitted || !endTime) return;
+  try {
+    const answers = {};
+    form.querySelectorAll('input[type=text], select').forEach(el => answers[el.name] = el.value);
+    form.querySelectorAll('input[type=radio]:checked').forEach(el => answers[el.name] = el.value);
+    const order = {};
+    QUESTIONS.forEach((q, idx) => { if (q.shown || q.shownUnits) order[idx] = {shown:q.shown, shownUnits:q.shownUnits}; });
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({endTime, answers, order}));
+  } catch (e) {}
+}
+function clearState() { try { sessionStorage.removeItem(STATE_KEY); } catch (e) {} }
+
 function tick() {
-  remaining--;
+  if (submitted) return;
+  remaining = Math.max(0, Math.ceil((endTime - Date.now())/1000));
   const t = document.getElementById('timer');
-  const m = Math.floor(Math.max(remaining,0)/60), s = Math.max(remaining,0)%60;
+  const m = Math.floor(remaining/60), s = remaining%60;
   t.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   t.className = remaining <= 60 ? 'danger' : remaining <= 300 ? 'warn' : '';
-  if (remaining <= 0) { alert('De tijd is om! Je toets wordt nu ingeleverd.'); grade(); }
+  if (remaining <= 0) {
+    grade();
+    const msg = document.createElement('div');
+    msg.className = 'card timeup';
+    msg.textContent = 'De tijd is om! Je toets is automatisch ingeleverd en je resultaat is opgeslagen.';
+    const res = document.getElementById('result');
+    res.insertBefore(msg, res.firstChild);
+  }
 }
 
-document.getElementById('startBtn').onclick = () => {
+function startQuiz(state) {
   build();
+  if (state) {
+    Object.entries(state.order||{}).forEach(([idx,o]) => {
+      const q = QUESTIONS[idx]; const div = document.getElementById('q'+idx);
+      if (o.shown) { q.shown = o.shown; div.querySelectorAll('label.opt').forEach((l,i)=>{ l.lastChild.textContent = ` ${'ABCD'[i]}. ${o.shown[i]}`; }); }
+      if (o.shownUnits) { q.shownUnits = o.shownUnits; const sel = div.querySelector('select'); sel.innerHTML = `<option value="">eenheid…</option>` + o.shownUnits.map(u=>`<option>${u.trim()}</option>`).join(''); }
+    });
+    Object.entries(state.answers||{}).forEach(([name,val]) => {
+      const els = form.querySelectorAll(`[name="${name}"]`);
+      els.forEach(el => { if (el.type==='radio') el.checked = (el.value===val); else el.value = val; });
+    });
+  }
+  endTime = state ? state.endTime : Date.now() + DURATION*1000;
   document.getElementById('start').classList.add('hidden');
   ['quiz','tablesCard','submitWrap'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
-  timerId = setInterval(tick, 1000);
-};
+  saveState();
+  form.addEventListener('input', saveState);
+  form.addEventListener('change', saveState);
+  tick();
+  if (!submitted) timerId = setInterval(tick, 1000);
+}
+
+document.getElementById('startBtn').onclick = () => startQuiz(null);
+document.addEventListener('visibilitychange', () => { if (endTime && !submitted) tick(); });
+window.addEventListener('beforeunload', e => {
+  if (endTime && !submitted) { saveState(); e.preventDefault(); e.returnValue = ''; }
+});
+(function restore() {
+  try {
+    const st = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null');
+    if (st && st.endTime) startQuiz(st);
+  } catch (e) {}
+})();
 document.getElementById('submitBtn').onclick = () => {
   if (confirm('Weet je zeker dat je wilt inleveren?')) grade();
 };

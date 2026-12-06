@@ -5,21 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oefentoets Beeldende vorming – Materialen &amp; Compositie</title>
 <style>
-  body { font-family: Segoe UI, Arial, sans-serif; background:#f4f1ea; margin:0; color:#222; }
-  header { position:sticky; top:0; background:#5b3a8c; color:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
-  header h1 { font-size:1.1em; margin:0; }
+  * { box-sizing:border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; background:#f4f1ea; margin:0; color:#222; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; background:#5b3a8c; color:#fff; padding:8px 16px; display:flex; gap:10px; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+  header h1 { font-size:1.1em; margin:0; flex:1; min-width:0; }
   #timer { font-size:1.6em; font-weight:bold; font-variant-numeric:tabular-nums; background:#fff; color:#5b3a8c; padding:2px 12px; border-radius:6px; }
-  #timer.warn { color:#c00; }
-  main { max-width:820px; margin:20px auto; padding:0 15px 60px; }
-  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 20px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  #timer.warn { color:#e07000; }
+  #timer.crit { color:#fff; background:#c00; }
+  main { max-width:820px; margin:20px auto; padding:0 12px 60px; }
+  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 18px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
   h2 { color:#5b3a8c; border-bottom:2px solid #5b3a8c; padding-bottom:4px; }
   .q .nr { font-weight:bold; color:#5b3a8c; }
-  .q .pts { float:right; font-size:.85em; color:#777; }
-  .q label { display:block; padding:4px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
+  .q label { display:block; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
   .q label:hover { background:#f0ebf7; }
-  .q input[type=text] { padding:6px; font-size:1em; width:260px; border:1px solid #aaa; border-radius:4px; }
-  table.match td { padding:4px 8px; vertical-align:middle; }
-  select { padding:4px; font-size:.95em; }
+  .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:300px; border:1px solid #aaa; border-radius:4px; }
+  table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.match td { padding:4px 6px; vertical-align:middle; }
+  table.match td:first-child { width:40%; }
+  table.match td.mfb { width:30%; }
+  table.match select { width:100%; max-width:100%; }
+  select { padding:6px; font-size:.95em; min-height:40px; }
   .q.good { border-left:6px solid #2a9d2a; }
   .q.bad { border-left:6px solid #d33; }
   .q.part { border-left:6px solid #e0a000; }
@@ -29,26 +36,37 @@
   .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
   .correct-opt { background:#dff3df; }
   .wrong-opt { background:#f8dada; }
-  button { background:#5b3a8c; color:#fff; border:none; padding:10px 22px; font-size:1em; border-radius:6px; cursor:pointer; }
+  button { background:#5b3a8c; color:#fff; border:none; padding:12px 22px; font-size:1em; border-radius:6px; cursor:pointer; min-height:44px; }
   button:disabled { background:#999; cursor:default; }
   #result { display:none; font-size:1.1em; }
   #result .big { font-size:1.8em; font-weight:bold; color:#5b3a8c; }
+  .hidden { display:none; }
+  @media (max-width:600px) {
+    header { padding:6px 10px; }
+    header h1 { font-size:.95em; }
+    header h1 .lang { display:none; }
+    #timer { font-size:1.3em; padding:2px 8px; }
+    table.match, table.match tbody, table.match tr, table.match td { display:block; width:100% !important; }
+    table.match tr { padding:6px 0; border-bottom:1px solid #eee; }
+    #result .big { font-size:1.4em; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <a href="../../index.html" style="color:#fff;text-decoration:none;font-weight:bold;margin-right:12px;white-space:nowrap">← Overzicht</a>
-  <h1>Oefentoets Beeldende vorming – klas 2 – Materialen &amp; Compositie</h1>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Beeldende vorming<span class="lang"> – klas 2 – Materialen &amp; Compositie</span></h1>
   <div id="timer">30:00</div>
 </header>
 <main>
   <div class="intro">
-    <p><b>Naam:</b> Julian &nbsp;|&nbsp; <b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Theorie-BV (tekenmaterialen en compositie)</p>
-    <p>Beantwoord alle vragen. Bij invulvragen maken hoofdletters en spaties niet uit. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score en de juiste antwoorden.</p>
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Theorie-BV (tekenmaterialen en compositie)</p>
+    <p>Beantwoord alle vragen. Bij invulvragen maken hoofdletters en spaties niet uit. De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden en de bron in de lesstof.</p>
+    <p id="startWrap"><button id="startBtn" type="button">Start de toets</button></p>
   </div>
   <div id="result"></div>
-  <form id="quiz" onsubmit="return false;"></form>
-  <p><button id="submitBtn" type="button">Inleveren</button></p>
+  <form id="quiz" class="hidden" onsubmit="return false;"></form>
+  <p id="submitWrap" class="hidden"><button id="submitBtn" type="button">Inleveren</button></p>
 </main>
 
 <script>
@@ -58,7 +76,7 @@ const QUESTIONS = [
     options:["Huizen, kleding of 3D-kunstwerken","Alleen tekeningen","Alleen drukwerk","Verf en inkt"], answer:0 },
   { type:"mc", q:"Waar is de stift van een potlood van gemaakt?", onderwerp:"Potlood", src:"Potlood",
     options:["Klei en grafiet","Verbrand hout","Pigment en olie","Lood en was"], answer:0 },
-  { type:"mc", q:"Een potlood met meer grafiet (B) geeft een lijn die ?", onderwerp:"Potlood", src:"Potlood",
+  { type:"mc", q:"Een potlood met meer grafiet (B) geeft een lijn die …", onderwerp:"Potlood", src:"Potlood",
     options:["zachter en donkerder is","harder en lichter is","harder en donkerder is","zachter en lichter is"], answer:0 },
   { type:"fill", q:"Welke letter staat op een potlood met meer klei, dat een hardere en lichtere lijn geeft?", onderwerp:"Potlood", src:"Potlood",
     accept:["H"], show:"H" },
@@ -66,30 +84,30 @@ const QUESTIONS = [
     options:["Grijze potloden en aquarelpotloden","Grafietpotloden en houtskoolpotloden","Inktpotloden en verfpotloden","Waspotloden en krijtpotloden"], answer:0 },
   { type:"mc", q:"Waar bestaat houtskool uit?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Verbrand hout","Geperst grafiet","Gedroogde inkt","Klei met kleurstof"], answer:0 },
-  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (??n werkwoord)", onderwerp:"Houtskool", src:"Houtskool",
+  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (één werkwoord)", onderwerp:"Houtskool", src:"Houtskool",
     accept:["fixeren","fixeer","gefixeerd","fixeert"], show:"fixeren (de tekening moet gefixeerd worden)" },
   { type:"mc", q:"Wat is een typische eigenschap van houtskool?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Het is zacht en geeft heel erg af","Het is hard en geeft niet af","Het is waterdicht","Het lost op in water"], answer:0 },
   { type:"mc", q:"Welke techniek kun je volgens de theorie met houtskool toepassen?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Uitwrijven","Etsen","Boetseren","Weven"], answer:0 },
-  { type:"fill", q:"Wat is de bekendste soort inkt? (? inkt)", onderwerp:"Inkt", src:"Inkt",
+  { type:"fill", q:"Wat is de bekendste soort inkt? (… inkt)", onderwerp:"Inkt", src:"Inkt",
     accept:["oost-indische","oostindische","oost indische","oost-indische inkt","oostindische inkt","oost indische inkt"], show:"Oost-Indische inkt" },
-  { type:"mc", q:"Inkt is ?", onderwerp:"Inkt", src:"Inkt",
+  { type:"mc", q:"Inkt is …", onderwerp:"Inkt", src:"Inkt",
     options:["een oplossing van kleurstof in water","verbrand hout","een mengsel van klei en grafiet","een natuurlijk materiaal dat je kunt snijden en plakken"], answer:0 },
   { type:"mc", q:"Welke verfsoorten gebruik je in de beeldende kunst volgens de theorie?", onderwerp:"Verf", src:"Verf",
     options:["Verf op waterbasis en op oliebasis","Alleen verf op oliebasis","Verf op grafietbasis en kleibasis","Alleen verf op waterbasis"], answer:0 },
-  { type:"fill", q:"Verf kan transparant of ? gebruikt worden. Vul het ontbrekende woord in.", onderwerp:"Verf", src:"Verf",
+  { type:"fill", q:"Verf kan transparant of … gebruikt worden. Vul het ontbrekende woord in.", onderwerp:"Verf", src:"Verf",
     accept:["dekkend","dekend"], show:"dekkend" },
-  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cNatuurlijk materiaal dat je kunt snijden, kleuren of plakken\u201d?", onderwerp:"Papier", src:"Papier",
-    options:["Papier", "Houtskool", "Inkt", "Verf"], answer:0 },
-  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cStift in een houten omhulsel\u201d?", onderwerp:"Potlood", src:"Potlood",
-    options:["Potlood", "Houtskool", "Inkt", "Papier"], answer:0 },
-  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cVerbrand hout dat erg afgeeft\u201d?", onderwerp:"Houtskool", src:"Houtskool",
-    options:["Houtskool", "Potlood", "Verf", "Papier"], answer:0 },
-  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cKleurstof in water, gebruik je met pen of penseel\u201d?", onderwerp:"Inkt", src:"Inkt",
-    options:["Inkt", "Houtskool", "Potlood", "Papier"], answer:0 },
-  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cPigment op water- of oliebasis\u201d?", onderwerp:"Verf", src:"Verf",
-    options:["Verf", "Potlood", "Houtskool", "Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: “Natuurlijk materiaal dat je kunt snijden, kleuren of plakken”?", onderwerp:"Papier", src:"Papier",
+    options:["Papier","Houtskool","Inkt","Verf"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: “Stift in een houten omhulsel”?", onderwerp:"Potlood", src:"Potlood",
+    options:["Potlood","Houtskool","Inkt","Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: “Verbrand hout dat erg afgeeft”?", onderwerp:"Houtskool", src:"Houtskool",
+    options:["Houtskool","Potlood","Verf","Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: “Kleurstof in water, gebruik je met pen of penseel”?", onderwerp:"Inkt", src:"Inkt",
+    options:["Inkt","Houtskool","Potlood","Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: “Pigment op water- of oliebasis”?", onderwerp:"Verf", src:"Verf",
+    options:["Verf","Potlood","Houtskool","Papier"], answer:0 },
 
   { section: "B. Compositie" },
   { type:"fill", q:"Compositie is de manier waarop vormen en figuren georganiseerd worden in een ruimte. Welk ander woord gebruik je ook voor compositie?", onderwerp:"Compositie", src:"Compositie",
@@ -108,7 +126,7 @@ const QUESTIONS = [
     accept:["diagonale lijnen","diagonaal","diagonale","diagonalen","diagonale lijn"], show:"diagonale lijnen" },
   { type:"mc", q:"In een kunstwerk staan alle onderdelen in de vorm van een ovaal opgesteld. Welke compositie is dit?", onderwerp:"Compositie grondvormen", src:"Cirkel compositie",
     options:["Cirkelcompositie","Centrale compositie","Overall compositie","Driehoekscompositie"], answer:0 },
-  { type:"fill", q:"Een driehoekscompositie noem je ook wel een ? compositie.", onderwerp:"Compositie grondvormen", src:"Driehoekcompositie",
+  { type:"fill", q:"Een driehoekscompositie noem je ook wel een … compositie.", onderwerp:"Compositie grondvormen", src:"Driehoekcompositie",
     accept:["piramidale","piramidale compositie","pyramidale"], show:"piramidale compositie" },
   { type:"mc", q:"Wat gebeurt er met het deel dat je ziet bij een uitsnede?", onderwerp:"Uitsnede", src:"Uitsnede",
     options:["Het wordt sterker","Het wordt zwakker","Het wordt onzichtbaar","Er verandert niets"], answer:0 },
@@ -120,7 +138,7 @@ const QUESTIONS = [
     options:["Een rustig karakter","Een onrustig en beweeglijk karakter","Een donker karakter","Een driedimensionaal karakter"], answer:0 },
   { type:"mc", q:"Welk karakter geeft een asymmetrische compositie?", onderwerp:"Symmetrie en asymmetrie", src:"Asymmetrische compositie",
     options:["Onrustig en beweeglijk","Rustig en stil","Statisch","Gelijkwaardig zonder aandachtspunt"], answer:0 },
-  { type:"fill", q:"Hoe noem je een compositie die 'niet bewegelijk' is?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie",
+  { type:"fill", q:"Hoe noem je een compositie die ‘niet bewegelijk’ is?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie",
     accept:["statisch","statische","statische compositie"], show:"statische compositie" },
   { type:"match", q:"Is de compositie statisch of dynamisch?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie en Dynamische compositie",
     options:["Statisch","Dynamisch"],
@@ -140,7 +158,8 @@ const QUESTIONS = [
 ];
 
 const TIME_LIMIT = 30 * 60;
-let submitted = false;
+const STATE_KEY = "toetsstate:" + location.pathname;
+let submitted = false, started = false, eind = 0, timerId = null, timeLeft = TIME_LIMIT;
 
 function perOnderwerp(){
   const m = new Map();
@@ -162,32 +181,59 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.flo
 function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,""); }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch(e){ return null; } }
+function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
+function saveState(){
+  if(!started || submitted) return;
+  const st = { eind, orders:{}, answers:{} };
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    st.orders[i] = { order:q.order, rows:q.rows, opts:q.opts };
+    if(q.type==="mc"){ const sel = form.querySelector(`input[name=q${i}]:checked`); if(sel) st.answers[i] = +sel.value; }
+    else if(q.type==="fill"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
+    else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
+  });
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e){}
+}
+
 const form = document.getElementById("quiz");
-let n = 0, html = "";
-QUESTIONS.forEach((q,i)=>{
-  if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
-  n++; q.nr = n; q.idx = i;
-  q.points = q.type==="match" ? q.pairs.length : 1;
-  html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span> ${esc(q.q)}<div class="body">`;
-  if(q.type==="mc"){
-    q.order = shuffle(q.options.map((_,k)=>k));
-    q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
-  } else if(q.type==="fill"){
-    html += `<input type="text" id="q${i}t" autocomplete="off" spellcheck="false">`;
-  } else if(q.type==="match"){
-    const opts = q.options ? q.options : shuffle(q.pairs.map(p=>p[1]));
-    html += `<table class="match">`;
-    shuffle(q.pairs.map((_,k)=>k)).forEach(k=>{
-      html += `<tr><td><b>${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}"><option value="">– kies –</option>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+function render(saved){
+  let n = 0, html = "";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
+    n++; q.nr = n; q.idx = i;
+    q.points = q.type==="match" ? q.pairs.length : 1;
+    const so = saved && saved.orders && saved.orders[i];
+    html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span> ${esc(q.q)}<div class="body">`;
+    if(q.type==="mc"){
+      q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
+      q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
+    } else if(q.type==="fill"){
+      html += `<input type="text" id="q${i}t" autocomplete="off" spellcheck="false">`;
+    } else if(q.type==="match"){
+      q.opts = so && so.opts ? so.opts : (q.options ? q.options : shuffle(q.pairs.map(p=>p[1])));
+      q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
+      html += `<table class="match">`;
+      q.rows.forEach(k=>{
+        html += `<tr><td><b>${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}"><option value="">– kies –</option>${q.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+      });
+      html += `</table>`;
+    }
+    html += `</div><div class="fb" id="q${i}fb"></div></div>`;
+  });
+  form.innerHTML = html;
+  if(saved && saved.answers){
+    Object.entries(saved.answers).forEach(([i,v])=>{
+      const q = QUESTIONS[i];
+      if(q.type==="mc"){ const r = form.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked = true; }
+      else if(q.type==="fill"){ document.getElementById(`q${i}t`).value = v; }
+      else if(q.type==="match"){ v.forEach((val,k)=>{ const s = document.getElementById(`q${i}m${k}`); if(s) s.value = val; }); }
     });
-    html += `</table>`;
   }
-  html += `</div><div class="fb" id="q${i}fb"></div></div>`;
-});
-form.innerHTML = html;
+}
 
 function grade(){
-  if(submitted) return;
+  if(submitted || !started) return;
   submitted = true;
   clearInterval(timerId);
   let score=0, max=0;
@@ -215,7 +261,7 @@ function grade(){
       });
       fb.innerHTML = `${got} van ${q.points} goed`;
     }
-    if(q.src) fb.innerHTML += `<div class="src">Bron: Theorie-BV ? ${esc(q.src)}</div>`;
+    if(q.src) fb.innerHTML += `<div class="src">Bron: Theorie-BV – ${esc(q.src)}</div>`;
     q.got = got;
     score += got;
     box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
@@ -223,29 +269,57 @@ function grade(){
   form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
   document.getElementById("submitBtn").disabled = true;
   const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
-  saveResult(score, max, cijfer, Math.min(TIME_LIMIT, TIME_LIMIT - Math.max(timeLeft,0)));
+  const duurSec = Math.max(0, Math.min(TIME_LIMIT, Math.round((Date.now() - (eind - TIME_LIMIT*1000))/1000)));
+  saveResult(score, max, cijfer, duurSec);
+  clearState();
   const r = document.getElementById("result");
   r.style.display="block";
   r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
-    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord.</p>`;
+    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord en de bron.</p>
+    <p><button id="againBtn" type="button">Opnieuw</button></p>`;
+  document.getElementById("againBtn").addEventListener("click",()=>{ clearState(); location.reload(); });
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-let timeLeft = TIME_LIMIT;
 const timerEl = document.getElementById("timer");
 function tick(){
+  if(!started || submitted) return;
+  timeLeft = Math.max(0, Math.ceil((eind - Date.now())/1000));
   const m = Math.floor(timeLeft/60), s = timeLeft%60;
   timerEl.textContent = `${m}:${String(s).padStart(2,"0")}`;
-  timerEl.classList.toggle("warn", timeLeft<=120);
-  if(timeLeft<=0){ grade(); return; }
-  timeLeft--;
+  timerEl.classList.toggle("warn", timeLeft<=300 && timeLeft>60);
+  timerEl.classList.toggle("crit", timeLeft<=60);
+  if(timeLeft<=0) grade();
 }
-const timerId = setInterval(tick,1000); tick();
 
+function start(saved){
+  started = true;
+  eind = saved && saved.eind ? saved.eind : Date.now() + TIME_LIMIT*1000;
+  render(saved);
+  document.getElementById("startWrap").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("submitWrap").classList.remove("hidden");
+  saveState();
+  timerId = setInterval(tick, 1000);
+  tick();
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start(null));
 document.getElementById("submitBtn").addEventListener("click",()=>{
   if(confirm("Weet je zeker dat je wilt inleveren?")) grade();
 });
 form.addEventListener("keydown",e=>{ if(e.key==="Enter") e.preventDefault(); });
+form.addEventListener("input", saveState);
+form.addEventListener("change", saveState);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+window.addEventListener("beforeunload", e=>{
+  if(started && !submitted){ saveState(); e.preventDefault(); e.returnValue = ""; }
+});
+
+const savedState = loadState();
+if(savedState && savedState.eind) start(savedState);
 </script>
 </body>
 </html>

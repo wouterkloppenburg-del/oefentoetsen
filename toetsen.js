@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-06T12:28:15";
+window.MANIFEST_BIJGEWERKT = "2026-12-06T12:32:48";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -26,6 +26,13 @@ window.VAKKEN = [
                       "Zahlen \u0026 Ordinalzahlen",
                       "Zeitangaben",
                       "W\u00f6rterliste 2"
+                  ]
+    },
+    {
+        "vak":  "Frans",
+        "lesstof":  0,
+        "focus":  [
+
                   ]
     },
     {
@@ -61,14 +68,21 @@ window.VAKKEN = [
                       "uitzetten van water tussen 0 en 4 \u00b0C (\u00a73.3)",
                       "smeltpunt en kookpunt (\u00a73.4)"
                   ]
+    },
+    {
+        "vak":  "Wiskunde",
+        "lesstof":  0,
+        "focus":  [
+
+                  ]
     }
 ];
 window.TOETSEN = [
     {
         "vak":  "Beeldende vorming",
         "titel":  "Oefentoets Beeldende vorming \u2013 Materialen \u0026 Compositie",
-        "pad":  "Beeldende vorming/Oefentoets/Oefentoets Beeldende vorming - Julian.html",
-        "aangemaakt":  "2026-12-06T11:37:37"
+        "pad":  "Beeldende vorming/Oefentoets/Oefentoets_Beeldende-vorming.html",
+        "aangemaakt":  "2026-12-06T12:31:31"
     },
     {
         "vak":  "Duits",

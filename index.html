@@ -22,6 +22,16 @@
   .overzicht th, .overzicht td { padding:6px 8px; border-bottom:1px solid #e6e1f0; text-align:left; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(460px,1fr)); gap:18px; }
   @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
+  @media (max-width:480px) {
+    .overzicht, table.pogingen { font-size:.8rem; }
+    .overzicht th, .overzicht td, table.pogingen th, table.pogingen td { padding:4px 3px; }
+    .overzicht th, table.pogingen th { white-space:normal; }
+    table.pogingen td { white-space:nowrap; }
+    table.pogingen td:nth-child(1), table.pogingen td:nth-child(2) { white-space:normal; overflow-wrap:break-word; word-break:break-word; }
+    .overzicht th:nth-child(2), .overzicht td:nth-child(2) { display:none; }
+  }
+  html, body { max-width:100%; }
+  .chip, .gen button, .gen input { min-height:40px; }
   .vak { border-top:6px solid var(--kleur, var(--paars)); display:flex; flex-direction:column; margin-bottom:0; }
   .vak h2 { display:flex; align-items:center; gap:10px; }
   .vak h2 .emoji { font-size:1.6rem; }
