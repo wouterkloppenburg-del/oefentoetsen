@@ -160,9 +160,10 @@
     var o = {}; o[GIST_FILE] = { content: JSON.stringify({ versie: 1, bijgewerkt: new Date().toISOString(), resultaten: lijst }, null, 1) };
     return o;
   }
-  var bezig = null;
+  var bezig = null, laatsteStart = 0;
   function sync() {
     if (bezig) return bezig;
+    laatsteStart = Date.now();
     bezig = (async function () {
       var c = leesCfg();
       if (!c.token) return { ok: false, fout: "Sync is nog niet ingesteld." };
@@ -216,6 +217,13 @@
     if (v !== laatsteWaarde) { laatsteWaarde = v; probeerSync(); }
   }, 2000);
   window.addEventListener("online", probeerSync);
+  // Terug uit de achtergrond (iPhone-app!) of uit de bfcache: ophalen, hooguit eens per ~30 s.
+  function ophalen() {
+    if (document.visibilityState === "hidden" || Date.now() - laatsteStart < 30000) return;
+    probeerSync();
+  }
+  document.addEventListener("visibilitychange", ophalen);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) ophalen(); });
 
   // ---------- service worker (alleen via http/https) ----------
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && SCRIPT_SRC) {

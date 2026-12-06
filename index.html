@@ -88,6 +88,12 @@
   #sync summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
   .syncstatus { margin:0; font-size:.92rem; }
   .syncstatus.fout { color:var(--rood); }
+  .koppelbanner { border:3px solid var(--oranje); background:#fff6ea; margin-bottom:18px; }
+  .koppelbanner h2 { margin-top:0; }
+  .koppelbanner .knoppen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; }
+  .koppelbanner button { min-height:40px; }
+  .koppelbanner button.licht { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; }
+  .koppelbanner textarea { width:100%; box-sizing:border-box; min-height:64px; font:inherit; font-size:.85rem; padding:8px; border:1px solid #c9bfdc; border-radius:8px; word-break:break-all; }
 </style>
 </head>
 <body>
@@ -97,6 +103,19 @@
 </header>
 
 <main>
+  <section class="card koppelbanner" id="appKoppel" hidden>
+    <h2>🔗 Deze app is nog niet gekoppeld – plak hier de koppelcode</h2>
+    <p>Daarna zie je hier ook de toetsen die je op andere apparaten hebt gemaakt. Let op: een gescande QR-code opent op de iPhone <b>Safari</b>, niet deze app. Kopieer daarom de koppelcode (op de laptop: "Ander apparaat koppelen" → "Kopieer code", of vanuit Safari) en plak hem hieronder.</p>
+    <textarea id="appKoppelInvoer" placeholder="JTK1.…" autocomplete="off" spellcheck="false"></textarea>
+    <div class="knoppen"><button type="button" id="appKoppelKnop">Koppelen</button></div>
+  </section>
+  <section class="card koppelbanner" id="safariHint" hidden>
+    <h2>📱 Gebruik je de app op je beginscherm?</h2>
+    <p>Safari is nu gekoppeld, maar de app op je beginscherm heeft een eigen geheugen. Kopieer deze code en plak hem in de app.</p>
+    <textarea id="safariCode" readonly></textarea>
+    <div class="knoppen"><button type="button" id="safariKopieer">Kopieer code</button>
+      <button type="button" id="safariSluit" class="licht">Sluiten</button></div>
+  </section>
   <section class="card" id="algemeen"></section>
   <div class="grid" id="vakken"></div>
   <section class="card" id="sync" style="margin-top:18px">
@@ -388,7 +407,10 @@ function toonSync(){
   $("syncNu").disabled = !st.ingesteld;
   $("toonKoppel").hidden = !st.gekoppeld;
   $("ontkoppelKnop").hidden = !st.ingesteld;
+  $("appKoppel").hidden = !(IS_APP && !st.ingesteld);
 }
+const IS_APP = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 async function doeSync(){
   $("syncNu").disabled = true; $("syncNu").textContent = "Bezig…";
   const r = await S.sync();
@@ -397,12 +419,16 @@ async function doeSync(){
   toonMelding(r.ok ? `✅ Gesynchroniseerd (${r.totaal} pogingen${r.binnen ? `, ${r.binnen} nieuw op dit apparaat` : ""})` : "⚠️ " + r.fout);
   return r;
 }
-async function koppelMet(invoer){
+async function koppelMet(invoer, uitLink){
   try {
     const r = await S.koppel(invoer);
     herrender(); toonSync();
-    if (r.ok) { $("koppelInvoer").value = ""; $("paneelInstellen").hidden = true; toonMelding("✅ Gekoppeld en gesynchroniseerd"); }
+    if (r.ok) { $("koppelInvoer").value = ""; $("appKoppelInvoer").value = ""; $("paneelInstellen").hidden = true; toonMelding("✅ Gekoppeld en gesynchroniseerd"); }
     else toonMelding("⚠️ Gekoppeld, maar sync mislukte: " + r.fout);
+    // QR-link geopend in Safari: de beginscherm-app heeft eigen opslag, dus code klaarzetten om daar te plakken.
+    if (uitLink && IS_IOS && !IS_APP && S.status().ingesteld) {
+      $("safariCode").value = S.koppelCode(); $("safariHint").hidden = false; window.scrollTo(0, 0);
+    }
   } catch (e) { toonMelding("⚠️ " + e.message); }
 }
 async function importeerCode(code){
@@ -418,6 +444,9 @@ if (S) {
   $("syncNu").onclick = doeSync;
   $("syncInstellen").onclick = () => { $("paneelInstellen").hidden = !$("paneelInstellen").hidden; };
   $("koppelKnop").onclick = () => koppelMet($("koppelInvoer").value);
+  $("appKoppelKnop").onclick = () => koppelMet($("appKoppelInvoer").value);
+  $("safariKopieer").onclick = () => kopieer("safariCode");
+  $("safariSluit").onclick = () => { $("safariHint").hidden = true; };
   $("ontkoppelKnop").onclick = () => { if (confirm("Sync op dit apparaat uitzetten? Je scores blijven gewoon staan.")) { S.ontkoppel(); $("paneelKoppel").hidden = true; toonSync(); } };
   $("toonKoppel").onclick = () => {
     $("melding").style.display = "none";
@@ -443,7 +472,7 @@ if (S) {
     const h = location.hash;
     if (!/^#(koppel|import)=/.test(h)) return false;
     history.replaceState(null, "", location.pathname + location.search);
-    if (h.startsWith("#koppel=")) { if (confirm("Dit apparaat koppelen aan de score-sync?")) koppelMet(h); }
+    if (h.startsWith("#koppel=")) { if (confirm("Dit apparaat koppelen aan de score-sync?")) koppelMet(h, true); }
     else if (confirm("Scores van het andere apparaat hier toevoegen?")) importeerCode(h);
     return true;
   }
