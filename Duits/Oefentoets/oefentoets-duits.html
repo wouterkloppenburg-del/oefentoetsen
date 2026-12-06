@@ -358,6 +358,7 @@ function bouwToets() {
       div.insertAdjacentHTML("beforeend", `<div class="feedback"></div>`);
       q.el = div;
       q.bron = bron;
+      q.onderwerp = titel;
       sectie.vragen.push(q);
       kaart.appendChild(div);
     });
@@ -392,7 +393,7 @@ function inleveren(automatisch) {
   clearInterval(timerId);
   const duurSec = Math.min(DUUR_SEC, Math.round((Date.now() - startTijd) / 1000));
   let score = 0, max = 0;
-  const perSectie = [];
+  const perSectie = [], onderwerpen = [];
   SECTIES.forEach(s => {
     let sScore = 0;
     s.vragen.forEach(q => {
@@ -408,13 +409,18 @@ function inleveren(automatisch) {
       fb.insertAdjacentHTML("beforeend", `<br><span class="bron">Bron: ${q.bron} (studiewijzer)</span>`);
     });
     perSectie.push([s.titel, sScore, s.vragen.length]);
+    s.vragen.forEach(q => {
+      let o = onderwerpen.find(x => x.onderwerp === q.onderwerp);
+      if (!o) onderwerpen.push(o = { onderwerp: q.onderwerp, score: 0, max: 0 });
+      o.max++; if (q.el.classList.contains("is-goed")) o.score++;
+    });
   });
   const cijfer = Math.round((1 + 9 * score / max) * 10) / 10;
 
   try {
     const KEY = "julian-toetsen-resultaten";
     const lijst = JSON.parse(localStorage.getItem(KEY) || "[]");
-    lijst.push({ vak: "Duits", toets: BESTAND, titel: TITEL, score, max, cijfer, duurSec, datum: new Date().toISOString() });
+    lijst.push({ vak: "Duits", toets: BESTAND, titel: TITEL, score, max, cijfer, duurSec, datum: new Date().toISOString(), onderwerpen });
     localStorage.setItem(KEY, JSON.stringify(lijst));
   } catch (e) { console.warn("Opslaan mislukt", e); }
 

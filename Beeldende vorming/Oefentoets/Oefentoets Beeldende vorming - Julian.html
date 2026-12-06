@@ -54,47 +54,49 @@
 <script>
 const QUESTIONS = [
   { section: "A. Tekenmaterialen" },
-  { type:"mc", q:"Wat kun je volgens de theorie van papier maken?", src:"Papier",
+  { type:"mc", q:"Wat kun je volgens de theorie van papier maken?", onderwerp:"Papier", src:"Papier",
     options:["Huizen, kleding of 3D-kunstwerken","Alleen tekeningen","Alleen drukwerk","Verf en inkt"], answer:0 },
-  { type:"mc", q:"Waar is de stift van een potlood van gemaakt?", src:"Potlood",
+  { type:"mc", q:"Waar is de stift van een potlood van gemaakt?", onderwerp:"Potlood", src:"Potlood",
     options:["Klei en grafiet","Verbrand hout","Pigment en olie","Lood en was"], answer:0 },
-  { type:"mc", q:"Een potlood met meer grafiet (B) geeft een lijn die ?", src:"Potlood",
+  { type:"mc", q:"Een potlood met meer grafiet (B) geeft een lijn die ?", onderwerp:"Potlood", src:"Potlood",
     options:["zachter en donkerder is","harder en lichter is","harder en donkerder is","zachter en lichter is"], answer:0 },
-  { type:"fill", q:"Welke letter staat op een potlood met meer klei, dat een hardere en lichtere lijn geeft?", src:"Potlood",
+  { type:"fill", q:"Welke letter staat op een potlood met meer klei, dat een hardere en lichtere lijn geeft?", onderwerp:"Potlood", src:"Potlood",
     accept:["H"], show:"H" },
-  { type:"mc", q:"Welke twee soorten potloden worden in de theorie genoemd?", src:"Potlood",
+  { type:"mc", q:"Welke twee soorten potloden worden in de theorie genoemd?", onderwerp:"Potlood", src:"Potlood",
     options:["Grijze potloden en aquarelpotloden","Grafietpotloden en houtskoolpotloden","Inktpotloden en verfpotloden","Waspotloden en krijtpotloden"], answer:0 },
-  { type:"mc", q:"Waar bestaat houtskool uit?", src:"Houtskool",
+  { type:"mc", q:"Waar bestaat houtskool uit?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Verbrand hout","Geperst grafiet","Gedroogde inkt","Klei met kleurstof"], answer:0 },
-  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (??n werkwoord)", src:"Houtskool",
+  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (??n werkwoord)", onderwerp:"Houtskool", src:"Houtskool",
     accept:["fixeren","fixeer","gefixeerd","fixeert"], show:"fixeren (de tekening moet gefixeerd worden)" },
-  { type:"mc", q:"Wat is een typische eigenschap van houtskool?", src:"Houtskool",
+  { type:"mc", q:"Wat is een typische eigenschap van houtskool?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Het is zacht en geeft heel erg af","Het is hard en geeft niet af","Het is waterdicht","Het lost op in water"], answer:0 },
-  { type:"mc", q:"Welke techniek kun je volgens de theorie met houtskool toepassen?", src:"Houtskool",
+  { type:"mc", q:"Welke techniek kun je volgens de theorie met houtskool toepassen?", onderwerp:"Houtskool", src:"Houtskool",
     options:["Uitwrijven","Etsen","Boetseren","Weven"], answer:0 },
-  { type:"fill", q:"Wat is de bekendste soort inkt? (? inkt)", src:"Inkt",
+  { type:"fill", q:"Wat is de bekendste soort inkt? (? inkt)", onderwerp:"Inkt", src:"Inkt",
     accept:["oost-indische","oostindische","oost indische","oost-indische inkt","oostindische inkt","oost indische inkt"], show:"Oost-Indische inkt" },
-  { type:"mc", q:"Inkt is ?", src:"Inkt",
+  { type:"mc", q:"Inkt is ?", onderwerp:"Inkt", src:"Inkt",
     options:["een oplossing van kleurstof in water","verbrand hout","een mengsel van klei en grafiet","een natuurlijk materiaal dat je kunt snijden en plakken"], answer:0 },
-  { type:"mc", q:"Welke verfsoorten gebruik je in de beeldende kunst volgens de theorie?", src:"Verf",
+  { type:"mc", q:"Welke verfsoorten gebruik je in de beeldende kunst volgens de theorie?", onderwerp:"Verf", src:"Verf",
     options:["Verf op waterbasis en op oliebasis","Alleen verf op oliebasis","Verf op grafietbasis en kleibasis","Alleen verf op waterbasis"], answer:0 },
-  { type:"fill", q:"Verf kan transparant of ? gebruikt worden. Vul het ontbrekende woord in.", src:"Verf",
+  { type:"fill", q:"Verf kan transparant of ? gebruikt worden. Vul het ontbrekende woord in.", onderwerp:"Verf", src:"Verf",
     accept:["dekkend","dekend"], show:"dekkend" },
-  { type:"match", q:"Koppel het materiaal aan de juiste beschrijving.", src:"Papier, Potlood, Houtskool, Inkt en Verf",
-    pairs:[
-      ["Papier","Natuurlijk materiaal dat je kunt snijden, kleuren of plakken"],
-      ["Potlood","Stift in een houten omhulsel"],
-      ["Houtskool","Verbrand hout dat erg afgeeft"],
-      ["Inkt","Kleurstof in water, gebruik je met pen of penseel"],
-      ["Verf","Pigment op water- of oliebasis"]
-    ] },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cNatuurlijk materiaal dat je kunt snijden, kleuren of plakken\u201d?", onderwerp:"Papier", src:"Papier",
+    options:["Papier", "Houtskool", "Inkt", "Verf"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cStift in een houten omhulsel\u201d?", onderwerp:"Potlood", src:"Potlood",
+    options:["Potlood", "Houtskool", "Inkt", "Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cVerbrand hout dat erg afgeeft\u201d?", onderwerp:"Houtskool", src:"Houtskool",
+    options:["Houtskool", "Potlood", "Verf", "Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cKleurstof in water, gebruik je met pen of penseel\u201d?", onderwerp:"Inkt", src:"Inkt",
+    options:["Inkt", "Houtskool", "Potlood", "Papier"], answer:0 },
+  { type:"mc", q:"Welk materiaal past bij deze beschrijving: \u201cPigment op water- of oliebasis\u201d?", onderwerp:"Verf", src:"Verf",
+    options:["Verf", "Potlood", "Houtskool", "Papier"], answer:0 },
 
   { section: "B. Compositie" },
-  { type:"fill", q:"Compositie is de manier waarop vormen en figuren georganiseerd worden in een ruimte. Welk ander woord gebruik je ook voor compositie?", src:"Compositie",
+  { type:"fill", q:"Compositie is de manier waarop vormen en figuren georganiseerd worden in een ruimte. Welk ander woord gebruik je ook voor compositie?", onderwerp:"Compositie", src:"Compositie",
     accept:["ordening"], show:"ordening" },
-  { type:"mc", q:"Bij welke kunstwerken is er sprake van compositie?", src:"Compositie",
+  { type:"mc", q:"Bij welke kunstwerken is er sprake van compositie?", onderwerp:"Compositie", src:"Compositie",
     options:["Bij elk kunstwerk","Alleen bij schilderijen","Alleen bij symmetrische kunstwerken","Alleen bij 3D-kunstwerken"], answer:0 },
-  { type:"match", q:"Koppel de compositie aan het effect of kenmerk.", src:"Compositie grondvormen",
+  { type:"match", q:"Koppel de compositie aan het effect of kenmerk.", onderwerp:"Compositie grondvormen", src:"Compositie grondvormen",
     pairs:[
       ["Horizontale compositie","Geeft vaak een rustig karakter"],
       ["Diagonale compositie","Geeft vaak de indruk van beweging"],
@@ -102,25 +104,25 @@ const QUESTIONS = [
       ["Centrale compositie","Je aandacht wordt naar het midden getrokken"],
       ["Overall compositie","Alle onderdelen zijn gelijkwaardig en gelijkmatig verdeeld"]
     ] },
-  { type:"fill", q:"Hoe noem je lijnen die schuin lopen?", src:"Diagonale compositie",
+  { type:"fill", q:"Hoe noem je lijnen die schuin lopen?", onderwerp:"Compositie grondvormen", src:"Diagonale compositie",
     accept:["diagonale lijnen","diagonaal","diagonale","diagonalen","diagonale lijn"], show:"diagonale lijnen" },
-  { type:"mc", q:"In een kunstwerk staan alle onderdelen in de vorm van een ovaal opgesteld. Welke compositie is dit?", src:"Cirkel compositie",
+  { type:"mc", q:"In een kunstwerk staan alle onderdelen in de vorm van een ovaal opgesteld. Welke compositie is dit?", onderwerp:"Compositie grondvormen", src:"Cirkel compositie",
     options:["Cirkelcompositie","Centrale compositie","Overall compositie","Driehoekscompositie"], answer:0 },
-  { type:"fill", q:"Een driehoekscompositie noem je ook wel een ? compositie.", src:"Driehoekcompositie",
+  { type:"fill", q:"Een driehoekscompositie noem je ook wel een ? compositie.", onderwerp:"Compositie grondvormen", src:"Driehoekcompositie",
     accept:["piramidale","piramidale compositie","pyramidale"], show:"piramidale compositie" },
-  { type:"mc", q:"Wat gebeurt er met het deel dat je ziet bij een uitsnede?", src:"Uitsnede",
+  { type:"mc", q:"Wat gebeurt er met het deel dat je ziet bij een uitsnede?", onderwerp:"Uitsnede", src:"Uitsnede",
     options:["Het wordt sterker","Het wordt zwakker","Het wordt onzichtbaar","Er verandert niets"], answer:0 },
-  { type:"fill", q:"Hoe noem je een uitsnede van iets dichtbij?", src:"Uitsnede",
+  { type:"fill", q:"Hoe noem je een uitsnede van iets dichtbij?", onderwerp:"Uitsnede", src:"Uitsnede",
     accept:["close-up","closeup","close up"], show:"close-up" },
-  { type:"mc", q:"Een kijker wordt naar het aandachtspunt geleid. Welke van deze hoort daar volgens de theorie NIET bij?", src:"Aandachtspunt",
+  { type:"mc", q:"Een kijker wordt naar het aandachtspunt geleid. Welke van deze hoort daar volgens de theorie NIET bij?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
     options:["Het formaat van de lijst","Compositie","Lichtval","Blikrichting"], answer:0 },
-  { type:"mc", q:"Een kunstwerk heeft in spiegelbeeld ongeveer twee gelijke delen. Welk karakter geeft dit?", src:"Symmetrische compositie",
+  { type:"mc", q:"Een kunstwerk heeft in spiegelbeeld ongeveer twee gelijke delen. Welk karakter geeft dit?", onderwerp:"Symmetrie en asymmetrie", src:"Symmetrische compositie",
     options:["Een rustig karakter","Een onrustig en beweeglijk karakter","Een donker karakter","Een driedimensionaal karakter"], answer:0 },
-  { type:"mc", q:"Welk karakter geeft een asymmetrische compositie?", src:"Asymmetrische compositie",
+  { type:"mc", q:"Welk karakter geeft een asymmetrische compositie?", onderwerp:"Symmetrie en asymmetrie", src:"Asymmetrische compositie",
     options:["Onrustig en beweeglijk","Rustig en stil","Statisch","Gelijkwaardig zonder aandachtspunt"], answer:0 },
-  { type:"fill", q:"Hoe noem je een compositie die 'niet bewegelijk' is?", src:"Statische compositie",
+  { type:"fill", q:"Hoe noem je een compositie die 'niet bewegelijk' is?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie",
     accept:["statisch","statische","statische compositie"], show:"statische compositie" },
-  { type:"match", q:"Is de compositie statisch of dynamisch?", src:"Statische compositie en Dynamische compositie",
+  { type:"match", q:"Is de compositie statisch of dynamisch?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie en Dynamische compositie",
     options:["Statisch","Dynamisch"],
     pairs:[
       ["Horizontale compositie","Statisch"],
@@ -129,23 +131,30 @@ const QUESTIONS = [
       ["Asymmetrische compositie","Dynamisch"],
       ["Cirkelcompositie","Statisch"]
     ] },
-  { type:"mc", q:"In een tegelwand of op behang komt steeds dezelfde vorm terug. Welk begrip past hierbij het best?", src:"Herhaling",
+  { type:"mc", q:"In een tegelwand of op behang komt steeds dezelfde vorm terug. Welk begrip past hierbij het best?", onderwerp:"Herhaling en ritme", src:"Herhaling",
     options:["Herhaling","Uitsnede","Aandachtspunt","Centrale compositie"], answer:0 },
-  { type:"mc", q:"Welk effect kan ritme geven aan een kunstwerk?", src:"Ritme",
+  { type:"mc", q:"Welk effect kan ritme geven aan een kunstwerk?", onderwerp:"Herhaling en ritme", src:"Ritme",
     options:["Een dynamisch effect","Een statisch effect","Een symmetrisch effect","Geen enkel effect"], answer:0 },
-  { type:"mc", q:"Wat is het verschil tussen herhaling en ritme volgens de theorie?", src:"Herhaling en Ritme",
+  { type:"mc", q:"Wat is het verschil tussen herhaling en ritme volgens de theorie?", onderwerp:"Herhaling en ritme", src:"Herhaling en Ritme",
     options:["Bij ritme kunnen naast vormen ook kleuren of lijnen steeds terugkomen","Bij herhaling komen nooit dezelfde vormen terug","Ritme geeft altijd een rustig effect","Er is geen verschil"], answer:0 }
 ];
 
 const TIME_LIMIT = 30 * 60;
 let submitted = false;
 
+function perOnderwerp(){
+  const m = new Map();
+  QUESTIONS.forEach(q=>{ if(q.section) return;
+    const o = m.get(q.onderwerp) || {onderwerp:q.onderwerp, score:0, max:0};
+    o.score += q.got||0; o.max += q.points; m.set(q.onderwerp, o); });
+  return [...m.values()];
+}
 function saveResult(score, max, cijfer, duurSec){
   try {
     const K = "julian-toetsen-resultaten";
     const arr = JSON.parse(localStorage.getItem(K) || "[]");
     arr.push({ vak:"Beeldende vorming", toets:decodeURIComponent(location.pathname.split("/").pop()), titel:document.title,
-      score, max, cijfer, duurSec, datum:new Date().toISOString() });
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen:perOnderwerp() });
     localStorage.setItem(K, JSON.stringify(arr));
   } catch(e) {}
 }
@@ -207,6 +216,7 @@ function grade(){
       fb.innerHTML = `${got} van ${q.points} goed`;
     }
     if(q.src) fb.innerHTML += `<div class="src">Bron: Theorie-BV ? ${esc(q.src)}</div>`;
+    q.got = got;
     score += got;
     box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
   });

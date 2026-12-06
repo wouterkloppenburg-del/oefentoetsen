@@ -46,6 +46,8 @@
   .gen input { flex:1 1 100%; min-width:180px; font-size:.95rem; padding:8px 10px; border:1px solid #c9bfdc; border-radius:8px; }
   button { font-size:.95rem; padding:9px 16px; border:0; border-radius:8px; background:var(--paars); color:#fff; cursor:pointer; font-weight:600; }
   button:hover { filter:brightness(1.12); }
+  .zwak { margin-top:10px; padding:8px 12px; border-radius:8px; background:#fdecea; border-left:5px solid var(--rood); font-size:.92rem; }
+  .zwak.goed { background:#e5f5ec; border-left-color:var(--groen); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .chip { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; padding:4px 10px; border-radius:16px; font-size:.8rem; font-weight:500; }
   .chip:hover { background:#e2d7f3; filter:none; }
@@ -109,6 +111,29 @@ function leesJson(key){ try { const v = JSON.parse(localStorage.getItem(key) || 
 function slug(s){ return String(s).replace(/[^A-Za-z0-9]+/g, "-"); }
 function naamToets(pad){ return decodeURIComponent(String(pad).split("/").pop()); }
 
+// Zwakke onderwerpen: laatste 3 pogingen met 'onderwerpen', gewogen 3-2-1 (nieuwste telt het zwaarst).
+// Zwak = gewogen percentage < 70%; max. 3, zwakste eerst.
+function zwakkeOnderwerpen(vak){
+  const metOnderwerpen = leesJson(RES_KEY)
+    .filter(r => r && r.vak === vak && Array.isArray(r.onderwerpen) && r.onderwerpen.length)
+    .sort((a,b) => new Date(a.datum) - new Date(b.datum))
+    .slice(-3).reverse();
+  const tot = {};
+  metOnderwerpen.forEach((r, i) => {
+    const w = 3 - i;
+    r.onderwerpen.forEach(o => {
+      const naam = String((o && o.onderwerp) || "").trim(), sc = +o.score, mx = +o.max;
+      if (!naam || !isFinite(sc) || !isFinite(mx) || mx <= 0) return;
+      const t = tot[naam] || (tot[naam] = { score:0, max:0 });
+      t.score += w * sc; t.max += w * mx;
+    });
+  });
+  const lijst = Object.entries(tot).map(([onderwerp, t]) => ({ onderwerp, pct: Math.round(100 * t.score / t.max) }))
+    .filter(o => o.pct < 70).sort((a,b) => a.pct - b.pct).slice(0, 3);
+  return { heeftData: metOnderwerpen.length > 0, lijst };
+}
+function zwakTekst(lijst){ return lijst.length ? lijst.map(o => `${o.onderwerp} (${o.pct}%)`).join(", ") : "-"; }
+
 function render(){
   const resultaten = leesJson(RES_KEY).filter(r => r && r.vak)
     .sort((a,b) => new Date(a.datum) - new Date(b.datum));
@@ -156,6 +181,7 @@ function render(){
   document.getElementById("vakken").innerHTML = perVak.map((p, i) => {
     const info = VAKKEN_MANIFEST.find(v => v.vak === p.vak);
     const focusSuggesties = (info && Array.isArray(info.focus)) ? info.focus.filter(Boolean) : [];
+    const zwak = zwakkeOnderwerpen(p.vak);
     const nieuwsteToets = p.toetsen.reduce((m,t) => Math.max(m, new Date(t.aangemaakt).getTime() || 0), 0);
     const open = aanvragen.filter(a => a.vak === p.vak && new Date(a.tijd).getTime() > nieuwsteToets
                                        && Date.now() - new Date(a.tijd).getTime() < 6*3600*1000);
@@ -179,6 +205,9 @@ function render(){
         <span class="badge">${p.rs.length} poging${p.rs.length === 1 ? "" : "en"}</span>
         ${info ? `<span class="badge">📂 ${info.lesstof} lesstofbestand${info.lesstof === 1 ? "" : "en"}</span>` : ""}
       </div>
+      ${zwak.lijst.length
+        ? `<div class="zwak">🎯 <b>Oefen extra:</b> ${esc(zwakTekst(zwak.lijst))}</div>`
+        : zwak.heeftData ? `<div class="zwak goed">👍 Geen zwakke onderwerpen bij de laatste pogingen.</div>` : ""}
       <h3>Toetsen</h3>${toetsLijst}
       <h3>Scores</h3>${pogingen}
       <div class="gen">
@@ -213,9 +242,10 @@ function toonMelding(tekst){
 }
 
 function vraagAan(vak, focus){
+  const zwak = zwakTekst(zwakkeOnderwerpen(vak).lijst);
   // Online (GitHub Pages): geen downloadmap om op te pikken, dus vraag het via WhatsApp aan papa.
   if (location.protocol !== "file:") {
-    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}`;
+    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}\nZwak: ${zwak}`;
     const waUrl = "https://wa.me/?text=" + encodeURIComponent(bericht);
     const w = window.open(waUrl, "_blank");
     if (w) w.opener = null; else location.href = waUrl;
@@ -233,6 +263,7 @@ function vraagAan(vak, focus){
     `lesstofmap: ${vak}`,
     `doelmap: ${vak}/Oefentoets/`,
     "formaat: zie TOETS-FORMAAT.md in de map 'toetsweek 2 -2026'",
+    `zwak: ${zwak}`,
     ""
   ].join("\r\n");
   const blob = new Blob([tekst], { type:"text/plain;charset=utf-8" });
