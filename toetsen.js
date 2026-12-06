@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-06T14:06:06";
+window.MANIFEST_BIJGEWERKT = "2026-12-06T14:12:04";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
