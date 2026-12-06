@@ -4,7 +4,7 @@
  * - Bij installeren worden index, toetsen.js, sync.js en alle toetsen uit toetsen.js vooraf gecachet.
  * Wijzigt toetsen.js (nieuwe toets), dan ziet de browser dat via importScripts en installeert hij opnieuw.
  */
-var CACHE = "toetsweek-v2";
+var CACHE = "toetsweek-v3";
 self.window = self;
 try { importScripts("toetsen.js"); } catch (e) {}
 
@@ -46,7 +46,7 @@ function uitCache(req) { return caches.match(req, { ignoreSearch: true }); }
 self.addEventListener("fetch", function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;   // GitHub-API e.d. niet aanraken
-  var netwerkEerst = req.mode === "navigate" || /\/toetsen\.js$/.test(url.pathname);
+  var netwerkEerst = req.mode === "navigate" || /\/(toetsen|sync)\.js$/.test(url.pathname);
   if (netwerkEerst) {
     e.respondWith(new Promise(function (klaar) {
       var gedaan = false;

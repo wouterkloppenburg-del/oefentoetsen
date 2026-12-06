@@ -420,12 +420,14 @@ if (S) {
   $("koppelKnop").onclick = () => koppelMet($("koppelInvoer").value);
   $("ontkoppelKnop").onclick = () => { if (confirm("Sync op dit apparaat uitzetten? Je scores blijven gewoon staan.")) { S.ontkoppel(); $("paneelKoppel").hidden = true; toonSync(); } };
   $("toonKoppel").onclick = () => {
+    $("melding").style.display = "none";
     const p = $("paneelKoppel"); p.hidden = !p.hidden; if (p.hidden) return;
     const tekst = S.deelUrl("koppel", S.koppelCode());
     $("koppelQr").innerHTML = S.qrSvg(tekst, 240); $("koppelTekst").value = tekst;
   };
   $("kopieerKoppel").onclick = () => kopieer("koppelTekst");
   $("exportKnop").onclick = async () => {
+    $("melding").style.display = "none";
     const p = $("paneelExport"); p.hidden = !p.hidden; $("paneelImport").hidden = true; if (p.hidden) return;
     const tekst = S.deelUrl("import", await S.exportCode());
     $("exportQr").innerHTML = S.qrSvg(tekst, 260) || "<p>Te veel scores voor één QR-code – kopieer de code hieronder.</p>";

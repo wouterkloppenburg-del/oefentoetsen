@@ -75,24 +75,35 @@
     var m = code.match(/#import=([^&\s]+)/); if (m) code = decodeURIComponent(m[1]);
     var p = code.split(".");
     if (p.length !== 2 || !/^JTS[01]$/.test(p[0])) throw new Error("Dit is geen geldige scorecode.");
-    var bytes = unb64u(p[1]);
-    if (p[0] === "JTS1") {
-      if (typeof DecompressionStream === "undefined") throw new Error("Deze browser kan de code niet uitpakken – update de browser.");
-      bytes = await stroom(bytes, DecompressionStream);
+    var arr;
+    try {
+      var bytes = unb64u(p[1]);
+      if (p[0] === "JTS1") {
+        if (typeof DecompressionStream === "undefined") throw new Error("Deze browser kan de code niet uitpakken – update de browser.");
+        bytes = await stroom(bytes, DecompressionStream);
+      }
+      arr = JSON.parse(deutf8(bytes));
+    } catch (e) {
+      if (/update de browser/.test(e.message)) throw e;
+      throw new Error(ONVOLLEDIG);
     }
-    var arr = JSON.parse(deutf8(bytes));
     if (!Array.isArray(arr)) throw new Error("Dit is geen geldige scorecode.");
     return arr;
   }
   async function importeer(code) { return voegSamenLokaal(await leesExportCode(code)); }
 
   // ---------- koppelcode (token + gist-id) ----------
+  var ONVOLLEDIG = "Code onvolledig gekopieerd? Probeer opnieuw.";
   function koppelCode() { var c = leesCfg(); if (!c.token) return "";
     return "JTK1." + b64u(utf8(JSON.stringify({ t: c.token, g: c.gistId || "" }))); }
   function leesKoppelInvoer(invoer) {
     var s = String(invoer || "").trim();
     var m = s.match(/#koppel=([^&\s]+)/); if (m) s = decodeURIComponent(m[1]);
-    if (/^JTK1\./.test(s)) { var o = JSON.parse(deutf8(unb64u(s.slice(5)))); return { token: o.t, gistId: o.g || "" }; }
+    if (/^JTK1\./.test(s)) {
+      var o; try { o = JSON.parse(deutf8(unb64u(s.slice(5)))); } catch (e) { throw new Error(ONVOLLEDIG); }
+      if (!o || typeof o.t !== "string" || !o.t) throw new Error(ONVOLLEDIG);
+      return { token: o.t, gistId: o.g || "" };
+    }
     if (/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(s)) return { token: s, gistId: "" };
     throw new Error("Plak een GitHub-token (github_pat_…) of een koppelcode (JTK1.…).");
   }
@@ -125,6 +136,30 @@
     if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
     return r.json();
   }
+  var GIST_DESC = "Oefentoetsen - scores (sync)";
+  async function leesGist(c, id) {
+    var g = await api(c, "GET", "/gists/" + id);
+    var f = g.files && g.files[GIST_FILE];
+    if (!f) return [];
+    var txt = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
+    var data = JSON.parse(txt || "{}");
+    return Array.isArray(data) ? data : (data.resultaten || []);
+  }
+  // Bestaande sync-gists van dit account zoeken (nieuwste eerst), zodat een kaal token geen 2e gist maakt.
+  async function zoekGists(c) {
+    var gevonden = [];
+    for (var pagina = 1; pagina <= 30; pagina++) {
+      var lijst = await api(c, "GET", "/gists?per_page=100&page=" + pagina);
+      if (!Array.isArray(lijst)) break;
+      lijst.forEach(function (g) { if (g && (g.description === GIST_DESC || (g.files && g.files[GIST_FILE]))) gevonden.push(g); });
+      if (lijst.length < 100) break;
+    }
+    return gevonden.sort(function (a, b) { return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0); });
+  }
+  function gistInhoud(lijst) {
+    var o = {}; o[GIST_FILE] = { content: JSON.stringify({ versie: 1, bijgewerkt: new Date().toISOString(), resultaten: lijst }, null, 1) };
+    return o;
+  }
   var bezig = null;
   function sync() {
     if (bezig) return bezig;
@@ -133,31 +168,36 @@
       if (!c.token) return { ok: false, fout: "Sync is nog niet ingesteld." };
       try {
         if (!navigator.onLine) { var off = new Error("offline"); off.name = "TypeError"; throw off; }
-        var extern = [];
-        if (c.gistId) {
-          var g = await api(c, "GET", "/gists/" + c.gistId);
-          var f = g.files && g.files[GIST_FILE];
-          if (f) {
-            var txt = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
-            var data = JSON.parse(txt || "{}");
-            extern = Array.isArray(data) ? data : (data.resultaten || []);
+        var extra = [], hoofd = [];
+        if (!c.gistId) {
+          var treffers = await zoekGists(c);
+          if (treffers.length) {
+            c.gistId = treffers[0].id;
+            for (var i = 1; i < treffers.length; i++) extra = merge(extra, await leesGist(c, treffers[i].id));   // andere gists: alleen lezen
           }
         }
-        var uit = voegSamenLokaal(extern);
-        var inhoud = JSON.stringify({ versie: 1, bijgewerkt: new Date().toISOString(), resultaten: uit.samen }, null, 1);
-        var nieuwExtern = JSON.stringify(uit.samen) !== JSON.stringify(merge(extern, []));
+        if (c.gistId) hoofd = await leesGist(c, c.gistId);
+        var uit = voegSamenLokaal(merge(hoofd, extra));
+        var binnen = uit.toegevoegd;
         if (!c.gistId) {
-          var nieuw = await api(c, "POST", "/gists", { description: "Oefentoetsen - scores (sync)", public: false,
-            files: (function () { var o = {}; o[GIST_FILE] = { content: inhoud }; return o; })() });
+          var nieuw = await api(c, "POST", "/gists", { description: GIST_DESC, public: false, files: gistInhoud(uit.samen) });
           c.gistId = nieuw.id;
-        } else if (nieuwExtern) {
-          var o = {}; o[GIST_FILE] = { content: inhoud };
-          await api(c, "PATCH", "/gists/" + c.gistId, { files: o });
+        } else if (JSON.stringify(uit.samen) !== JSON.stringify(merge(hoofd, []))) {
+          // Schrijven en controleren: kwam er tegelijk een ander apparaat tussen, dan opnieuw samenvoegen (max 3x).
+          await api(c, "PATCH", "/gists/" + c.gistId, { files: gistInhoud(uit.samen) });
+          for (var poging = 0; poging < 3; poging++) {
+            var opGist = await leesGist(c, c.gistId), ids = {};
+            merge(opGist, []).forEach(function (r) { ids[r.id] = 1; });
+            var lokaal = merge(leesRes() || [], []);
+            if (lokaal.every(function (r) { return ids[r.id]; })) break;
+            uit = voegSamenLokaal(opGist); binnen += uit.toegevoegd;
+            await api(c, "PATCH", "/gists/" + c.gistId, { files: gistInhoud(uit.samen) });
+          }
         }
         c = Object.assign(leesCfg(), { gistId: c.gistId, laatst: new Date().toISOString(), fout: "" });
         schrijfCfg(c);
         laatsteWaarde = localStorage.getItem(RES_KEY);
-        return { ok: true, binnen: uit.toegevoegd, totaal: uit.samen.length };
+        return { ok: true, binnen: binnen, totaal: uit.samen.length };
       } catch (e) {
         schrijfCfg(Object.assign(leesCfg(), { fout: foutTekst(e), foutTijd: new Date().toISOString() }));
         return { ok: false, fout: foutTekst(e) };
