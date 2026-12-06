@@ -43,9 +43,13 @@
   table.pogingen th { color:#666; font-weight:600; }
   .gen { margin-top:auto; padding-top:14px; border-top:1px dashed #d8cfe8; }
   .gen form { display:flex; gap:8px; flex-wrap:wrap; }
-  .gen input { flex:1; min-width:180px; font-size:.95rem; padding:8px 10px; border:1px solid #c9bfdc; border-radius:8px; }
+  .gen input { flex:1 1 100%; min-width:180px; font-size:.95rem; padding:8px 10px; border:1px solid #c9bfdc; border-radius:8px; }
   button { font-size:.95rem; padding:9px 16px; border:0; border-radius:8px; background:var(--paars); color:#fff; cursor:pointer; font-weight:600; }
   button:hover { filter:brightness(1.12); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; padding:4px 10px; border-radius:16px; font-size:.8rem; font-weight:500; }
+  .chip:hover { background:#e2d7f3; filter:none; }
+  .chip.actief { background:var(--paars); color:#fff; border-color:var(--paars); }
   .wacht { margin-top:8px; font-size:.88rem; color:#7a4b00; background:#fff4e0; border-radius:6px; padding:6px 10px; }
   #melding { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1e7a46; color:#fff; padding:14px 22px;
              border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.25); font-size:1rem; max-width:90%; display:none; z-index:20; }
@@ -151,6 +155,7 @@ function render(){
   // ---- Per vak ----
   document.getElementById("vakken").innerHTML = perVak.map((p, i) => {
     const info = VAKKEN_MANIFEST.find(v => v.vak === p.vak);
+    const focusSuggesties = (info && Array.isArray(info.focus)) ? info.focus.filter(Boolean) : [];
     const nieuwsteToets = p.toetsen.reduce((m,t) => Math.max(m, new Date(t.aangemaakt).getTime() || 0), 0);
     const open = aanvragen.filter(a => a.vak === p.vak && new Date(a.tijd).getTime() > nieuwsteToets
                                        && Date.now() - new Date(a.tijd).getTime() < 6*3600*1000);
@@ -179,9 +184,11 @@ function render(){
       <div class="gen">
         <h3 style="margin-top:0">✨ Nieuwe toets genereren</h3>
         <form data-vak="${esc(p.vak)}">
-          <input type="text" name="focus" placeholder="Focus (optioneel), bijv. dichtheid" title="Optioneel: waar moet de nieuwe toets extra over gaan? Bijv. 'meer over dichtheid'" autocomplete="off">
+          <input type="text" name="focus" list="focus-${slug(p.vak)}" placeholder="${esc(focusSuggesties.length ? "Focus (optioneel), bijv. " + focusSuggesties[0] : "Focus (optioneel), bijv. een hoofdstuk of onderwerp")}" title="Optioneel: waar moet de nieuwe toets extra over gaan? Kies een onderwerp hieronder of typ zelf iets." autocomplete="off">
+          <datalist id="focus-${slug(p.vak)}">${focusSuggesties.map(s => `<option value="${esc(s)}"></option>`).join("")}</datalist>
           <button type="submit">Nieuwe toets genereren</button>
         </form>
+        ${focusSuggesties.length ? `<div class="chips">${focusSuggesties.map(s => `<button type="button" class="chip" data-focus="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
         ${open.length ? `<div class="wacht">⏳ Aanvraag verstuurd om ${fmtDatum(open[open.length-1].tijd)} – ververs deze pagina over een paar minuten.</div>` : ""}
       </div>
     </section>`;
@@ -190,6 +197,11 @@ function render(){
   document.querySelectorAll(".gen form").forEach(f => f.addEventListener("submit", e => {
     e.preventDefault();
     vraagAan(f.dataset.vak, f.elements.focus.value.trim());
+  }));
+  document.querySelectorAll(".gen .chip").forEach(c => c.addEventListener("click", () => {
+    const inp = c.closest(".gen").querySelector("input[name=focus]");
+    inp.value = c.dataset.focus; inp.focus();
+    c.closest(".chips").querySelectorAll(".chip").forEach(x => x.classList.toggle("actief", x === c));
   }));
 }
 

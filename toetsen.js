@@ -1,21 +1,66 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-06T12:10:37";
+window.MANIFEST_BIJGEWERKT = "2026-12-06T12:16:11";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
-        "lesstof":  1
+        "lesstof":  1,
+        "focus":  [
+                      "tekenmaterialen: potlood, houtskool, inkt en verf",
+                      "papier als materiaal",
+                      "compositie-grondvormen",
+                      "statische en dynamische compositie",
+                      "symmetrische en asymmetrische compositie",
+                      "uitsnede en aandachtspunt",
+                      "herhaling en ritme"
+                  ]
     },
     {
         "vak":  "Duits",
-        "lesstof":  1
+        "lesstof":  1,
+        "focus":  [
+                      "schwache Verben",
+                      "Nominativ \u0026 Akkusativ",
+                      "Possessivpronomen",
+                      "haben, sein \u0026 werden",
+                      "Gro\u00dfbuchstaben",
+                      "Zahlen \u0026 Ordinalzahlen",
+                      "Zeitangaben",
+                      "W\u00f6rterliste 2"
+                  ]
     },
     {
         "vak":  "Geschiedenis",
-        "lesstof":  1
+        "lesstof":  1,
+        "focus":  [
+                      "oorzaken van de Reformatie",
+                      "Luther, Calvijn en de katholieken",
+                      "politiek van Karel V en centralisatie",
+                      "Filips II, het smeekschrift en de Beeldenstorm",
+                      "Alva en het begin van de oorlog (1568)",
+                      "Willem van Oranje en het Plakkaat van Verlatinghe",
+                      "Twaalfjarig Bestand en het einde van de oorlog",
+                      "bestuur van de Republiek: stadhouder en raadpensionaris",
+                      "propaganda",
+                      "formuleren / open vragen"
+                  ]
     },
     {
         "vak":  "Natuurkunde",
-        "lesstof":  32
+        "lesstof":  32,
+        "focus":  [
+                      "dichtheid berekenen (\u00a72.4)",
+                      "zinken, zweven en drijven (\u00a72.4)",
+                      "massa en volume bepalen, balk en cilinder (\u00a72.3)",
+                      "stofeigenschappen en gevarensymbolen (\u00a72.1)",
+                      "zuivere stoffen, mengsels en concentratie (\u00a72.2)",
+                      "oplossingen, suspensies en scheidingsmethoden (\u00a72.2)",
+                      "fasen van water en het deeltjesmodel (\u00a73.1)",
+                      "cohesie, adhesie en kristalstructuur (\u00a73.1)",
+                      "thermometers en temperatuur, Celsius en Kelvin (\u00a73.2)",
+                      "fase-overgangen en weersverschijnselen (\u00a73.3)",
+                      "uitzetten van water tussen 0 en 4 \u00b0C (\u00a73.3)",
+                      "smeltpunt en kookpunt (\u00a73.4)"
+                  ]
     }
 ];
 window.TOETSEN = [
@@ -35,7 +80,7 @@ window.TOETSEN = [
         "vak":  "Geschiedenis",
         "titel":  "Oefentoets Geschiedenis \u2013 Reformatie \u0026 Nederlandse Opstand",
         "pad":  "Geschiedenis/Oefentoets/Oefentoets_Geschiedenis_Reformatie-Opstand.html",
-        "aangemaakt":  "2026-12-06T11:57:57"
+        "aangemaakt":  "2026-12-06T12:15:52"
     },
     {
         "vak":  "Natuurkunde",

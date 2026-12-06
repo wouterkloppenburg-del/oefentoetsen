@@ -24,6 +24,7 @@
   label.opt { display:block; padding:6px 10px; border:1px solid #ddd3c8; border-radius:6px; margin:5px 0; cursor:pointer; }
   label.opt:hover { background:var(--grey); }
   input[type=text] { font-size:1rem; padding:6px 8px; border:1px solid #bbb; border-radius:6px; width:320px; max-width:100%; }
+  textarea { font-family:inherit; font-size:1rem; padding:8px; border:1px solid #bbb; border-radius:6px; width:100%; min-height:110px; }
   select { font-size:.95rem; padding:5px; border:1px solid #bbb; border-radius:6px; max-width:100%; }
   table.match { border-collapse:collapse; width:100%; }
   table.match td { padding:5px 6px; border-bottom:1px solid #eee; vertical-align:middle; }
@@ -41,11 +42,26 @@
   .feedback.good { background:#e5f5ec; border-left:5px solid var(--green); }
   .feedback.half { background:#fff4e0; border-left:5px solid var(--orange); }
   .feedback.bad  { background:#fdecea; border-left:5px solid var(--red); }
-  .locked input, .locked select, .locked ol.order button { pointer-events:none; }
+  .locked input, .locked select, .locked textarea, .locked ol.order button { pointer-events:none; }
+  .locked input.selfcheck { pointer-events:auto; }
   .ok { color:var(--green); font-weight:bold; } .nok { color:var(--red); font-weight:bold; }
   #result h2 { margin-top:0; } .big { font-size:2.2rem; font-weight:bold; }
   .hidden { display:none; }
   .hint { color:#555; font-size:.9rem; }
+  .bron { display:inline-block; margin-top:4px; font-size:.85rem; color:#7a3e12; background:#f5ebe0; padding:1px 8px; border-radius:10px; }
+  .vaag { display:block; margin-top:4px; color:#8a5a00; }
+  .tip { background:#eef4fb; border-left:4px solid #3a78b5; padding:6px 10px; border-radius:4px; font-size:.92rem; margin:0 0 8px; }
+  .wijzer { background:#fffaf2; border:2px solid #e2c9a6; }
+  .wijzer h3 { margin-top:0; color:var(--main); }
+  .wijzer ul { margin:6px 0 10px; padding-left:20px; }
+  .vb { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:.92rem; }
+  .vb div { padding:8px 10px; border-radius:6px; }
+  .vb .slecht { background:#fdecea; } .vb .goed { background:#e5f5ec; }
+  ul.elems { list-style:none; padding:0; margin:6px 0; }
+  ul.elems li { padding:3px 0; }
+  .model { background:#f7f7f7; border-radius:6px; padding:8px 10px; margin-top:6px; }
+  label.self { font-size:.88rem; color:#555; margin-left:6px; cursor:pointer; }
+  @media (max-width:600px) { .vb { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -58,11 +74,12 @@
 <main>
   <div id="start" class="card">
     <h2>Welkom Julian!</h2>
-    <p>Deze oefentoets gaat over <b>§1.3 De Reformatie</b> en <b>§1.4 De Nederlandse Opstand (1568–1648)</b>.</p>
+    <p>Deze oefentoets gaat over <b>§1.3 De Reformatie</b> en <b>§1.4 De Nederlandse Opstand (1568–1648)</b>. Alle vragen komen uit de PowerPoint van de les. Na het inleveren zie je bij elke vraag van welke dia hij komt.</p>
     <ul>
       <li>Je hebt <b>30 minuten</b>. Als de tijd op is, wordt de toets automatisch ingeleverd.</li>
-      <li>Er zijn vier soorten vragen: meerkeuze, koppelen, volgorde (tijdlijn) en invullen.</li>
+      <li>Er zijn vijf soorten vragen: meerkeuze, koppelen, volgorde (tijdlijn), invullen en <b>open vragen (formuleren)</b>.</li>
       <li>Bij invulvragen tellen hoofdletters, accenten en kleine typfouten niet mee. Jaartallen moeten wel precies kloppen.</li>
+      <li>Bij de open vragen krijg je punten voor elk onderdeel dat in je antwoord staat. Dat moet het begrip, oorzaak en gevolg en een signaalwoord zijn. Bewaar ongeveer <b>12 minuten</b> voor dit deel.</li>
       <li>De vragen en antwoorden staan elke keer in een andere volgorde. Je kunt de toets dus vaker maken.</li>
     </ul>
     <button id="startBtn" type="button">Start de toets</button>
@@ -82,170 +99,231 @@
 var VAK = 'Geschiedenis';
 var DUUR = 30 * 60;
 
-/* ---------- Vragen ---------- */
+/* Signaalwoorden voor oorzaak/gevolg en vergelijken */
+var SIGNAAL = ['doordat','daardoor','omdat','want','waardoor','hierdoor','dus','zodat','daarom','leidde tot','leidt tot','leidden tot','zorgde','zorgden','als gevolg','gevolg'];
+var VERGELIJK = ['terwijl','maar','in tegenstelling','daarentegen','anders dan','verschil','juist','allebei','beide','net als'];
+
+var SCHRIJFWIJZER =
+  '<div class="card wijzer"><h3>✍️ Schrijfwijzer: zo haal je alle punten bij een open vraag</h3><ul>' +
+  '<li><b>Beantwoord precies wat er gevraagd wordt.</b> Kijk naar het opdrachtwoord: <i>noem</i> (opsommen), <i>leg uit</i> (oorzaak → gevolg), <i>vergelijk</i> (beide kanten).</li>' +
+  '<li><b>Gebruik het begrip uit de vraag</b> letterlijk in je antwoord, bijvoorbeeld <i>centralisatie</i> of <i>hagenpreken</i>.</li>' +
+  '<li><b>Noem oorzaak én gevolg</b> en verbind ze met een signaalwoord: <i>doordat, daardoor, omdat, want, waardoor, dus</i>.</li>' +
+  '<li>Bij <b>vergelijken</b> noem je allebei de kanten in één zin, met <i>terwijl</i> of <i>maar</i>.</li>' +
+  '<li><b>Schrijf volledige zinnen</b>, dus geen losse woorden of pijltjes.</li>' +
+  '<li>Staat er <b>"noem twee"</b>? Geef dan ook echt twee dingen en nummer ze (1… 2…).</li>' +
+  '<li><b>Wees concreet:</b> gebruik de namen, jaartallen en begrippen uit de les.</li></ul>' +
+  '<p style="margin:4px 0"><b>Voorbeeld</b> (dia 18): <i>Leg uit hoe Alkmaar zich in 1573 kon verdedigen tegen de Spanjaarden.</i></p>' +
+  '<div class="vb"><div class="slecht"><b>✘ Te vaag (0–1 pt):</b><br>"Met water."</div>' +
+  '<div class="goed"><b>✔ Volledig:</b><br>"Alkmaar werd belegerd door de Spanjaarden. De watergeuzen staken de dijken door, <u>waardoor</u> de Spaanse soldaten in de modder kwamen te staan."</div></div></div>';
+
+/* ---------- Vragen (elke vraag heeft een bron: dianummer in de PowerPoint) ---------- */
 var SECTIES = [
  { titel: 'A. Meerkeuze', vragen: [
-  { type:'mc', q:'Wat is de beste omschrijving van de <b>Reformatie</b>?',
-    opts:['Een poging om misstanden in de katholieke kerk te verbeteren, die uitliep op een splitsing en het ontstaan van het protestantisme',
-          'De herontdekking van de kunst en wetenschap uit de Grieks-Romeinse oudheid',
+  { type:'mc', bron:'dia 3', q:'Wat is de beste omschrijving van de <b>Reformatie</b>?',
+    opts:['Een poging om de misstanden van de katholieke kerk te verbeteren, die uiteindelijk leidde tot een splitsing en het ontstaan van het protestantisme',
+          'Het vergelijken van Griekse bijbelteksten met middeleeuwse bijbelteksten',
           'De opstand van de Nederlanden tegen de Spaanse koning',
           'Het samenvoegen van alle gewesten onder één centraal gezag'],
-    a:0, uitleg:'Reformatie (hervorming) = kerk willen verbeteren, met als gevolg een kerkscheuring: protestanten tegenover katholieken.' },
-  { type:'mc', q:'Humanisten vergeleken Griekse bijbelteksten met middeleeuwse bijbelteksten. Wat was het <b>gevolg</b>?',
-    opts:['Kritiek op de kerk: de Latijnse vertaling bevatte fouten en de kerk had eigen dingen toegevoegd',
-          'De paus liet alle Griekse bijbels verbranden',
-          'De kerk ging de mis voortaan in het Grieks houden',
-          'Humanisten werden katholieke priesters'],
-    a:0, uitleg:'Humanisten zagen dat de Latijnse vertaling fouten bevatte en dat de kerk eigen toevoegingen had gedaan. Hun motto: terug naar de oorspronkelijke tekst.' },
-  { type:'mc', q:'Waardoor kon de kritiek van Maarten Luther zich zo snel verspreiden in het Heilige Roomse Rijk?',
+    a:0, uitleg:'Reformatie (ook wel hervorming genoemd) = een poging om de misstanden van de katholieke kerk te verbeteren. Dat leidde uiteindelijk tot een splitsing en het ontstaan van het protestantisme.' },
+  { type:'mc', bron:'dia 5', q:'Waardoor kon de kritiek van Maarten Luther zich verspreiden in de gebieden van het Heilige Roomse Rijk?',
     opts:['Door de boekdrukkunst','Door de hagenpreken','Door de Vrede van Augsburg','Door de watergeuzen'],
-    a:0, uitleg:'Dankzij de boekdrukkunst werden Luthers geschriften snel en in grote aantallen verspreid.' },
-  { type:'mc', q:'Waarom gold de Vrede van Augsburg (1555) <b>niet</b> voor de Nederlanden?',
-    opts:['De vrede gold alleen voor het Heilige Roomse Rijk, niet voor de Lage Landen (de erflanden van Karel V)',
+    a:0, uitleg:'Luthers kritiek verspreidde zich in de gebieden van het HRR dankzij de boekdrukkunst. Daardoor kwam Luther in conflict met de paus en keizer Karel V.' },
+  { type:'mc', bron:'dia 5 en dia 8', q:'Welk punt hoorde <b>niet</b> bij de kritiek van Luther op de kerk?',
+    opts:['De paus moet de leider van de kerk blijven','De handel in aflaat is verkeerd','Het celibaat mag niet verplicht zijn','Er is een Duitse vertaling van de Bijbel nodig'],
+    a:0, uitleg:'"De paus is leider van de kerk" is een katholiek standpunt (dia 8). Luther vond onder andere dat de handel in aflaat verkeerd was, dat het celibaat niet verplicht mocht zijn en dat er een Duitse vertaling van de Bijbel nodig was (dia 5).' },
+  { type:'mc', bron:'dia 10', q:'Waarom gold de Vrede van Augsburg (1555) <b>niet</b> voor de Nederlanden?',
+    opts:['De vrede gold alleen voor het Heilige Roomse Rijk, niet voor de Lage Landen',
           'De Nederlanden waren toen al een onafhankelijke republiek',
           'In de Nederlanden waren nog geen protestanten',
           'Willem van Oranje weigerde de vrede te tekenen'],
-    a:0, uitleg:'Cuius regio, eius religio gold alleen in het HRR. In de Lage Landen bleef Karel V protestanten vervolgen (bloedplakkaten).' },
-  { type:'mc', q:'Welke collaterale raad adviseerde de landvoogd over <b>buitenlandse politiek en oorlog</b>?',
+    a:0, uitleg:'Op dia 10 staat: Vrede van Augsburg (1555), alleen voor het Heilige Roomse Rijk, niet voor de Lage Landen. In de Nederlanden was er door de centralisatie geen godsdienstvrijheid (bloedplakkaten, dia 12).' },
+  { type:'mc', bron:'dia 11', q:'Welke collaterale raad adviseerde de landvoogd over <b>buitenlandse politiek en oorlog</b>?',
     opts:['De Raad van State','De Geheime Raad','De Raad van Financiën','De Raad van Beroerten'],
-    a:0, uitleg:'Raad van State = buitenlandse politiek en oorlog; Geheime Raad = juridisch advies; Raad van Financiën = economisch advies.' },
-  { type:'mc', q:'Wat was een <b>politiek</b> gevolg van de centralisatie door Karel V?',
-    opts:['De macht van de adel werd ingeperkt en hun privileges verdwenen',
-          'Iedereen kreeg godsdienstvrijheid',
-          'De belastingen werden lager',
-          'Elk gewest kreeg meer eigen wetten'],
-    a:0, uitleg:'Door centralisatie bepaalde Karel V alles: geen eigen wetten/belastingen meer, de adel verloor macht en privileges.' },
-  { type:'mc', q:'Wat waren de <b>bloedplakkaten</b>?',
-    opts:['Keizerlijke besluiten om ketters te vervolgen en de katholieke eenheid te beschermen',
+    a:0, uitleg:'Raad van State = buitenlandse politiek en oorlog. Geheime Raad = juridisch advies. Raad van Financiën = economisch advies. Deze drie raden adviseren de landvoogd.' },
+  { type:'mc', bron:'dia 12', q:'Wat waren de <b>bloedplakkaten</b>?',
+    opts:['Een keizerlijk besluit om ketters te vervolgen en de katholieke eenheid te beschermen',
           'Pamfletten van Willem van Oranje tegen Filips II',
-          'De belasting van de hertog van Alva',
-          'De rechtbank die beeldenstormers bestrafte'],
-    a:0, uitleg:'Bloedplakkaten = keizerlijke besluiten om ketters (protestanten) te vervolgen. Let op: de rechtbank van Alva heet de Raad van Beroerten / Bloedraad.' },
-  { type:'mc', q:'Wat was het <b>doel</b> van het smeekschrift van de edelen (1566)?',
+          'De nieuwe belasting van de hertog van Alva',
+          'De speciale rechtbank die beeldenstormers veroordeelde'],
+    a:0, uitleg:'Bloedplakkaten = een keizerlijk besluit om ketters te vervolgen en de katholieke eenheid te beschermen. Verwar het niet met de speciale rechtbank van Alva: de Raad van Beroerten (Bloedraad, dia 17).' },
+  { type:'mc', bron:'dia 15', q:'Wat was het <b>doel</b> van het smeekschrift van de edelen (1566)?',
     opts:['Stoppen met de kettervervolgingen','Filips II afzetten als koning','Willem van Oranje tot koning kronen','De tiende penning invoeren'],
-    a:0, uitleg:'De edelen vroegen landvoogdes Margaretha van Parma om te stoppen met het vervolgen van ketters. Dat was op advies van Willem van Oranje: geen geweld, maar een smeekschrift.' },
-  { type:'mc', q:'Waarom vertrok Willem van Oranje naar <b>Dillenburg</b>?',
-    opts:['Hij verloor het vertrouwen van Filips II, onder andere door zijn huwelijk met een protestantse vrouw en zijn verzet tegen de kettervervolging',
-          'Hij werd daar benoemd tot landvoogd',
-          'Hij wilde er een vredesverdrag met Alva sluiten',
-          'Hij vluchtte na de Spaanse Furie'],
-    a:0, uitleg:'Willem verloor het vertrouwen van Filips II en verzette zich tegen de kettervervolgingen. Vanuit Dillenburg bereidde hij de opstand voor.' },
-  { type:'mc', q:'Wat wordt gezien als het <b>eerste echte succes</b> van de opstandelingen?',
-    opts:['De inname van Den Briel door de watergeuzen (1572)','De Pacificatie van Gent (1576)','Het beleg van Leiden','De Slag bij Nieuwpoort (1600)'],
-    a:0, uitleg:'Op 1 april 1572 namen de watergeuzen Den Briel in. Daarna begon de stedenoorlog.' },
-  { type:'mc', q:'Wat was een <b>gevolg</b> van de Unie van Atrecht en de Unie van Utrecht?',
+    a:0, uitleg:'Op advies van Willem van Oranje (geen geweld, dien een smeekschrift in) dienden de edelen in 1566 een smeekschrift in bij landvoogdes Margaretha van Parma. Doel: stoppen met de kettervervolgingen.' },
+  { type:'mc', bron:'dia 18', q:'Wat was het <b>eerste echte succes</b> van de opstand?',
+    opts:['Watergeuzen nemen Den Briel in (1572)','De Pacificatie van Gent (1576)','De Spaanse Furie (1576)','De Slag bij Nieuwpoort (1600)'],
+    a:0, uitleg:'Watergeuzen nemen Den Briel in (1572): het eerste echte succes. Daarna volgde de stedenoorlog (belegeren, veroveren, verdedigen).' },
+  { type:'mc', bron:'dia 19', q:'Wat was het <b>gevolg</b> van de Unie van Atrecht en de Unie van Utrecht?',
     opts:['Een breuk tussen de zuidelijke en de noordelijke gewesten',
-          'Alle zeventien gewesten gingen samenwerken tegen Spanje',
+          'Alle gewesten gingen samenwerken tegen de Spanjaarden',
           'Spanje erkende de Republiek',
-          'Filips II werd niet langer erkend als koning'],
-    a:0, uitleg:'De zuidelijke gewesten (Atrecht) kozen voor de koning, de noordelijke (Utrecht) voor verder vechten. Zo ontstond een breuk. (Deze unies zijn van 1579. Op de dia staat per ongeluk 1597.)' },
-  { type:'mc', q:'Bij welk idee sluit het <b>Plakkaat van Verlatinghe</b> (1581) het best aan?',
-    opts:['Calvijn: als een vorst zich als een tiran gedraagt, mag je hem afzetten',
-          'Luther: de vorst is door God gekozen, dus je mag niet in opstand komen',
-          'Cuius regio, eius religio',
-          'De paus is de leider van de kerk'],
-    a:0, uitleg:'De noordelijke gewesten erkenden Filips II niet meer als koning. Dat past bij Calvijns idee dat je een tiran mag afzetten.' },
-  { type:'mc', q:'Waarom werd Willem van Oranje na 1581 <b>vogelvrij</b> verklaard?',
-    opts:['Volgens de Spanjaarden was het Plakkaat van Verlatinghe hoogverraad',
-          'Hij had de Beeldenstorm georganiseerd',
-          'Hij had de Pacificatie van Gent geweigerd',
-          'Hij had Den Briel in brand gestoken'],
-    a:0, uitleg:'Het afzweren van de koning was voor Spanje hoogverraad. Willem werd vogelvrij en in 1584 in Delft vermoord door Balthasar Gerards.' },
-  { type:'mc', q:'Waarom kwam het <b>Twaalfjarig Bestand</b> (1609–1621) er?',
-    opts:['Beide partijen waren uitgeput: soldaten en geld raakten op',
-          'Maurits wilde graag stoppen met vechten',
-          'Spanje had de oorlog gewonnen',
-          'De Vrede van Münster was getekend'],
-    a:0, uitleg:'Het was een wapenstilstand door uitputting van soldaten en financiën. Spanje erkende de Republiek. Maurits wilde eigenlijk doorvechten.' },
-  { type:'mc', q:'Wat betekende de <b>Vrede van Münster</b> (1648)?',
-    opts:['Het officiële einde van de Opstand: de Republiek werd een onafhankelijke staat',
+          'Willem van Oranje werd vogelvrij verklaard'],
+    a:0, uitleg:'Unie van Atrecht &amp; Unie van Utrecht → breuk tussen de zuidelijke en noordelijke gewesten. Let op: in de tekst van dia 19 staat het jaartal 1597, maar op de kaart op dezelfde dia staat 1579. Vraag je docent welk jaartal je moet leren.' },
+  { type:'mc', bron:'dia 20 en dia 7', q:'Bij welk idee sluit het <b>Plakkaat van Verlatinghe</b> (1581) het best aan?',
+    opts:['Calvijn: als de vorst zich als een tiran gedraagt, mag je die afzetten',
+          'Luther: de vorst is gekozen door God, dus mag je niet in opstand komen',
+          'Cuius regio, eius religio (wiens gebied, diens godsdienst)',
+          'Katholieken: de paus is leider van de kerk'],
+    a:0, uitleg:'Met het Plakkaat erkenden de noordelijke gewesten Filips II niet meer als koning. Op dia 20 staat: "Denk hierbij aan de ideeën van Calvijn". Calvijn vond dat je een vorst die zich als een tiran gedraagt, mag afzetten (dia 7).' },
+  { type:'mc', bron:'dia 21', q:'Waarom kwam er een <b>Twaalfjarig Bestand</b> (1609–1621)?',
+    opts:['Door uitputting van de soldaten en de financiën',
+          'Omdat Maurits graag wilde stoppen met vechten',
+          'Omdat de Vrede van Münster was getekend',
+          'Omdat Willem van Oranje was vermoord'],
+    a:0, uitleg:'Het Twaalfjarig Bestand was een wapenstilstand door uitputting van soldaten en financiën. De Spanjaarden erkenden de Republiek. Maurits was niet blij en wilde doorvechten.' },
+  { type:'mc', bron:'dia 22', q:'Wat betekende de <b>Vrede van Münster</b> (1648)?',
+    opts:['Het officiële einde van de Nederlandse Opstand: de Republiek werd een onafhankelijke staat',
           'Het begin van het Twaalfjarig Bestand',
-          'De vrede tussen Luther en de paus',
-          'De samenwerking van alle gewesten tegen Spanje'],
-    a:0, uitleg:'In 1648 erkende Spanje de Republiek der Zeven Verenigde Nederlanden als onafhankelijke staat. Dat was het einde van de Tachtigjarige Oorlog.' }
+          'Het einde van de godsdienstoorlog in het Heilige Roomse Rijk',
+          'De samenwerking van alle gewesten tegen de Spanjaarden'],
+    a:0, uitleg:'Vrede van Münster (1648) = officieel einde van de Nederlandse Opstand. De Republiek der Zeven Verenigde Nederlanden werd een onafhankelijke staat.' }
  ]},
  { titel: 'B. Koppelen', vragen: [
-  { type:'match', q:'Koppel elke <b>persoon</b> aan de juiste omschrijving.',
-    pairs:[['Maarten Luther','Duitse monnik die de Reformatie begon'],
-           ['Johannes Calvijn','Hervormer met de meeste invloed in de Nederlanden'],
-           ['Karel V','Keizer die de 17 gewesten verenigde en centraliseerde'],
-           ['Margaretha van Parma','Landvoogdes die het smeekschrift ontving'],
-           ['Hertog van Alva','Landvoogd die de Raad van Beroerten instelde'],
-           ['Balthasar Gerards','Vermoordde Willem van Oranje in Delft']],
-    uitleg:'Let vooral op het verschil tussen de twee landvoogden: Margaretha van Parma (smeekschrift, 1566) en Alva (vanaf 1567, Bloedraad en tiende penning).' },
-  { type:'match', q:'Koppel elk <b>begrip</b> aan de juiste betekenis.',
-    pairs:[['Soevereiniteit','De hoogste macht binnen een rijk of gebied'],
-           ['Centralisatie','Eenheid en centraal gezag: overal dezelfde wetten en belastingen'],
-           ['Abdicatie','Troonsafstand'],
-           ['Hagenpreek','Protestantse kerkdienst in de open lucht, buiten de stad'],
+  { type:'match', bron:'dia 4, 7, 11, 15, 17 en 20', q:'Koppel elke <b>persoon</b> aan de juiste omschrijving.',
+    pairs:[['Maarten Luther','Duitse monnik en hervormer, leider van de Reformatie'],
+           ['Johannes Calvijn','Hervormer met meer invloed in Nederland'],
+           ['Karel V','Verenigde de 17 gewesten onder zijn gezag'],
+           ['Margaretha van Parma','Landvoogdes bij wie de edelen het smeekschrift indienden'],
+           ['Hertog van Alva','Nieuwe landvoogd (1567) met de Raad van Beroerten'],
+           ['Balthasar Gerards','Vermoordde Willem van Oranje in Delft (1584)']],
+    uitleg:'Let vooral op het verschil tussen de twee landvoogden: Margaretha van Parma (smeekschrift, 1566) en de hertog van Alva (nieuwe landvoogd in 1567, Raad van Beroerten en tiende penning).' },
+  { type:'match', bron:'dia 10, 13, 14, 17 en 23', q:'Koppel elk <b>begrip</b> aan de juiste betekenis.',
+    pairs:[['Soevereiniteit','De hoogste macht binnen een rijk/gebied'],
+           ['Centralisatie','Eenheid en centraal gezag'],
+           ['Abdicatie','Troonafstand'],
+           ['Hagenpreek','Protestantse bijeenkomst in de buitenlucht ("preken bij de heggen")'],
            ['Tiende penning','Nieuwe belasting van de hertog van Alva'],
-           ['Regent','Iemand met een bestuurlijke functie in de Republiek']],
-    uitleg:'Hagenpreken waren verboden protestantse preken in de open lucht. Onder Filips II namen ze toe en werden ze gewelddadiger. Dat leidde tot de Beeldenstorm.' },
-  { type:'match', q:'Hoort het kenmerk bij de <b>katholieken</b> of bij de <b>protestanten</b>?',
+           ['Regent','Iedereen met een bestuurlijke functie in de Republiek']],
+    uitleg:'Hagenpreken namen onder Filips II toe, doordat protestanten strenger werden vervolgd (dia 14). Na het smeekschrift werden ze gewelddadig (dia 16).' },
+  { type:'match', bron:'dia 8', q:'Hoort het kenmerk bij de <b>katholieken</b> of bij de <b>protestanten</b>?',
     two:['Katholieken','Protestanten'],
-    pairs:[['De paus is de leider van de kerk','Katholieken'],
-           ['Priesters bemiddelen tussen God en mensen','Katholieken'],
+    pairs:[['De paus is leider van de kerk','Katholieken'],
+           ['Priesters zijn bemiddelaars tussen God en mensen','Katholieken'],
            ['Heiligen, relikwieën en beelden zijn belangrijk','Katholieken'],
-           ['Alleen de Bijbel is leidend','Protestanten'],
+           ['De Bijbel is leidend','Protestanten'],
            ['Iedere gelovige heeft zelf contact met God','Protestanten'],
            ['Dominees mogen trouwen','Protestanten']],
-    uitleg:'Katholieken: paus, besluiten van de kerk, heiligen/beelden, celibaat, priester als bemiddelaar. Protestanten: de Bijbel, geen heiligenbeelden, zelf contact met God, dominees mogen trouwen.' },
-  { type:'match', q:'Hoort het standpunt bij <b>Luther</b> (lutheranisme) of bij <b>Calvijn</b> (calvinisme)?',
-    two:['Luther','Calvijn'],
-    pairs:[['Geen scheiding van kerk en staat','Luther'],
-           ['De vorst is door God gekozen: je mag niet in opstand komen','Luther'],
-           ['Beeldende kunst is toegestaan, maar je mag haar niet aanbidden','Luther'],
-           ['Wel scheiding van kerk en staat','Calvijn'],
-           ['Een vorst die een tiran is, mag je afzetten','Calvijn'],
-           ['Kerken moeten sober zijn, zonder beeldende kunst','Calvijn']],
-    uitleg:'Luther en Calvijn waren allebei protestantse hervormers. Calvijn was strenger, wilde scheiding van kerk en staat en vond dat je een tiran mocht afzetten.' },
-  { type:'match', q:'Koppel elke <b>oorzaak</b> aan het juiste <b>gevolg</b>.',
-    pairs:[['Sommige keurvorsten kiezen voor Luther','Godsdienstoorlog en daarna de Vrede van Augsburg'],
-           ['Protestanten worden onder Filips II strenger vervolgd','Er komen steeds meer hagenpreken'],
-           ['Hagenpreken worden gewelddadig na het smeekschrift','De Beeldenstorm (1566)'],
-           ['Spaanse soldaten krijgen geen soldij','De Spaanse Furie: plundering van Antwerpen'],
-           ['De Spaanse Furie','Pacificatie van Gent: alle gewesten werken samen'],
+    uitleg:'Katholieken: paus, besluiten van de kerk, heiligen/relikwieën/beelden, celibaat, priester als bemiddelaar. Protestanten: de Bijbel is leidend, geen heiligenbeelden, zelf contact met God, dominees mogen trouwen.' },
+  { type:'match', bron:'dia 6, 10, 17, 19, 20 en 24', q:'Koppel elke <b>oorzaak</b> aan het juiste <b>gevolg</b>.',
+    pairs:[['Sommige keurvorsten kiezen voor Luther','Godsdienstoorlog in het Heilige Roomse Rijk'],
+           ['Karel V heeft een enorm rijk','Landvoogden nodig, ook voor de Lage Landen'],
+           ['Willem van Oranje verliest het vertrouwen van Filips II','Willem vertrekt naar Dillenburg'],
+           ['Spaanse soldaten krijgen geen soldij','Spaanse Furie: plundering van Antwerpen'],
+           ['Plakkaat van Verlatinghe: hoogverraad volgens de Spanjaarden','Willem van Oranje wordt vogelvrij'],
            ['Conflict tussen Maurits en Van Oldenbarnevelt','Onthoofding van Van Oldenbarnevelt (1619)']],
-    uitleg:'Oorzaak → gevolg vormt de rode draad: vervolging → hagenpreken → Beeldenstorm → Alva → oorlog.' }
+    uitleg:'Oefen hardop met signaalwoorden, bijvoorbeeld: "Doordat Spaanse soldaten geen soldij kregen, plunderden ze Antwerpen (Spaanse Furie)."' }
  ]},
  { titel: 'C. Tijdlijn – zet in de goede volgorde', vragen: [
-  { type:'order', pts:3, q:'Zet deze gebeurtenissen in de juiste volgorde (oudste bovenaan).',
-    items:[['Vrede van Augsburg & troonsafstand Karel V','1555'],
-           ['Smeekschrift van de edelen & Beeldenstorm','1566'],
-           ['Hertog van Alva wordt landvoogd','1567'],
-           ['Willem van Oranje begint de aanval: begin van de Opstand','1568'],
+  { type:'order', pts:3, bron:'dia 6, 15, 16, 17, 18 en 19', q:'Zet deze gebeurtenissen in de juiste volgorde (oudste bovenaan).',
+    items:[['Vrede van Augsburg','1555'],
+           ['Smeekschrift van de edelen en Beeldenstorm','1566'],
+           ['Hertog van Alva wordt nieuwe landvoogd','1567'],
+           ['Begin van de aanval van Willem van Oranje','1568'],
            ['Watergeuzen nemen Den Briel in','1572'],
-           ['Spaanse Furie & Pacificatie van Gent','1576']],
+           ['Spaanse Furie en Pacificatie van Gent','1576']],
     uitleg:'Je krijgt 1 punt per 2 gebeurtenissen op de goede plek.' },
-  { type:'order', pts:3, q:'Zet deze gebeurtenissen in de juiste volgorde (oudste bovenaan).',
+  { type:'order', pts:3, bron:'dia 20, 21, 22 en 24', q:'Zet deze gebeurtenissen in de juiste volgorde (oudste bovenaan).',
     items:[['Plakkaat van Verlatinghe','1581'],
            ['Moord op Willem van Oranje in Delft','1584'],
            ['Slag bij Nieuwpoort','1600'],
            ['Begin van het Twaalfjarig Bestand','1609'],
-           ['Onthoofding van Johan van Oldenbarnevelt','1619'],
+           ['Onthoofding van Van Oldenbarnevelt','1619'],
            ['Vrede van Münster','1648']],
     uitleg:'Je krijgt 1 punt per 2 gebeurtenissen op de goede plek.' }
  ]},
  { titel: 'D. Invullen', vragen: [
-  { type:'fill', q:'In welk jaar werd de <b>Vrede van Augsburg</b> gesloten?', num:true, accept:['1555'], uitleg:'1555. Datzelfde jaar deed Karel V afstand van de troon.' },
-  { type:'fill', q:'In welk jaar vond de <b>Beeldenstorm</b> plaats?', num:true, accept:['1566'], uitleg:'1566, hetzelfde jaar als het smeekschrift.' },
-  { type:'fill', q:'In welk jaar eindigde de Nederlandse Opstand met de <b>Vrede van Münster</b>?', num:true, accept:['1648'], uitleg:'1648. De Opstand duurde van 1568 tot 1648 (Tachtigjarige Oorlog).' },
-  { type:'fill', q:'Hoe luidt de Latijnse uitdrukking voor "<i>wiens gebied, diens godsdienst</i>"?',
-    accept:['Cuius regio, eius religio','cujus regio ejus religio','cuius regio eius religo'], uitleg:'Cuius regio, eius religio: de vorst bepaalt de godsdienst van zijn gebied (Vrede van Augsburg).' },
-  { type:'fill', q:'Hoe werd de <b>Raad van Beroerten</b> van Alva in de volksmond genoemd?',
-    accept:['Bloedraad','de bloedraad'], uitleg:'De Bloedraad: hij veroordeelde ruim duizend mensen ter dood.' },
-  { type:'fill', q:'Hoe heette de nieuwe belasting die de hertog van Alva wilde invoeren?',
-    accept:['Tiende penning','10e penning','10de penning','de tiende penning','de 10e penning'], uitleg:'De tiende penning: 10% belasting op de verkoop van goederen.' },
-  { type:'fill', q:'In welke <b>stad</b> werd Willem van Oranje in 1584 vermoord?', accept:['Delft'], uitleg:'In Delft (Prinsenhof), door Balthasar Gerards.' },
-  { type:'fill', q:'Welke stad werd in 1576 geplunderd tijdens de <b>Spaanse Furie</b>?', accept:['Antwerpen'], uitleg:'Antwerpen. Spaanse soldaten kregen geen soldij en plunderden de stad.' },
-  { type:'fill', q:'Hoe heette de <b>regering</b> van de Republiek, met afgevaardigden van de zeven gewesten?',
-    accept:['Staten-Generaal','de staten generaal'], uitleg:'De Staten-Generaal. Elk gewest had daarnaast een eigen bestuur: de Provinciale Staten.' },
-  { type:'fill', q:'Welke functie in de Republiek was de opperbevelhebber van leger en vloot en werd altijd door een Oranje vervuld?',
-    accept:['Stadhouder','de stadhouder'], uitleg:'De stadhouder. Zijn grote tegenspeler was de raadpensionaris.' },
-  { type:'fill', q:'Uit welk <b>gewest</b> kwam de raadpensionaris altijd?', accept:['Holland'], uitleg:'Holland, het rijkste en machtigste gewest.' },
-  { type:'fill', q:'Welke <b>raadpensionaris</b> stuurde Maurits naar Nieuwpoort en werd in 1619 onthoofd? (achternaam is genoeg)',
-    accept:['Johan van Oldenbarnevelt','van oldenbarnevelt','oldenbarnevelt','johan van oldenbarneveldt','oldenbarneveldt','van oldenbarneveldt'],
-    uitleg:'Johan van Oldenbarnevelt. Hij wilde stoppen met de oorlog voor de handel, Maurits wilde doorvechten.' }
+  { type:'fill', bron:'dia 6 en dia 10', q:'In welk jaar werd de <b>Vrede van Augsburg</b> gesloten?', num:true, accept:['1555'],
+    uitleg:'Karel V tekende gedwongen de Vrede van Augsburg in 1555.' },
+  { type:'fill', bron:'dia 6', q:'Hoe luidt de Latijnse uitdrukking voor "<i>wiens gebied, diens godsdienst</i>"?',
+    accept:['Cuius regio, eius religio','cuius regio eius religo','cujus regio ejus religio'],
+    vaag:[{ k:['wiens','gebied','godsdienst'], msg:'Je gaf de Nederlandse vertaling. Gevraagd werd de Latijnse uitdrukking.' }],
+    uitleg:'Cuius regio, eius religio: wiens gebied, diens godsdienst (Vrede van Augsburg). Op de dia staat "Religo"; die spelling wordt ook goed gerekend.' },
+  { type:'fill', bron:'dia 17', q:'De hertog van Alva stelde de <b>Raad van Beroerten</b> in. Hoe werd die raad ook genoemd?',
+    accept:['Bloedraad','de bloedraad'],
+    vaag:[{ k:['beroerte'], msg:'Die naam stond al in de vraag. Gevraagd werd de andere naam.' },
+          { k:['raad','rechtbank'], msg:'In de goede richting, maar te vaag: noem de precieze naam.' }],
+    uitleg:'De Raad van Beroerten (Bloedraad) was een speciale rechtbank om protestanten en beeldenstormers op te sporen en te veroordelen.' },
+  { type:'fill', bron:'dia 17', q:'Hoe heette de nieuwe <b>belasting</b> van de hertog van Alva?',
+    accept:['Tiende penning','10e penning','10de penning','de tiende penning','de 10e penning'],
+    vaag:[{ k:['belasting','penning','geld'], msg:'In de goede richting, maar te vaag: noem de precieze naam van de belasting.' }],
+    uitleg:'De tiende penning (op de dia: "10e penning").' },
+  { type:'fill', bron:'dia 20', q:'In welke <b>stad</b> werd Willem van Oranje in 1584 vermoord?', accept:['Delft'],
+    vaag:[{ k:['holland','nederland','republiek'], msg:'Te vaag: gevraagd werd de stad.' }],
+    uitleg:'Willem van Oranje werd in 1584 in Delft vermoord door Balthasar Gerards.' },
+  { type:'fill', bron:'dia 19', q:'Welke stad werd in 1576 geplunderd tijdens de <b>Spaanse Furie</b>?', accept:['Antwerpen'],
+    vaag:[{ k:['belgie','zuid','vlaander','brabant'], msg:'Te vaag: gevraagd werd de stad.' }],
+    uitleg:'Spaanse soldaten kregen geen soldij en plunderden Antwerpen.' },
+  { type:'fill', bron:'dia 23', q:'Hoe heette de <b>regering</b> van de Republiek, met afgevaardigden van de 7 gewesten?',
+    accept:['Staten-Generaal','de staten generaal'],
+    vaag:[{ k:['provinciale'], msg:'De Provinciale Staten zijn het bestuur van één gewest. Gevraagd werd de regering van de hele Republiek.' },
+          { k:['staten','regering','parlement','bestuur'], msg:'In de goede richting, maar te vaag: noem de precieze naam.' }],
+    uitleg:'De Staten-Generaal is de regering van de Republiek. Elk gewest had een eigen bestuur: de Provinciale Staten.' },
+  { type:'fill', bron:'dia 23', q:'Welke <b>functie</b> in de Republiek hoorde bij de opperbevelhebber van leger en vloot (altijd een Oranje)?',
+    accept:['Stadhouder','de stadhouder'],
+    vaag:[{ k:['oranje','maurits','willem'], msg:'Je noemt een persoon of familie. Gevraagd werd de naam van de functie.' },
+          { k:['bevelhebber','legeraanvoerder','leider','generaal'], msg:'Te vaag: die omschrijving stond al in de vraag. Noem de naam van de functie.' }],
+    uitleg:'De stadhouder. De andere hoogste functie was de raadpensionaris. Die twee kwamen vaak met elkaar in conflict.' },
+  { type:'fill', bron:'dia 23', q:'Uit welk <b>gewest</b> kwam de raadpensionaris altijd?', accept:['Holland'],
+    vaag:[{ k:['westen','randstad','noord','zuid'], msg:'Te vaag of te precies: noem de naam van het gewest zoals op de dia.' }],
+    uitleg:'De raadpensionaris (soort regeringsleider) kwam altijd uit het gewest Holland.' }
+ ]},
+ { titel: 'E. Formuleren – open vragen', intro: SCHRIJFWIJZER, vragen: [
+  { type:'open', bron:'dia 3',
+    q:'Leg uit hoe het werk van de <b>humanisten</b> leidde tot kritiek op de katholieke kerk.',
+    tip:'"Leg uit hoe A leidde tot B" vraagt om een ketting: wat deden ze → wat ontdekten ze → welke kritiek volgde. Verbind de stappen met <i>daardoor</i> of <i>omdat</i>.',
+    el:[{ t:'Wat de humanisten deden: Griekse bijbelteksten vergelijken met middeleeuwse bijbelteksten',
+          alt:[[['vergelijk','vergelek','naast elkaar','bekeken','bestudeer','onderzocht','lazen','vertaalden'],['grieks','oorspronkelijk','origine','oude tekst','oude bijbel']]] },
+        { t:'Wat ze ontdekten: de Latijnse vertaling bevat fouten en/of de kerk heeft eigen toevoegingen gedaan',
+          alt:[[['fout','onjuist','verkeerd','klopte niet','klopten niet','vergissing','toevoeging','toegevoegd','zelf bedacht','veranderd']]] },
+        { t:'Oorzaak en gevolg verbonden met een signaalwoord (daardoor, omdat, waardoor …)', sig:SIGNAAL }],
+    model:'Humanisten vergeleken Griekse bijbelteksten met middeleeuwse bijbelteksten. Daardoor ontdekten ze dat de Latijnse vertaling fouten bevatte en dat de kerk eigen toevoegingen had gedaan. Omdat de kerk dus niet de oorspronkelijke tekst volgde, kwam er kritiek op de kerk. De humanisten zeiden: terug naar de oorspronkelijke tekst.' },
+  { type:'open', bron:'dia 10, 11 en 12',
+    q:'Karel V voerde in de Nederlanden <b>centralisatie</b> door. Leg uit wat centralisatie is. Noem daarna één <b>politiek</b> en één <b>economisch</b> gevolg van deze centralisatie.',
+    tip:'Deze vraag heeft drie delen. Schrijf ze apart op: "Centralisatie is …". "Politiek gevolg: …". "Economisch gevolg: …". Leg bij elk gevolg met <i>doordat</i> of <i>want</i> uit waarom.',
+    el:[{ t:'Betekenis centralisatie: eenheid en centraal gezag (alle gewesten dezelfde wetten en belastingen)',
+          alt:[[['centraal','centrale','eenheid','dezelfde wet','zelfde wet','dezelfde belasting','zelfde belasting','alles bepaal','alles in handen','een gezag','een persoon','een leider']]] },
+        { t:'Politiek gevolg: macht van de adel ingeperkt / privileges adel verdwijnen / geen eigen wetten en belastingen',
+          alt:[[['adel','edel'],['macht','ingeperkt','privilege','verlor','kwijt','minder']], [['geen eigen wet','geen eigen belasting','geen eigen regel']]] },
+        { t:'Economisch gevolg: economie en handel achteruit / belastingen te hoog / vertrek van handelaren en ambachtslieden',
+          alt:[[['economie','handel'],['achteruit','slechter','minder','daal','zakte','slecht']], [['belasting'],['hoog','hoger','te veel','meer','omhoog','duur']], [['handelaar','ambachts','koopman','kooplieden'],['vertrek','vertrok','weg','verliet','vlucht']]] },
+        { t:'Verband gelegd met een signaalwoord (doordat, want, daardoor …)', sig:SIGNAAL }],
+    model:'Centralisatie betekent eenheid en centraal gezag: alle gewesten kregen dezelfde wetten en belastingen van Karel V. Politiek gevolg: de macht van de adel werd ingeperkt, want de gewesten hadden geen eigen wetten en belastingen meer en de privileges van de adel verdwenen. Economisch gevolg: de economie en handel gingen achteruit, doordat de belastingen voor iedereen te hoog waren. Daardoor vertrokken handelaren en ambachtslieden.' },
+  { type:'open', bron:'dia 7',
+    q:'<b>Vergelijk</b> Luther en Calvijn. Noem één <b>overeenkomst</b> en twee <b>verschillen</b> tussen hun ideeën.',
+    tip:'Een verschil is pas compleet als je zegt wat Luther vond <u>én</u> wat Calvijn vond, in één zin met <i>terwijl</i> of <i>maar</i>. Nummer je verschillen: 1… 2…',
+    el:[{ t:'Overeenkomst: allebei (protestantse) hervormers met grotendeels dezelfde kritiekpunten op de kerk',
+          alt:[[['beide','allebei','zowel','net als','overeenkomst','hetzelfde','dezelfde'],['hervorm','protestan','kritiek','reformatie']]] },
+        { t:'Twee verschillen (kerk en staat / de vorst afzetten of niet / beeldende kunst in de kerk)', p:2,
+          groups:[ [[['scheiding','gescheiden','apart','los van'],['staat','politiek','bestuur']]],
+                   [[['vorst','koning','tiran','heerser'],['opstand','afzet','afgezet','verzet','gekozen door god','door god','gehoorza']]],
+                   [[['kunst','beeld','sober','versier','schilderij']]] ] },
+        { t:'Vergelijkend signaalwoord gebruikt (terwijl, maar, in tegenstelling tot …)', sig:['terwijl','maar','in tegenstelling','daarentegen','anders dan','juist'] }],
+    model:'Overeenkomst: Luther en Calvijn waren allebei protestantse hervormers, met grotendeels dezelfde kritiekpunten op de kerk. Verschil 1: Luther wilde geen scheiding van kerk en staat, terwijl Calvijn wél scheiding van kerk en staat wilde. Verschil 2: volgens Luther is de vorst gekozen door God, dus mag je niet in opstand komen. Volgens Calvijn mag je een vorst die zich als een tiran gedraagt juist afzetten. (Ook goed: Luther liet beeldende kunst toe, maar Calvijn wilde geen beeldende kunst in sobere kerken.)' },
+  { type:'open', bron:'dia 14, 15 en 16',
+    q:'Leg uit hoe de strengere vervolging van protestanten onder Filips II uiteindelijk leidde tot de <b>Beeldenstorm</b> (1566). Beschrijf de stappen in de goede volgorde.',
+    tip:'Schrijf een ketting van oorzaken en gevolgen: vervolging → … → … → Beeldenstorm. Begin elke nieuwe stap met een signaalwoord: <i>daardoor, hierdoor, als gevolg</i>. Leg ook kort uit wat de Beeldenstorm was.',
+    el:[{ t:'Door de strengere vervolging kwamen er hagenpreken (protestantse bijeenkomsten in de buitenlucht)',
+          alt:[[['hagenpre','haagpre','preken','buitenlucht','bijeenkomst']]] },
+        { t:'Na het smeekschrift: tijdelijke stop van de kettervervolgingen',
+          alt:[[['smeekschrift']], [['tijdelijk','gestopt','stopte','stop met','opgeschort']]] },
+        { t:'De hagenpreken namen toe en werden gewelddadig',
+          alt:[[['geweld','agressie','agressief','heftig','uit de hand','grimmig']]] },
+        { t:'Beeldenstorm = vernieling van katholieke kerken',
+          alt:[[['vernield','vernielen','vernieling','vernietig','kapot','sloop','slopen','verwoest'],['kerk','beeld']]] },
+        { t:'Stappen verbonden met signaalwoorden (daardoor, hierdoor …)', sig:SIGNAAL }],
+    model:'Onder Filips II werden protestanten strenger vervolgd. Daardoor kwamen er hagenpreken: protestantse bijeenkomsten in de buitenlucht. In 1566 dienden de edelen een smeekschrift in bij Margaretha van Parma. Hierdoor stopten de kettervervolgingen tijdelijk. Daarna namen de hagenpreken toe en werden ze gewelddadig. Als gevolg daarvan kwam de Beeldenstorm (1566): katholieke kerken werden vernield.' },
+  { type:'open', bron:'dia 21, 23 en 24',
+    q:'Tijdens het Twaalfjarig Bestand (1609–1621) hadden stadhouder Maurits en raadpensionaris Johan van Oldenbarnevelt een conflict. Leg uit <b>wat ieder wilde en waarom</b>.',
+    tip:'Je hebt vier dingen nodig: wat wilde Van Oldenbarnevelt + waarom, en wat wilde Maurits + waarom. Begin elke reden met <i>omdat</i> of <i>want</i>.',
+    el:[{ t:'Van Oldenbarnevelt wilde stoppen met de oorlog',
+          alt:[[['oldenbarne','raadpensionaris','johan'],['stoppen','stop','vrede','geen oorlog','ophouden','einde','beeindig']]] },
+        { t:'Reden Van Oldenbarnevelt: voor de handel en om te bezuinigen op het leger',
+          alt:[[['handel','bezuinig','geld','kosten','goedkoper','economie','financ']]] },
+        { t:'Maurits wilde doorvechten',
+          alt:[[['maurits','stadhouder'],['doorvecht','door vecht','verder vecht','vechten','doorgaan','oorlog voeren','verder met de oorlog']]] },
+        { t:'Reden Maurits: bang voor Spaanse versterking',
+          alt:[[['bang','angst','vrees','bezorgd'],['spa']], [['versterk','sterker']]] },
+        { t:'Redenen verbonden met een signaalwoord (omdat, want …)', sig:SIGNAAL }],
+    model:'Van Oldenbarnevelt wilde stoppen met de oorlog, omdat dat goed was voor de handel en omdat hij dan kon bezuinigen op het leger. Maurits wilde juist doorvechten, want hij was bang dat de Spanjaarden zich tijdens het bestand zouden versterken. Dit conflict tussen stadhouder en raadpensionaris liep zo hoog op dat Van Oldenbarnevelt in 1619 werd onthoofd.' }
  ]}
 ];
 
@@ -276,6 +354,28 @@ function fillOk(v, q) {
     return lev(x, y) <= tol;
   });
 }
+// Geeft een melding als een fout invulantwoord wel in de goede richting zit, maar te vaag is.
+function vaagMelding(v, q) {
+  var x = norm(v);
+  if (!x) return '';
+  if (q.num) {
+    if (/eeuw/.test(x) || /^\d{1,3}$/.test(x.replace(/\s/g,'')) || /rond|ongeveer|circa/.test(x))
+      return 'Te vaag: geef het precieze jaartal (vier cijfers).';
+    return '';
+  }
+  var hit = (q.vaag || []).filter(function (v2) { return v2.k.some(function (k) { return x.indexOf(norm(k)) >= 0; }); })[0];
+  return hit ? hit.msg : '';
+}
+// Open vragen: tekst bevat (genormaliseerd) een van de trefwoorden?
+function heeft(x, lijst) { return lijst.some(function (k) { return (' ' + x + ' ').indexOf(norm(k)) >= 0; }); }
+// Een alternatief = lijst van groepen; elke groep moet minstens één trefwoord opleveren.
+function altOk(x, alt) { return alt.some(function (groepen) { return groepen.every(function (g) { return heeft(x, g); }); }); }
+function elemPunten(x, e) {
+  var p = e.p || 1;
+  if (e.sig) return heeft(x, e.sig) ? p : 0;
+  if (e.groups) return Math.min(p, e.groups.filter(function (alt) { return altOk(x, alt); }).length);
+  return altOk(x, e.alt) ? p : 0;
+}
 
 /* ---------- Opbouw ---------- */
 var ALLE = [];
@@ -284,11 +384,12 @@ var quiz = document.getElementById('quiz');
 function build() {
   var html = '', nr = 0;
   SECTIES.forEach(function (sec) {
-    html += '<h2 class="section">' + sec.titel + '</h2>';
+    html += '<h2 class="section">' + sec.titel + '</h2>' + (sec.intro || '');
     var vragen = sec.vragen[0].type === 'mc' ? shuffle(sec.vragen) : sec.vragen;
     vragen.forEach(function (q) {
       var id = 'q' + nr; q.id = id; q.nr = ++nr; ALLE.push(q);
-      q.max = q.type === 'mc' || q.type === 'fill' ? 1 : (q.type === 'match' ? q.pairs.length : q.pts);
+      if (q.type === 'open') q.max = q.el.reduce(function (s, e) { return s + (e.p || 1); }, 0);
+      else q.max = q.type === 'mc' || q.type === 'fill' ? 1 : (q.type === 'match' ? q.pairs.length : q.pts);
       html += '<div class="card q" id="' + id + '"><h3><span>' + q.nr + '. ' + q.q + '</span><span class="pts">' + q.max + ' pt</span></h3>';
       if (q.type === 'mc') {
         shuffle(q.opts.map(function (_, i) { return i; })).forEach(function (oi) {
@@ -314,6 +415,8 @@ function build() {
         html += '</ol>';
       } else if (q.type === 'fill') {
         html += '<input type="text" name="' + id + '" placeholder="Typ je antwoord"' + (q.num ? ' inputmode="numeric"' : '') + '>';
+      } else if (q.type === 'open') {
+        html += '<p class="tip">💡 <b>Formuleertip:</b> ' + q.tip + '</p><textarea name="' + id + '" placeholder="Schrijf je antwoord in volledige zinnen."></textarea>';
       }
       html += '<div class="fb"></div></div>';
     });
@@ -342,7 +445,7 @@ quiz.addEventListener('submit', function (e) { e.preventDefault(); });
 
 /* ---------- Nakijken ---------- */
 function grade(q) {
-  var el = document.getElementById(q.id), pts = 0, fb = '';
+  var el = document.getElementById(q.id), pts = 0, fb = '', extra = '';
   if (q.type === 'mc') {
     var c = el.querySelector('input:checked'), v = c ? +c.value : -1;
     pts = v === q.a ? 1 : 0;
@@ -367,17 +470,33 @@ function grade(q) {
   } else if (q.type === 'fill') {
     var val = el.querySelector('input').value;
     pts = fillOk(val, q) ? 1 : 0;
+    var vg = pts ? '' : vaagMelding(val, q);
     fb = (pts ? '<span class="ok">✔ Goed!</span> ' : '<span class="nok">✘ Fout.</span> Jij: <i>' + (val.trim() ? esc(val) : 'niets') + '</i>. ') +
-      'Juiste antwoord: <b>' + esc(q.accept[0]) + '</b>';
+      'Juiste antwoord: <b>' + esc(q.accept[0]) + '</b>' + (vg ? '<span class="vaag">⚠️ ' + vg + '</span>' : '');
+  } else if (q.type === 'open') {
+    var x = norm(el.querySelector('textarea').value);
+    q.base = q.el.map(function (e) { return x ? elemPunten(x, e) : 0; });
+    q.self = q.el.map(function () { return false; });
+    pts = q.base.reduce(function (s, n) { return s + n; }, 0);
+    fb = 'Wat moest er in je antwoord staan?<ul class="elems">' + q.el.map(function (e, k) {
+      var p = e.p || 1, got = q.base[k];
+      return '<li>' + (got >= p ? '<span class="ok">✔</span> ' : (got > 0 ? '<span class="nok">½</span> ' : '<span class="nok">✘</span> ')) +
+        esc(e.t) + ' <span class="hint">(' + got + '/' + p + ')</span>' +
+        (got < p ? '<label class="self"><input type="checkbox" class="selfcheck" data-q="' + q.nr + '" data-e="' + k + '"> dit stond er wel in, maar anders gezegd</label>' : '') +
+        '</li>';
+    }).join('') + '</ul><div class="model"><b>Modelantwoord:</b> ' + esc(q.model) + '</div>';
+    extra = '<span class="hint">Vergelijk je antwoord zin voor zin met het modelantwoord. Vink alleen af wat er echt in stond. De computer herkent niet elke formulering.</span><br>';
   }
+  q.score = pts;
   var cls = pts === q.max ? 'good' : (pts > 0 ? 'half' : 'bad');
-  el.querySelector('.fb').innerHTML = '<div class="feedback ' + cls + '"><b>' + pts + '/' + q.max + ' pt</b> – ' + fb +
-    '<br><span class="hint">Uitleg: ' + q.uitleg + '</span></div>';
+  el.querySelector('.fb').innerHTML = '<div class="feedback ' + cls + '"><b class="ptsTxt">' + pts + '/' + q.max + ' pt</b> – ' + fb +
+    (q.uitleg ? '<br><span class="hint">Uitleg: ' + q.uitleg + '</span>' : '') + '<br>' + extra +
+    '<span class="bron">📖 Bron: ' + q.bron + '</span></div>';
   return pts;
 }
 
 /* ---------- Timer & inleveren ---------- */
-var startTijd = 0, eindTijd = 0, tik = null, klaar = false;
+var startTijd = 0, eindTijd = 0, tik = null, klaar = false, opgeslagen = null;
 var timerEl = document.getElementById('timer');
 function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 function tick() {
@@ -386,17 +505,43 @@ function tick() {
   timerEl.className = rest <= 60 ? 'danger' : (rest <= 300 ? 'warn' : '');
   if (rest <= 0) inleveren(true);
 }
+function berekenCijfer(score, max) { return Math.max(1, Math.round((1 + 9 * score / max) * 10) / 10); }
 
 function saveResult(score, max, cijfer, duurSec) {
   try {
     var K = 'julian-toetsen-resultaten';
     var arr = JSON.parse(localStorage.getItem(K) || '[]');
     if (!Array.isArray(arr)) arr = [];
-    arr.push({ vak: VAK, toets: decodeURIComponent(location.pathname.split('/').pop()), titel: document.title,
-      score: score, max: max, cijfer: cijfer, duurSec: duurSec, datum: new Date().toISOString() });
+    opgeslagen = { vak: VAK, toets: decodeURIComponent(location.pathname.split('/').pop()), titel: document.title,
+      score: score, max: max, cijfer: cijfer, duurSec: duurSec, datum: new Date().toISOString() };
+    arr.push(opgeslagen);
     localStorage.setItem(K, JSON.stringify(arr));
   } catch (e) {}
 }
+// Na zelf afvinken: hetzelfde opgeslagen resultaat bijwerken (er komt geen tweede item bij).
+function updateResult(score, cijfer) {
+  if (!opgeslagen) return;
+  try {
+    var K = 'julian-toetsen-resultaten';
+    var arr = JSON.parse(localStorage.getItem(K) || '[]');
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] && arr[i].datum === opgeslagen.datum && arr[i].toets === opgeslagen.toets) {
+        arr[i].score = score; arr[i].cijfer = cijfer; break;
+      }
+    }
+    localStorage.setItem(K, JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function toonScore(score, max, cijfer) {
+  document.getElementById('scoreTxt').textContent = score + ' / ' + max;
+  var c = document.getElementById('cijferTxt');
+  c.textContent = cijfer.toFixed(1).replace('.', ',');
+  c.style.color = cijfer >= 5.5 ? 'var(--green)' : 'var(--red)';
+}
+
+var totaalMax = 0;
+function totaalScore() { return ALLE.reduce(function (s, q) { return s + q.score; }, 0); }
 
 function inleveren(auto) {
   if (klaar) return;
@@ -405,20 +550,37 @@ function inleveren(auto) {
   var duurSec = Math.min(DUUR, Math.round((Date.now() - startTijd) / 1000));
   var score = 0, max = 0;
   ALLE.forEach(function (q) { score += grade(q); max += q.max; });
-  var cijfer = Math.max(1, Math.round((1 + 9 * score / max) * 10) / 10);
+  totaalMax = max;
+  var cijfer = berekenCijfer(score, max);
   saveResult(score, max, cijfer, duurSec);
   if (auto) timerEl.textContent = '0:00';
   quiz.classList.add('locked');
   document.getElementById('submitCard').classList.add('hidden');
   var r = document.getElementById('result');
   r.innerHTML = '<h2>' + (auto ? '⏰ De tijd is om – je toets is automatisch ingeleverd' : 'Toets ingeleverd') + '</h2>' +
-    '<p>Score: <b id="scoreTxt">' + score + ' / ' + max + '</b> punten &nbsp;·&nbsp; Gebruikte tijd: ' + fmt(duurSec) + ' min</p>' +
-    '<p>Cijfer: <span class="big" style="color:' + (cijfer >= 5.5 ? 'var(--green)' : 'var(--red)') + '">' + cijfer.toFixed(1).replace('.', ',') + '</span></p>' +
-    '<p class="hint">Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord en uitleg. Je resultaat is opgeslagen op de overzichtspagina.</p>' +
+    '<p>Score: <b id="scoreTxt"></b> punten &nbsp;·&nbsp; Gebruikte tijd: ' + fmt(duurSec) + ' min</p>' +
+    '<p>Cijfer: <span class="big" id="cijferTxt"></span></p>' +
+    '<p class="hint">Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de dia waar het staat. ' +
+    'Bij de open vragen (E) kun je zelf afvinken wat er wel stond, maar anders geformuleerd was. Je score wordt dan bijgewerkt. Je resultaat is opgeslagen op de overzichtspagina.</p>' +
     '<button type="button" onclick="location.reload()">Opnieuw maken</button>';
+  toonScore(score, max, cijfer);
   r.classList.remove('hidden');
   window.scrollTo(0, 0);
 }
+
+quiz.addEventListener('change', function (e) {
+  var cb = e.target;
+  if (!klaar || !cb.classList || !cb.classList.contains('selfcheck')) return;
+  var q = ALLE[+cb.dataset.q - 1], k = +cb.dataset.e;
+  q.self[k] = cb.checked;
+  q.score = q.el.reduce(function (s, el2, i) { return s + (q.self[i] ? (el2.p || 1) : q.base[i]); }, 0);
+  var fbEl = document.getElementById(q.id).querySelector('.feedback');
+  fbEl.querySelector('.ptsTxt').textContent = q.score + '/' + q.max + ' pt';
+  fbEl.className = 'feedback ' + (q.score === q.max ? 'good' : (q.score > 0 ? 'half' : 'bad'));
+  var score = totaalScore(), cijfer = berekenCijfer(score, totaalMax);
+  toonScore(score, totaalMax, cijfer);
+  updateResult(score, cijfer);
+});
 
 document.getElementById('startBtn').addEventListener('click', function () {
   build();
@@ -433,6 +595,7 @@ document.getElementById('submitBtn').addEventListener('click', function () {
     var el = document.getElementById(q.id);
     if (q.type === 'mc') return !el.querySelector('input:checked');
     if (q.type === 'fill') return !el.querySelector('input').value.trim();
+    if (q.type === 'open') return !el.querySelector('textarea').value.trim();
     if (q.type === 'match') return Array.prototype.some.call(el.querySelectorAll('select'), function (s) { return !s.value; });
     return false;
   }).length;
