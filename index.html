@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toetsweek 2 – Julian</title>
+<style>
+  :root { --paars:#5b3a8c; --blauw:#1f6fb2; --groen:#2e8b57; --rood:#c0392b; --oranje:#e67e22; --bg:#f3f0fa; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI", Arial, sans-serif; margin:0; background:var(--bg); color:#222; line-height:1.45; }
+  header { background:linear-gradient(120deg, var(--paars), var(--blauw)); color:#fff; padding:28px 20px 34px; text-align:center; }
+  header h1 { margin:0; font-size:2.1rem; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.9; }
+  main { max-width:1050px; margin:-20px auto 0; padding:0 14px 60px; }
+  .card { background:#fff; border-radius:14px; padding:18px 22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(40,20,80,.08); }
+  h2 { margin:0 0 10px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; }
+  .stat { background:var(--bg); border-radius:10px; padding:12px; text-align:center; }
+  .stat .n { font-size:1.9rem; font-weight:bold; color:var(--paars); }
+  .stat .l { font-size:.85rem; color:#555; }
+  .overzicht { width:100%; border-collapse:collapse; margin-top:14px; font-size:.95rem; }
+  .overzicht th, .overzicht td { padding:6px 8px; border-bottom:1px solid #e6e1f0; text-align:left; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(460px,1fr)); gap:18px; }
+  @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
+  .vak { border-top:6px solid var(--kleur, var(--paars)); display:flex; flex-direction:column; margin-bottom:0; }
+  .vak h2 { display:flex; align-items:center; gap:10px; }
+  .vak h2 .emoji { font-size:1.6rem; }
+  .vak h3 { font-size:.95rem; margin:14px 0 6px; color:#444; text-transform:uppercase; letter-spacing:.5px; }
+  .meta { color:#666; font-size:.85rem; }
+  ul.toetsen { list-style:none; padding:0; margin:0; }
+  ul.toetsen li { margin:6px 0; }
+  a.toets { display:flex; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:8px; background:var(--bg);
+            color:#222; text-decoration:none; border:1px solid #e0d8ef; }
+  a.toets:hover { background:#e7def7; }
+  a.toets b { color:var(--paars); }
+  .leeg { color:#888; font-style:italic; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { padding:4px 10px; border-radius:20px; font-size:.85rem; background:#eee; }
+  .cijfer { font-weight:bold; padding:1px 8px; border-radius:6px; color:#fff; display:inline-block; min-width:40px; text-align:center; }
+  .cijfer.vold { background:var(--groen); } .cijfer.onv { background:var(--rood); } .cijfer.geen { background:#aaa; }
+  table.pogingen { width:100%; border-collapse:collapse; font-size:.88rem; }
+  table.pogingen th, table.pogingen td { padding:4px 6px; border-bottom:1px solid #eee; text-align:left; }
+  table.pogingen th { color:#666; font-weight:600; }
+  .gen { margin-top:auto; padding-top:14px; border-top:1px dashed #d8cfe8; }
+  .gen form { display:flex; gap:8px; flex-wrap:wrap; }
+  .gen input { flex:1; min-width:180px; font-size:.95rem; padding:8px 10px; border:1px solid #c9bfdc; border-radius:8px; }
+  button { font-size:.95rem; padding:9px 16px; border:0; border-radius:8px; background:var(--paars); color:#fff; cursor:pointer; font-weight:600; }
+  button:hover { filter:brightness(1.12); }
+  .wacht { margin-top:8px; font-size:.88rem; color:#7a4b00; background:#fff4e0; border-radius:6px; padding:6px 10px; }
+  #melding { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1e7a46; color:#fff; padding:14px 22px;
+             border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.25); font-size:1rem; max-width:90%; display:none; z-index:20; }
+  footer { text-align:center; color:#777; font-size:.85rem; }
+  footer button { background:#8a80a0; padding:5px 10px; font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Toetsweek 2 – Julian</h1>
+  <p>Kies een vak, maak een oefentoets van 30 minuten en bekijk hoe je ervoor staat. Succes! 💪</p>
+</header>
+
+<main>
+  <section class="card" id="algemeen"></section>
+  <div class="grid" id="vakken"></div>
+  <div id="geenManifest" class="card" style="display:none">
+    ⚠️ <b>toetsen.js</b> ontbreekt. Draai <code>update-manifest.ps1</code> in deze map.
+  </div>
+  <footer>
+    <p>Overzicht van toetsen bijgewerkt: <span id="bijgewerkt">–</span>.
+       Nieuwe toets klaar? <button type="button" onclick="location.reload()">↻ Ververs deze pagina</button></p>
+  </footer>
+</main>
+
+<div id="melding" role="status"></div>
+
+<script src="toetsen.js" charset="utf-8"></script>
+<script>
+const RES_KEY = "julian-toetsen-resultaten";
+const AANVRAAG_KEY = "julian-toetsen-aanvragen";
+const TOETSEN = window.TOETSEN || [];
+const VAKKEN_MANIFEST = window.VAKKEN || [];
+
+const EMOJI = { "natuurkunde":"🔬", "nask":"🔬", "duits":"🇩🇪", "beeldende vorming":"🎨", "geschiedenis":"🏰", "engels":"🇬🇧",
+  "frans":"🇫🇷", "wiskunde":"📐", "biologie":"🌱", "aardrijkskunde":"🌍", "latijn":"🏛️", "grieks":"🏺", "nederlands":"📖",
+  "economie":"💶", "muziek":"🎵", "scheikunde":"⚗️", "techniek":"🛠️", "lo":"⚽", "informatica":"💻" };
+const KLEUREN = ["#1f6fb2","#5b3a8c","#c0392b","#2e8b57","#e67e22","#16a085","#8e44ad","#d35400","#2c3e50","#b03a7a"];
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtCijfer(c){ return (typeof c === "number" && isFinite(c)) ? c.toFixed(1).replace(".", ",") : "–"; }
+function cijferBadge(c){
+  if (typeof c !== "number" || !isFinite(c)) return `<span class="cijfer geen">–</span>`;
+  return `<span class="cijfer ${c >= 5.5 ? "vold" : "onv"}">${fmtCijfer(c)}</span>`;
+}
+function fmtDuur(s){ s = Math.max(0, Math.round(+s || 0)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function fmtDatum(iso){
+  const d = new Date(iso); if (isNaN(d)) return "–";
+  return d.toLocaleDateString("nl-NL", { day:"numeric", month:"short" }) + " " + d.toLocaleTimeString("nl-NL", { hour:"2-digit", minute:"2-digit" });
+}
+function pad2(n){ return String(n).padStart(2, "0"); }
+function lokaleIso(d){
+  const off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-", a = Math.abs(off);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sign}${pad2(Math.floor(a/60))}:${pad2(a%60)}`;
+}
+function leesJson(key){ try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch(e) { return []; } }
+function slug(s){ return String(s).replace(/[^A-Za-z0-9]+/g, "-"); }
+function naamToets(pad){ return decodeURIComponent(String(pad).split("/").pop()); }
+
+function render(){
+  const resultaten = leesJson(RES_KEY).filter(r => r && r.vak)
+    .sort((a,b) => new Date(a.datum) - new Date(b.datum));
+  const aanvragen = leesJson(AANVRAAG_KEY);
+
+  // Vakkenlijst: manifest + vakken met toetsen + vakken met resultaten
+  const vakNamen = [];
+  const voegToe = v => { if (v && !vakNamen.includes(v)) vakNamen.push(v); };
+  VAKKEN_MANIFEST.forEach(v => voegToe(v.vak));
+  TOETSEN.forEach(t => voegToe(t.vak));
+  resultaten.forEach(r => voegToe(r.vak));
+  vakNamen.sort((a,b) => a.localeCompare(b, "nl"));
+
+  document.getElementById("geenManifest").style.display = window.TOETSEN ? "none" : "block";
+  document.getElementById("bijgewerkt").textContent = window.MANIFEST_BIJGEWERKT ? fmtDatum(window.MANIFEST_BIJGEWERKT) : "onbekend";
+
+  // ---- Algemeen overzicht ----
+  const perVak = vakNamen.map(vak => {
+    const rs = resultaten.filter(r => r.vak === vak);
+    const cijfers = rs.map(r => +r.cijfer).filter(c => isFinite(c));
+    return { vak, rs, toetsen: TOETSEN.filter(t => t.vak === vak),
+      beste: cijfers.length ? Math.max(...cijfers) : null,
+      laatste: cijfers.length ? cijfers[cijfers.length-1] : null };
+  });
+  const laatsten = perVak.filter(p => p.laatste !== null).map(p => p.laatste);
+  const gem = laatsten.length ? laatsten.reduce((a,b) => a+b, 0) / laatsten.length : null;
+  const totaalTijd = resultaten.reduce((a,r) => a + (+r.duurSec || 0), 0);
+  document.getElementById("algemeen").innerHTML = `
+    <h2>🏆 Algemeen overzicht</h2>
+    <div class="stats">
+      <div class="stat"><div class="n">${vakNamen.length}</div><div class="l">vakken</div></div>
+      <div class="stat"><div class="n">${TOETSEN.length}</div><div class="l">oefentoetsen klaar</div></div>
+      <div class="stat"><div class="n">${resultaten.length}</div><div class="l">keer geoefend</div></div>
+      <div class="stat"><div class="n">${gem === null ? "–" : fmtCijfer(Math.round(gem*10)/10)}</div><div class="l">gemiddeld laatste cijfer</div></div>
+      <div class="stat"><div class="n">${Math.round(totaalTijd/60)}</div><div class="l">minuten geoefend</div></div>
+    </div>
+    <table class="overzicht">
+      <tr><th>Vak</th><th>Toetsen</th><th>Pogingen</th><th>Beste cijfer</th><th>Laatste cijfer</th></tr>
+      ${perVak.map(p => `<tr><td><a href="#vak-${slug(p.vak)}">${EMOJI[p.vak.toLowerCase()] || "📘"} ${esc(p.vak)}</a></td>
+        <td>${p.toetsen.length || '<span class="leeg">nog geen</span>'}</td><td>${p.rs.length}</td>
+        <td>${cijferBadge(p.beste)}</td><td>${cijferBadge(p.laatste)}</td></tr>`).join("")}
+    </table>`;
+
+  // ---- Per vak ----
+  document.getElementById("vakken").innerHTML = perVak.map((p, i) => {
+    const info = VAKKEN_MANIFEST.find(v => v.vak === p.vak);
+    const nieuwsteToets = p.toetsen.reduce((m,t) => Math.max(m, new Date(t.aangemaakt).getTime() || 0), 0);
+    const open = aanvragen.filter(a => a.vak === p.vak && new Date(a.tijd).getTime() > nieuwsteToets
+                                       && Date.now() - new Date(a.tijd).getTime() < 6*3600*1000);
+    const toetsLijst = p.toetsen.length
+      ? `<ul class="toetsen">${p.toetsen.map(t => {
+          const n = resultaten.filter(r => r.vak === p.vak && r.toets === naamToets(t.pad)).length;
+          return `<li><a class="toets" href="${esc(encodeURI(t.pad))}"><span><b>▶ ${esc(t.titel)}</b><br>
+            <span class="meta">gemaakt op ${fmtDatum(t.aangemaakt)}</span></span>
+            <span class="meta">${n ? n + "× geoefend" : "nog niet geoefend"}</span></a></li>`; }).join("")}</ul>`
+      : `<p class="leeg">Nog geen toets voor dit vak – genereer er hieronder een!</p>`;
+    const pogingen = p.rs.length
+      ? `<table class="pogingen"><tr><th>Datum</th><th>Toets</th><th>Score</th><th>Cijfer</th><th>Tijd</th></tr>
+          ${p.rs.slice().reverse().map(r => `<tr><td>${fmtDatum(r.datum)}</td><td title="${esc(r.titel || r.toets)}">${esc((r.titel || r.toets || "").slice(0, 34))}</td>
+            <td>${esc(r.score)}/${esc(r.max)}</td><td>${cijferBadge(+r.cijfer)}</td><td>${fmtDuur(r.duurSec)}</td></tr>`).join("")}</table>`
+      : `<p class="leeg">Nog geen pogingen.</p>`;
+    return `<section class="card vak" id="vak-${slug(p.vak)}" style="--kleur:${KLEUREN[i % KLEUREN.length]}">
+      <h2><span class="emoji">${EMOJI[p.vak.toLowerCase()] || "📘"}</span> ${esc(p.vak)}</h2>
+      <div class="badges">
+        <span class="badge">Beste: ${cijferBadge(p.beste)}</span>
+        <span class="badge">Laatste: ${cijferBadge(p.laatste)}</span>
+        <span class="badge">${p.rs.length} poging${p.rs.length === 1 ? "" : "en"}</span>
+        ${info ? `<span class="badge">📂 ${info.lesstof} lesstofbestand${info.lesstof === 1 ? "" : "en"}</span>` : ""}
+      </div>
+      <h3>Toetsen</h3>${toetsLijst}
+      <h3>Scores</h3>${pogingen}
+      <div class="gen">
+        <h3 style="margin-top:0">✨ Nieuwe toets genereren</h3>
+        <form data-vak="${esc(p.vak)}">
+          <input type="text" name="focus" placeholder="Focus (optioneel), bijv. dichtheid" title="Optioneel: waar moet de nieuwe toets extra over gaan? Bijv. 'meer over dichtheid'" autocomplete="off">
+          <button type="submit">Nieuwe toets genereren</button>
+        </form>
+        ${open.length ? `<div class="wacht">⏳ Aanvraag verstuurd om ${fmtDatum(open[open.length-1].tijd)} – ververs deze pagina over een paar minuten.</div>` : ""}
+      </div>
+    </section>`;
+  }).join("");
+
+  document.querySelectorAll(".gen form").forEach(f => f.addEventListener("submit", e => {
+    e.preventDefault();
+    vraagAan(f.dataset.vak, f.elements.focus.value.trim());
+  }));
+}
+
+function vraagAan(vak, focus){
+  const nu = new Date();
+  const stamp = `${nu.getFullYear()}${pad2(nu.getMonth()+1)}${pad2(nu.getDate())}-${pad2(nu.getHours())}${pad2(nu.getMinutes())}${pad2(nu.getSeconds())}`;
+  const veiligVak = vak.replace(/[\\/:*?"<>|]/g, "_");
+  const tekst = [
+    "TOETS-AANVRAAG",
+    `vak: ${vak}`,
+    `focus: ${focus || "(geen - gebruik alle lesstof)"}`,
+    `tijd: ${lokaleIso(nu)}`,
+    `lesstofmap: ${vak}`,
+    `doelmap: ${vak}/Oefentoets/`,
+    "formaat: zie TOETS-FORMAAT.md in de map 'toetsweek 2 -2026'",
+    ""
+  ].join("\r\n");
+  const blob = new Blob([tekst], { type:"text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `toets-aanvraag_${veiligVak}_${stamp}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  try {
+    const lijst = leesJson(AANVRAAG_KEY);
+    lijst.push({ vak, focus, tijd: nu.toISOString() });
+    localStorage.setItem(AANVRAAG_KEY, JSON.stringify(lijst.slice(-50)));
+  } catch(e) {}
+
+  const m = document.getElementById("melding");
+  m.textContent = "✅ Aanvraag verstuurd – de nieuwe toets verschijnt binnen ~10-15 minuten; ververs dan deze pagina";
+  m.style.display = "block";
+  clearTimeout(vraagAan.t); vraagAan.t = setTimeout(() => m.style.display = "none", 9000);
+  render();
+}
+
+render();
+window.addEventListener("storage", e => { if (e.key === RES_KEY) render(); });
+window.addEventListener("pageshow", e => { if (e.persisted) render(); });
+</script>
+</body>
+</html>
