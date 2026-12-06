@@ -39,6 +39,7 @@
   #uitslag .cijfer { font-size: 3rem; font-weight: 800; margin: 6px 0; }
   table.secties { margin: 10px auto; border-collapse: collapse; }
   table.secties td { padding: 3px 12px; text-align: left; }
+  .bron { color: #777; font-size: .85rem; }
   .verborgen { display: none !important; }
   @media print { header { position: static; } .umlaut, button { display: none; } }
 </style>
@@ -54,6 +55,11 @@
 </header>
 
 <main>
+  <div class="kaart" style="background:#fff8e1;border-left:5px solid var(--oranje)">
+    <b>⚠ Voorlopige versie: woordjes (Wörterliste 2) en boekvoorbeelden volgen.</b><br>
+    <small>Deze toets is gemaakt op basis van het onderwerpenoverzicht (studiewijzer), nog niet op de boekpagina's zelf.
+    Klopt een vraag niet met wat je in de les hebt gehad? Sla hem dan over en geef het even door.</small>
+  </div>
   <div id="start" class="kaart">
     <h2>Welkom, Julian!</h2>
     <p>Deze oefentoets gaat over de stof van toetsweek 2:</p>
@@ -160,7 +166,7 @@ function sectieGroot() {
 const VERB_HSW = {
   sein:   { vormen: ["bin","bist","ist","sind","seid","sind"],          rest: ["müde", "heute krank", "in der Schule", "sehr nett"] },
   haben:  { vormen: ["habe","hast","hat","haben","habt","haben"],        rest: ["einen Hund", "keine Zeit", "Hunger", "heute Deutsch"] },
-  werden: { vormen: ["werde","wirst","wird","werden","werdet","werden"], rest: ["bald vierzehn", "später Arzt", "schnell müde", "nervös"] }
+  werden: { vormen: ["werde","wirst","wird","werden","werdet","werden"], rest: ["bald vierzehn", "müde", "krank", "groß"] }
 };
 function sectieHSW() {
   const vragen = [];
@@ -175,8 +181,8 @@ function sectieHSW() {
 
 const ZWAK = [
   ["spielen","Fußball"], ["wohnen","in Utrecht"], ["lernen","Deutsch"], ["machen","Hausaufgaben"],
-  ["kaufen","ein Eis"], ["kochen","Spaghetti"], ["hören","Musik"], ["arbeiten","viel"], ["warten","auf den Bus"],
-  ["reden","zu viel"], ["heißen","Müller"], ["tanzen","gern"], ["reisen","nach Italien"], ["antworten","schnell"]
+  ["kaufen","ein Eis"], ["kochen","gern"], ["hören","Musik"], ["arbeiten","viel"], ["warten","auf den Bus"],
+  ["reden","zu viel"], ["tanzen","gern"]
 ];
 function vervoegZwak(inf, i) {
   const stam = inf.slice(0, -2);
@@ -191,7 +197,7 @@ function vervoegZwak(inf, i) {
 }
 function sectieZwak() {
   // zorg voor minstens één werkwoord op -t/-d en één op -s/-ß/-z bij 'du' of 'er'
-  const lastig = schud(ZWAK.filter(v => /(t|d|s|ß|z)en$/.test(v[0]))).slice(0, 3);
+  const lastig = schud(ZWAK.filter(v => /(t|d|z)en$/.test(v[0]))).slice(0, 3);
   const rest = schud(ZWAK.filter(v => !lastig.includes(v))).slice(0, 3);
   const verbs = schud(lastig.concat(rest));
   const prons = [PRON[1], PRON[2], PRON[5], PRON[1], PRON[0], PRON[4]]; // vaak du/er/ihr: daar zitten de valkuilen
@@ -237,8 +243,8 @@ function sectieTijd() {
     ["Ich spiele ____ Montag Fußball.", "am"], ["____ Juli fahren wir nach Berlin.", "im"],
     ["Der Film beginnt ____ acht Uhr.", "um"], ["____ Sommer ist es warm.", "im"],
     ["____ Wochenende schlafe ich lange.", "am"], ["____ Abend sehe ich fern.", "am"],
-    ["Die Schule beginnt ____ halb neun.", "um"], ["____ Winter fahren wir Ski.", "im"],
-    ["Mein Geburtstag ist ____ 3. Mai.", "am"], ["____ Januar ist es kalt.", "im"],
+    ["Die Schule beginnt ____ halb neun.", "um"], ["____ Winter ist es kalt.", "im"],
+    ["Mein Geburtstag ist ____ 3. Mai.", "am"], ["____ Januar habe ich Geburtstag.", "im"],
     ["Wir essen ____ zwölf Uhr zu Mittag.", "um"], ["____ Nachmittag habe ich Sport.", "am"]
   ];
   trek(prep, 3).forEach(([z, a]) => v.push(tekst(`Vul in: <b>am</b>, <b>im</b> of <b>um</b>. ${z}`, [a])));
@@ -246,14 +252,13 @@ function sectieTijd() {
 }
 
 const ZN = [
-  ["Vater","m"], ["Bruder","m"], ["Hund","m"], ["Ball","m"], ["Lehrer","m"], ["Freund","m"], ["Stuhl","m"], ["Computer","m"],
-  ["Mutter","f"], ["Schwester","f"], ["Katze","f"], ["Tasche","f"], ["Freundin","f"], ["Uhr","f"], ["Jacke","f"],
-  ["Buch","n"], ["Fahrrad","n"], ["Haus","n"], ["Zimmer","n"], ["Handy","n"], ["Heft","n"]
+  ["Vater","m"], ["Bruder","m"], ["Hund","m"], ["Ball","m"], ["Lehrer","m"], ["Freund","m"],
+  ["Mutter","f"], ["Schwester","f"], ["Katze","f"], ["Tasche","f"], ["Freundin","f"], ["Uhr","f"],
+  ["Buch","n"], ["Fahrrad","n"], ["Haus","n"], ["Zimmer","n"], ["Handy","n"]
 ];
 const LIDW = {
   der:  { nom: { m: "der", f: "die", n: "das" },  akk: { m: "den",    f: "die",   n: "das" } },
   ein:  { nom: { m: "ein", f: "eine", n: "ein" }, akk: { m: "einen",  f: "eine",  n: "ein" } },
-  kein: { nom: { m: "kein", f: "keine", n: "kein" }, akk: { m: "keinen", f: "keine", n: "kein" } }
 };
 function sectieNomAkk() {
   const v = [];
@@ -273,9 +278,9 @@ function sectieNomAkk() {
   const nomZin = ["____ {N} ist neu.", "Hier ist ____ {N}.", "Wo ist ____ {N}?"];
   const akkZin = ["Ich habe ____ {N}.", "Wir suchen ____ {N}.", "Siehst du ____ {N}?", "Ich brauche ____ {N}."];
   items.forEach(([[zn, g], nv]) => {
-    const soort = kies(["der", "ein", "kein"]);
+    const soort = kies(["der", "ein"]);
     const zin = kies(nv === "nom" ? nomZin : akkZin).replace("{N}", zn);
-    v.push(tekst(`${zin} <i>(${LIDW[soort].nom.m === "der" ? "der/die/das" : soort})</i>`, [LIDW[soort][nv][g]]));
+    v.push(tekst(`${zin} <i>(${soort === "der" ? "der/die/das" : "ein/eine"})</i>`, [LIDW[soort][nv][g]]));
   });
   return v;
 }
@@ -323,19 +328,19 @@ function bouwToets() {
   const w = sectieWoorden();
   if (!w) document.getElementById("woordenItem").innerHTML = "Wörterliste 2 <i>(volgt nog – woordenlijst ontbreekt)</i>";
   const defs = [
-    ["A", "Wörterliste 2", "Vertaal de woorden. Zet bij zelfstandige naamwoorden het lidwoord erbij.", w],
-    ["B", "Großbuchstaben", "Kies de zin die helemaal goed geschreven is (let op hoofdletters!).", sectieGroot()],
-    ["C", "haben, sein & werden", "Vul de juiste vorm van het werkwoord in.", sectieHSW()],
-    ["D", "Schwache Verben", "Vul de juiste vorm van het werkwoord in (presens). Let op stammen op -t/-d en -s/-ß/-z!", sectieZwak()],
-    ["E", "Zahlen & Ordinalzahlen", "Schrijf de getallen voluit (aan elkaar!).", sectieGetallen()],
-    ["F", "Zeitangaben", "Schrijf de tijd in het Duits, en kies het juiste voorzetsel.", sectieTijd()],
-    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk()],
-    ["H", "Possessivpronomen", "Vul het juiste bezittelijk voornaamwoord in, met de goede uitgang.", sectieBezit()]
+    ["A", "Wörterliste 2", "Vertaal de woorden. Zet bij zelfstandige naamwoorden het lidwoord erbij.", w, "Wörterliste 2"],
+    ["B", "Großbuchstaben", "Kies de zin die helemaal goed geschreven is (let op hoofdletters!).", sectieGroot(), "Notizen – Großbuchstaben"],
+    ["C", "haben, sein & werden", "Vul de juiste vorm van het werkwoord in.", sectieHSW(), "blz. 93 – haben, sein & werden"],
+    ["D", "Schwache Verben", "Vul de juiste vorm van het werkwoord in (presens). Let op stammen op -t/-d en -z!", sectieZwak(), "blz. 92 & 161 – Schwache Verben"],
+    ["E", "Zahlen & Ordinalzahlen", "Schrijf de getallen voluit (aan elkaar!).", sectieGetallen(), "blz. 87 & 155 – Zahlen & Ordinalzahlen"],
+    ["F", "Zeitangaben", "Schrijf de tijd in het Duits, en kies het juiste voorzetsel.", sectieTijd(), "blz. 224 & 225 – Zeitangaben"],
+    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk(), "blz. 233 & 234 – Nominativ & Akkusativ"],
+    ["H", "Possessivpronomen", "Vul het juiste bezittelijk voornaamwoord in, met de goede uitgang.", sectieBezit(), "blz. 94 – Possessivpronomen"]
   ].filter(d => d[3]);
 
   const form = document.getElementById("toets");
   let nr = 0;
-  defs.forEach(([letter, titel, uitleg, vragen]) => {
+  defs.forEach(([letter, titel, uitleg, vragen, bron]) => {
     const kaart = document.createElement("div");
     kaart.className = "kaart";
     kaart.innerHTML = `<h2>${letter}. ${titel} <small style="font-weight:normal;color:#777">(${vragen.length} p)</small></h2><p class="uitleg">${uitleg}</p>`;
@@ -352,6 +357,7 @@ function bouwToets() {
       }
       div.insertAdjacentHTML("beforeend", `<div class="feedback"></div>`);
       q.el = div;
+      q.bron = bron;
       sectie.vragen.push(q);
       kaart.appendChild(div);
     });
@@ -399,6 +405,7 @@ function inleveren(automatisch) {
         q.el.classList.add("is-fout");
         fb.innerHTML = `<span class="fout">✘ Fout</span> – juist: <b>${r.juist}</b>` + (r.hint ? `<br><span class="hint">💡 ${r.hint}</span>` : "");
       }
+      fb.insertAdjacentHTML("beforeend", `<br><span class="bron">Bron: ${q.bron} (studiewijzer)</span>`);
     });
     perSectie.push([s.titel, sScore, s.vragen.length]);
   });

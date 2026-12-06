@@ -26,6 +26,7 @@
   .fb { margin-top:8px; font-size:.95em; }
   .fb .ok { color:#2a7d2a; font-weight:bold; }
   .fb .no { color:#c00; font-weight:bold; }
+  .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
   .correct-opt { background:#dff3df; }
   .wrong-opt { background:#f8dada; }
   button { background:#5b3a8c; color:#fff; border:none; padding:10px 22px; font-size:1em; border-radius:6px; cursor:pointer; }
@@ -53,29 +54,33 @@
 <script>
 const QUESTIONS = [
   { section: "A. Tekenmaterialen" },
-  { type:"mc", q:"Waar is de stift van een potlood van gemaakt?",
+  { type:"mc", q:"Wat kun je volgens de theorie van papier maken?", src:"Papier",
+    options:["Huizen, kleding of 3D-kunstwerken","Alleen tekeningen","Alleen drukwerk","Verf en inkt"], answer:0 },
+  { type:"mc", q:"Waar is de stift van een potlood van gemaakt?", src:"Potlood",
     options:["Klei en grafiet","Verbrand hout","Pigment en olie","Lood en was"], answer:0 },
-  { type:"mc", q:"Een potlood met veel grafiet (B, bijvoorbeeld 6B) geeft een lijn die …",
+  { type:"mc", q:"Een potlood met meer grafiet (B) geeft een lijn die ?", src:"Potlood",
     options:["zachter en donkerder is","harder en lichter is","harder en donkerder is","zachter en lichter is"], answer:0 },
-  { type:"fill", q:"Welke letter staat op een potlood met meer klei, dat een hardere en lichtere lijn geeft?",
+  { type:"fill", q:"Welke letter staat op een potlood met meer klei, dat een hardere en lichtere lijn geeft?", src:"Potlood",
     accept:["H"], show:"H" },
-  { type:"mc", q:"Welke twee soorten potloden worden in de theorie genoemd?",
+  { type:"mc", q:"Welke twee soorten potloden worden in de theorie genoemd?", src:"Potlood",
     options:["Grijze potloden en aquarelpotloden","Grafietpotloden en houtskoolpotloden","Inktpotloden en verfpotloden","Waspotloden en krijtpotloden"], answer:0 },
-  { type:"mc", q:"Waar bestaat houtskool uit?",
+  { type:"mc", q:"Waar bestaat houtskool uit?", src:"Houtskool",
     options:["Verbrand hout","Geperst grafiet","Gedroogde inkt","Klei met kleurstof"], answer:0 },
-  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (één werkwoord)",
-    accept:["fixeren","fixeer","gefixeerd","fixeert","vastzetten"], show:"fixeren" },
-  { type:"mc", q:"Wat is een typische eigenschap van houtskool?",
+  { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je aan het eind met de tekening doen? (??n werkwoord)", src:"Houtskool",
+    accept:["fixeren","fixeer","gefixeerd","fixeert"], show:"fixeren (de tekening moet gefixeerd worden)" },
+  { type:"mc", q:"Wat is een typische eigenschap van houtskool?", src:"Houtskool",
     options:["Het is zacht en geeft heel erg af","Het is hard en geeft niet af","Het is waterdicht","Het lost op in water"], answer:0 },
-  { type:"fill", q:"Wat is de bekendste soort inkt? (… inkt)",
+  { type:"mc", q:"Welke techniek kun je volgens de theorie met houtskool toepassen?", src:"Houtskool",
+    options:["Uitwrijven","Etsen","Boetseren","Weven"], answer:0 },
+  { type:"fill", q:"Wat is de bekendste soort inkt? (? inkt)", src:"Inkt",
     accept:["oost-indische","oostindische","oost indische","oost-indische inkt","oostindische inkt","oost indische inkt"], show:"Oost-Indische inkt" },
-  { type:"mc", q:"Inkt is …",
-    options:["een oplossing van kleurstof in water","verbrand hout","een mengsel van klei en grafiet","een natuurlijk materiaal van plantenvezels"], answer:0 },
-  { type:"mc", q:"Welke verfsoorten gebruik je in de beeldende kunst volgens de theorie?",
+  { type:"mc", q:"Inkt is ?", src:"Inkt",
+    options:["een oplossing van kleurstof in water","verbrand hout","een mengsel van klei en grafiet","een natuurlijk materiaal dat je kunt snijden en plakken"], answer:0 },
+  { type:"mc", q:"Welke verfsoorten gebruik je in de beeldende kunst volgens de theorie?", src:"Verf",
     options:["Verf op waterbasis en op oliebasis","Alleen verf op oliebasis","Verf op grafietbasis en kleibasis","Alleen verf op waterbasis"], answer:0 },
-  { type:"fill", q:"Verf kan transparant of … gebruikt worden. Vul het ontbrekende woord in.",
+  { type:"fill", q:"Verf kan transparant of ? gebruikt worden. Vul het ontbrekende woord in.", src:"Verf",
     accept:["dekkend","dekend"], show:"dekkend" },
-  { type:"match", q:"Koppel het materiaal aan de juiste beschrijving.",
+  { type:"match", q:"Koppel het materiaal aan de juiste beschrijving.", src:"Papier, Potlood, Houtskool, Inkt en Verf",
     pairs:[
       ["Papier","Natuurlijk materiaal dat je kunt snijden, kleuren of plakken"],
       ["Potlood","Stift in een houten omhulsel"],
@@ -85,35 +90,37 @@ const QUESTIONS = [
     ] },
 
   { section: "B. Compositie" },
-  { type:"fill", q:"Compositie is de manier waarop vormen en figuren georganiseerd worden in een ruimte. Welk ander woord gebruik je ook voor compositie?",
-    accept:["ordening","ordenen"], show:"ordening" },
-  { type:"match", q:"Koppel de compositie aan het effect of kenmerk.",
+  { type:"fill", q:"Compositie is de manier waarop vormen en figuren georganiseerd worden in een ruimte. Welk ander woord gebruik je ook voor compositie?", src:"Compositie",
+    accept:["ordening"], show:"ordening" },
+  { type:"mc", q:"Bij welke kunstwerken is er sprake van compositie?", src:"Compositie",
+    options:["Bij elk kunstwerk","Alleen bij schilderijen","Alleen bij symmetrische kunstwerken","Alleen bij 3D-kunstwerken"], answer:0 },
+  { type:"match", q:"Koppel de compositie aan het effect of kenmerk.", src:"Compositie grondvormen",
     pairs:[
       ["Horizontale compositie","Geeft vaak een rustig karakter"],
       ["Diagonale compositie","Geeft vaak de indruk van beweging"],
-      ["Verticale compositie","Nadruk op beweging naar boven of beneden"],
+      ["Verticale compositie","Nadruk op verticale richtingen of lijnen"],
       ["Centrale compositie","Je aandacht wordt naar het midden getrokken"],
       ["Overall compositie","Alle onderdelen zijn gelijkwaardig en gelijkmatig verdeeld"]
     ] },
-  { type:"fill", q:"Hoe noem je lijnen die schuin lopen?",
+  { type:"fill", q:"Hoe noem je lijnen die schuin lopen?", src:"Diagonale compositie",
     accept:["diagonale lijnen","diagonaal","diagonale","diagonalen","diagonale lijn"], show:"diagonale lijnen" },
-  { type:"mc", q:"In een kunstwerk staan alle onderdelen in de vorm van een ovaal opgesteld. Welke compositie is dit?",
+  { type:"mc", q:"In een kunstwerk staan alle onderdelen in de vorm van een ovaal opgesteld. Welke compositie is dit?", src:"Cirkel compositie",
     options:["Cirkelcompositie","Centrale compositie","Overall compositie","Driehoekscompositie"], answer:0 },
-  { type:"fill", q:"Een driehoekscompositie noem je ook wel een … compositie.",
-    accept:["piramidale","piramidaal","piramidale compositie","pyramidale","piramide"], show:"piramidale compositie" },
-  { type:"mc", q:"Wat gebeurt er met het deel dat je ziet bij een uitsnede?",
+  { type:"fill", q:"Een driehoekscompositie noem je ook wel een ? compositie.", src:"Driehoekcompositie",
+    accept:["piramidale","piramidale compositie","pyramidale"], show:"piramidale compositie" },
+  { type:"mc", q:"Wat gebeurt er met het deel dat je ziet bij een uitsnede?", src:"Uitsnede",
     options:["Het wordt sterker","Het wordt zwakker","Het wordt onzichtbaar","Er verandert niets"], answer:0 },
-  { type:"fill", q:"Hoe noem je een uitsnede van iets dichtbij?",
+  { type:"fill", q:"Hoe noem je een uitsnede van iets dichtbij?", src:"Uitsnede",
     accept:["close-up","closeup","close up"], show:"close-up" },
-  { type:"mc", q:"Een kijker wordt naar het aandachtspunt geleid. Welke van deze hoort daar volgens de theorie NIET bij?",
+  { type:"mc", q:"Een kijker wordt naar het aandachtspunt geleid. Welke van deze hoort daar volgens de theorie NIET bij?", src:"Aandachtspunt",
     options:["Het formaat van de lijst","Compositie","Lichtval","Blikrichting"], answer:0 },
-  { type:"mc", q:"Een kunstwerk heeft in spiegelbeeld ongeveer twee gelijke delen. Welk karakter geeft dit?",
+  { type:"mc", q:"Een kunstwerk heeft in spiegelbeeld ongeveer twee gelijke delen. Welk karakter geeft dit?", src:"Symmetrische compositie",
     options:["Een rustig karakter","Een onrustig en beweeglijk karakter","Een donker karakter","Een driedimensionaal karakter"], answer:0 },
-  { type:"mc", q:"Welk karakter geeft een asymmetrische compositie?",
+  { type:"mc", q:"Welk karakter geeft een asymmetrische compositie?", src:"Asymmetrische compositie",
     options:["Onrustig en beweeglijk","Rustig en stil","Statisch","Gelijkwaardig zonder aandachtspunt"], answer:0 },
-  { type:"fill", q:"Hoe noem je een compositie die 'niet bewegelijk' is?",
+  { type:"fill", q:"Hoe noem je een compositie die 'niet bewegelijk' is?", src:"Statische compositie",
     accept:["statisch","statische","statische compositie"], show:"statische compositie" },
-  { type:"match", q:"Is de compositie statisch of dynamisch?",
+  { type:"match", q:"Is de compositie statisch of dynamisch?", src:"Statische compositie en Dynamische compositie",
     options:["Statisch","Dynamisch"],
     pairs:[
       ["Horizontale compositie","Statisch"],
@@ -122,11 +129,11 @@ const QUESTIONS = [
       ["Asymmetrische compositie","Dynamisch"],
       ["Cirkelcompositie","Statisch"]
     ] },
-  { type:"mc", q:"In een tegelwand of op behang komt steeds dezelfde vorm terug. Welk begrip past hierbij het best?",
+  { type:"mc", q:"In een tegelwand of op behang komt steeds dezelfde vorm terug. Welk begrip past hierbij het best?", src:"Herhaling",
     options:["Herhaling","Uitsnede","Aandachtspunt","Centrale compositie"], answer:0 },
-  { type:"mc", q:"Welk effect kan ritme geven aan een kunstwerk?",
+  { type:"mc", q:"Welk effect kan ritme geven aan een kunstwerk?", src:"Ritme",
     options:["Een dynamisch effect","Een statisch effect","Een symmetrisch effect","Geen enkel effect"], answer:0 },
-  { type:"mc", q:"Wat is het verschil tussen herhaling en ritme volgens de theorie?",
+  { type:"mc", q:"Wat is het verschil tussen herhaling en ritme volgens de theorie?", src:"Herhaling en Ritme",
     options:["Bij ritme kunnen naast vormen ook kleuren of lijnen steeds terugkomen","Bij herhaling komen nooit dezelfde vormen terug","Ritme geeft altijd een rustig effect","Er is geen verschil"], answer:0 }
 ];
 
@@ -199,6 +206,7 @@ function grade(){
       });
       fb.innerHTML = `${got} van ${q.points} goed`;
     }
+    if(q.src) fb.innerHTML += `<div class="src">Bron: Theorie-BV ? ${esc(q.src)}</div>`;
     score += got;
     box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
   });
