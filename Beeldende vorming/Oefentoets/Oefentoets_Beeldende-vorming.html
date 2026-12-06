@@ -18,7 +18,8 @@
   h2 { color:#5b3a8c; border-bottom:2px solid #5b3a8c; padding-bottom:4px; }
   .q .nr { font-weight:bold; color:#5b3a8c; }
   .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
-  .q label { display:block; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label input { flex:none; margin:0; }
   .q label:hover { background:#f0ebf7; }
   .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:300px; border:1px solid #aaa; border-radius:4px; }
   table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
@@ -321,5 +322,6 @@ window.addEventListener("beforeunload", e=>{
 const savedState = loadState();
 if(savedState && savedState.eind) start(savedState);
 </script>
+<script src="../../sync.js"></script>
 </body>
 </html>

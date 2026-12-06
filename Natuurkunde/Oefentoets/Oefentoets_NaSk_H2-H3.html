@@ -20,11 +20,11 @@
   .q h3 { margin:0 0 8px; font-size:1rem; display:flex; justify-content:space-between; gap:10px; }
   .pts { color:#666; font-weight:normal; white-space:nowrap; }
   .section { color:var(--blue); margin:26px 0 10px; font-size:1.15rem; }
-  label.opt { display:block; padding:6px 10px; border:1px solid #d6dde5; border-radius:6px; margin:5px 0; cursor:pointer; }
+  label.opt { display:flex; align-items:center; gap:6px; min-height:44px; padding:6px 10px; border:1px solid #d6dde5; border-radius:6px; margin:5px 0; cursor:pointer; }
   label.opt:hover { background:var(--grey); }
   input[type=text] { font-size:1rem; padding:6px 8px; border:1px solid #b9c3ce; border-radius:6px; width:200px; }
   select { font-size:1rem; padding:6px; border:1px solid #b9c3ce; border-radius:6px; }
-  button { font-size:1rem; padding:10px 22px; border:0; border-radius:8px; background:var(--blue); color:#fff; cursor:pointer; }
+  button { min-height:44px; font-size:1rem; padding:10px 22px; border:0; border-radius:8px; background:var(--blue); color:#fff; cursor:pointer; }
   button:hover { filter:brightness(1.1); } button.secondary { background:#6c7a89; }
   .feedback { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:.95rem; }
   .feedback.good { background:#e5f5ec; border-left:5px solid var(--green); }
@@ -57,7 +57,7 @@
 </head>
 <body>
 <header>
-  <a href="../../index.html" style="color:#fff;text-decoration:none;font-weight:bold;margin-right:12px;white-space:nowrap">← Overzicht</a>
+  <a href="../../index.html" style="color:#fff;text-decoration:none;font-weight:bold;margin-right:12px;white-space:nowrap;display:inline-block;padding:11px 0">← Overzicht</a>
   <h1>Oefentoets NaSk – H2 Stoffen &amp; H3 Water</h1>
   <div id="timer">30:00</div>
 </header>
@@ -498,5 +498,6 @@ document.getElementById('submitBtn').onclick = () => {
 form.addEventListener('submit', e => e.preventDefault());
 window.addEventListener('beforeunload', e => { if (timerId && !submitted) { e.preventDefault(); e.returnValue=''; } });
 </script>
+<script src="../../sync.js"></script>
 </body>
 </html>

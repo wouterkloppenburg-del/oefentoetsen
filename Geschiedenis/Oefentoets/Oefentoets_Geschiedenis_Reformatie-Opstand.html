@@ -21,7 +21,7 @@
   .q h3 { margin:0 0 10px; font-size:1rem; display:flex; justify-content:space-between; gap:10px; }
   .pts { color:#666; font-weight:normal; white-space:nowrap; }
   .section { color:var(--main); margin:26px 0 10px; font-size:1.15rem; }
-  label.opt { display:block; padding:6px 10px; border:1px solid #ddd3c8; border-radius:6px; margin:5px 0; cursor:pointer; }
+  label.opt { display:flex; align-items:center; gap:6px; min-height:44px; box-sizing:border-box; padding:6px 10px; border:1px solid #ddd3c8; border-radius:6px; margin:5px 0; cursor:pointer; }
   label.opt:hover { background:var(--grey); }
   input[type=text] { font-size:1rem; padding:6px 8px; border:1px solid #bbb; border-radius:6px; width:320px; max-width:100%; }
   textarea { font-family:inherit; font-size:1rem; padding:8px; border:1px solid #bbb; border-radius:6px; width:100%; min-height:110px; }
@@ -37,6 +37,7 @@
   ol.order li .lbl { flex:1; }
   ol.order button { padding:2px 9px; font-size:.95rem; background:#8d6e55; }
   button { font-size:1rem; padding:10px 22px; border:0; border-radius:8px; background:var(--main); color:#fff; cursor:pointer; }
+  #startBtn, #result > button { min-height:44px; }
   button:hover { filter:brightness(1.1); }
   button:disabled { opacity:.35; cursor:default; }
   .feedback { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:.95rem; }
@@ -237,12 +238,12 @@ var SECTIES = [
     tip:'Deze vraag heeft drie delen. Schrijf ze apart op: "Centralisatie is …". "Politiek gevolg: …". "Economisch gevolg: …". Leg bij elk gevolg met <i>doordat</i> of <i>want</i> uit waarom.',
     el:[{ t:'Betekenis centralisatie: eenheid en centraal gezag (alle gewesten dezelfde wetten en belastingen)',
           alt:[[['centraal','centrale','eenheid','dezelfde wet','zelfde wet','dezelfde belasting','zelfde belasting','alles bepaal','alles in handen','een gezag','een regering','een leider']]],
-          fout:[{ g:[['centralisatie'],['eigen wet','eigen belasting','eigen regel','verdeeld','zelf bepal']], neg:false }],
+          fout:[{ g:[['centralisatie','gewest'],['eigen wet','eigen belasting','eigen regel','verdeeld','zelf bepal']], neg:false }],
           foutMsg:'Andersom: bij centralisatie verliezen de gewesten juist hun eigen wetten en belastingen; alles wordt centraal geregeld.' },
         { t:'Politiek gevolg: macht van de adel ingeperkt / privileges adel verdwijnen / gewesten geen eigen wetten en belastingen meer',
           alt:[[['adel','edel'],['ingeperkt','inperk','verlor','verloor','kwijt','minder','verdwe','afgenomen','afgepakt','geen macht','geen privilege']],
                { g:[['gewest'],['eigen wet','eigen belasting','eigen regel']], neg:true }],
-          fout:[{ g:[['adel','edel'],['meer macht','meer privilege','kreeg macht','kregen macht','machtiger']] }],
+          fout:[{ g:[['adel','edel'],['meer macht','meer privilege','meer invloed','kreeg macht','kregen macht','machtiger','groter','sterker','nam toe','namen toe','toenam','toegenomen']], neg:false }],
           foutMsg:'Andersom: door de centralisatie kreeg de adel juist minder macht.',
           richting:{ o:['centralisatie','centraal','dezelfde wet','karel'], g:['adel','edel'] } },
         { t:'Economisch gevolg: economie en handel achteruit / belastingen te hoog / vertrek van handelaren en ambachtslieden',
@@ -500,9 +501,7 @@ function nakijkenOpen(tekst, q) {
   });
   blokken.forEach(function (bk) {
     var fout = (bk.g.fout || bk.e.fout || []);
-    var foutHit = an.units.some(function (u) {
-      return lijstMatch(u, fout) && !bk.needs.some(function (l) { return lijstMatch(u, l); });
-    });
+    var foutHit = an.units.some(function (u) { return lijstMatch(u, fout); });   // een fout wint altijd
     var r = res[bk.ei];
     if (foutHit) { r.msg = r.msg || (bk.g.foutMsg || bk.e.foutMsg); return; }
     var richt = bk.g.richting || bk.e.richting;
@@ -813,5 +812,6 @@ document.getElementById('submitBtn').addEventListener('click', function () {
 });
 })();
 </script>
+<script src="../../sync.js"></script>
 </body>
 </html>

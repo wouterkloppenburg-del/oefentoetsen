@@ -67,6 +67,18 @@
              border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.25); font-size:1rem; max-width:90%; display:none; z-index:20; }
   footer { text-align:center; color:#777; font-size:.85rem; }
   footer button { background:#8a80a0; padding:5px 10px; font-size:.8rem; }
+  #sync .knoppen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  #sync button { min-height:40px; }
+  #sync button.licht { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; }
+  #sync button:disabled { opacity:.5; cursor:default; }
+  #sync textarea { width:100%; min-height:64px; font:inherit; font-size:.85rem; padding:8px; border:1px solid #c9bfdc; border-radius:8px; word-break:break-all; }
+  #sync .paneel { background:var(--bg); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  #sync .paneel p { margin:0 0 8px; font-size:.9rem; }
+  #sync .qrvak { text-align:center; margin:6px 0; }
+  #sync svg.qr { max-width:100%; height:auto; }
+  #sync summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
+  .syncstatus { margin:0; font-size:.92rem; }
+  .syncstatus.fout { color:var(--rood); }
 </style>
 </head>
 <body>
@@ -78,6 +90,45 @@
 <main>
   <section class="card" id="algemeen"></section>
   <div class="grid" id="vakken"></div>
+  <section class="card" id="sync" style="margin-top:18px">
+    <h2>🔄 Scores op al je apparaten</h2>
+    <p id="syncStatus" class="syncstatus">–</p>
+    <div class="knoppen">
+      <button type="button" id="syncNu">Sync nu</button>
+      <button type="button" id="syncInstellen" class="licht">Sync instellen</button>
+      <button type="button" id="toonKoppel" class="licht" hidden>Ander apparaat koppelen</button>
+    </div>
+    <div id="paneelInstellen" class="paneel" hidden>
+      <p>Plak de <b>koppelcode</b> van een apparaat dat al gekoppeld is. Op het allereerste apparaat plak je een GitHub-token (alleen permissie <i>Gists: Read and write</i>).</p>
+      <textarea id="koppelInvoer" placeholder="JTK1.… of github_pat_…" autocomplete="off" spellcheck="false"></textarea>
+      <div class="knoppen"><button type="button" id="koppelKnop">Koppelen</button>
+        <button type="button" id="ontkoppelKnop" class="licht" hidden>Ontkoppelen (scores blijven staan)</button></div>
+    </div>
+    <div id="paneelKoppel" class="paneel" hidden>
+      <p>Scan deze QR-code met de camera van het andere apparaat, of kopieer de code en plak die daar bij "Sync instellen". ⚠️ Geheim: alleen voor je eigen apparaten.</p>
+      <div class="qrvak" id="koppelQr"></div>
+      <textarea id="koppelTekst" readonly></textarea>
+      <div class="knoppen"><button type="button" id="kopieerKoppel" class="licht">Kopieer code</button></div>
+    </div>
+    <details>
+      <summary>Zonder sync: scores handmatig overzetten</summary>
+      <div class="knoppen">
+        <button type="button" id="exportKnop" class="licht">Exporteer scores</button>
+        <button type="button" id="importKnop" class="licht">Importeer scores</button>
+      </div>
+      <div id="paneelExport" class="paneel" hidden>
+        <p>Scan de QR-code op het andere apparaat, of kopieer de code en plak die daar bij "Importeer scores".</p>
+        <div class="qrvak" id="exportQr"></div>
+        <textarea id="exportTekst" readonly></textarea>
+        <div class="knoppen"><button type="button" id="kopieerExport" class="licht">Kopieer code</button></div>
+      </div>
+      <div id="paneelImport" class="paneel" hidden>
+        <p>Plak een scorecode. Scores worden samengevoegd; er gaat nooit iets verloren.</p>
+        <textarea id="importInvoer" placeholder="JTS1.…" autocomplete="off" spellcheck="false"></textarea>
+        <div class="knoppen"><button type="button" id="importDoe">Samenvoegen</button></div>
+      </div>
+    </details>
+  </section>
   <div id="geenManifest" class="card" style="display:none">
     ⚠️ <b>toetsen.js</b> ontbreekt. Draai <code>update-manifest.ps1</code> in deze map.
   </div>
@@ -90,6 +141,7 @@
 <div id="melding" role="status"></div>
 
 <script src="toetsen.js" charset="utf-8"></script>
+<script src="sync.js" charset="utf-8"></script>
 <script>
 const RES_KEY = "julian-toetsen-resultaten";
 const AANVRAAG_KEY = "julian-toetsen-aanvragen";
@@ -307,6 +359,89 @@ function vraagAan(vak, focus){
 render();
 window.addEventListener("storage", e => { if (e.key === RES_KEY) render(); });
 window.addEventListener("pageshow", e => { if (e.persisted) render(); });
+
+// ---- Sync tussen apparaten (zie sync.js) ----
+const S = window.JTSync;
+const $ = id => document.getElementById(id);
+let gerenderd = localStorage.getItem(RES_KEY);
+function herrender(){ const v = localStorage.getItem(RES_KEY); if (v !== gerenderd) { gerenderd = v; render(); } }
+function toonSync(){
+  if (!S) { $("sync").style.display = "none"; return; }
+  const st = S.status();
+  let t, fout = false;
+  if (!st.ingesteld) t = "Sync is nog niet ingesteld – je scores staan alleen op dit apparaat.";
+  else {
+    t = st.laatst ? "✅ Laatst gesynchroniseerd: " + fmtDatum(st.laatst) : "Nog niet gesynchroniseerd.";
+    if (st.fout && (!st.laatst || st.foutTijd > st.laatst)) { t += " — ⚠️ " + st.fout; fout = true; }
+  }
+  $("syncStatus").textContent = t;
+  $("syncStatus").className = "syncstatus" + (fout ? " fout" : "");
+  $("syncNu").disabled = !st.ingesteld;
+  $("toonKoppel").hidden = !st.gekoppeld;
+  $("ontkoppelKnop").hidden = !st.ingesteld;
+}
+async function doeSync(){
+  $("syncNu").disabled = true; $("syncNu").textContent = "Bezig…";
+  const r = await S.sync();
+  $("syncNu").textContent = "Sync nu";
+  herrender(); toonSync();
+  toonMelding(r.ok ? `✅ Gesynchroniseerd (${r.totaal} pogingen${r.binnen ? `, ${r.binnen} nieuw op dit apparaat` : ""})` : "⚠️ " + r.fout);
+  return r;
+}
+async function koppelMet(invoer){
+  try {
+    const r = await S.koppel(invoer);
+    herrender(); toonSync();
+    if (r.ok) { $("koppelInvoer").value = ""; $("paneelInstellen").hidden = true; toonMelding("✅ Gekoppeld en gesynchroniseerd"); }
+    else toonMelding("⚠️ Gekoppeld, maar sync mislukte: " + r.fout);
+  } catch (e) { toonMelding("⚠️ " + e.message); }
+}
+async function importeerCode(code){
+  try { const r = await S.importeer(code); herrender(); toonMelding(`✅ ${r.toegevoegd} nieuwe poging${r.toegevoegd === 1 ? "" : "en"} toegevoegd`); return r; }
+  catch (e) { toonMelding("⚠️ " + e.message); }
+}
+function kopieer(id){
+  const el = $(id); el.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).catch(() => document.execCommand("copy"))
+    .finally(() => toonMelding("📋 Gekopieerd"));
+}
+if (S) {
+  $("syncNu").onclick = doeSync;
+  $("syncInstellen").onclick = () => { $("paneelInstellen").hidden = !$("paneelInstellen").hidden; };
+  $("koppelKnop").onclick = () => koppelMet($("koppelInvoer").value);
+  $("ontkoppelKnop").onclick = () => { if (confirm("Sync op dit apparaat uitzetten? Je scores blijven gewoon staan.")) { S.ontkoppel(); $("paneelKoppel").hidden = true; toonSync(); } };
+  $("toonKoppel").onclick = () => {
+    const p = $("paneelKoppel"); p.hidden = !p.hidden; if (p.hidden) return;
+    const tekst = S.deelUrl("koppel", S.koppelCode());
+    $("koppelQr").innerHTML = S.qrSvg(tekst, 240); $("koppelTekst").value = tekst;
+  };
+  $("kopieerKoppel").onclick = () => kopieer("koppelTekst");
+  $("exportKnop").onclick = async () => {
+    const p = $("paneelExport"); p.hidden = !p.hidden; $("paneelImport").hidden = true; if (p.hidden) return;
+    const tekst = S.deelUrl("import", await S.exportCode());
+    $("exportQr").innerHTML = S.qrSvg(tekst, 260) || "<p>Te veel scores voor één QR-code – kopieer de code hieronder.</p>";
+    $("exportTekst").value = tekst;
+  };
+  $("kopieerExport").onclick = () => kopieer("exportTekst");
+  $("importKnop").onclick = () => { const p = $("paneelImport"); p.hidden = !p.hidden; $("paneelExport").hidden = true; };
+  $("importDoe").onclick = async () => { if (await importeerCode($("importInvoer").value)) $("importInvoer").value = ""; };
+  window.addEventListener("jt-sync", () => { herrender(); toonSync(); });
+  toonSync();
+  // Link uit een gescande QR-code: #koppel=… of #import=…
+  function verwerkHash(){
+    const h = location.hash;
+    if (!/^#(koppel|import)=/.test(h)) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (h.startsWith("#koppel=")) { if (confirm("Dit apparaat koppelen aan de score-sync?")) koppelMet(h); }
+    else if (confirm("Scores van het andere apparaat hier toevoegen?")) importeerCode(h);
+    return true;
+  }
+  window.addEventListener("hashchange", verwerkHash);
+  if (verwerkHash()) {}
+  else if (S.status().ingesteld && navigator.onLine) {
+    S.sync().then(() => { herrender(); toonSync(); });
+  }
+} else toonSync();
 </script>
 </body>
 </html>

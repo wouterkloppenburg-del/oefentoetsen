@@ -1,0 +1,291 @@
+/* Gedeeld script voor index.html en alle oefentoetsen.
+ * - merge van scores (nooit iets weggooien)
+ * - automatische sync via een privé (secret) GitHub Gist
+ * - export/import-codes + QR (volledig offline)
+ * - registratie van de service worker (offline gebruik)
+ * Het token staat ALLEEN in localStorage van het apparaat (key julian-toetsen-sync), nooit in deze bron.
+ */
+(function () {
+  "use strict";
+  var RES_KEY = "julian-toetsen-resultaten";
+  var CFG_KEY = "julian-toetsen-sync";
+  var BACKUP_KEY = "julian-toetsen-resultaten-backup";
+  var GIST_FILE = "resultaten.json";
+  var SCRIPT_SRC = document.currentScript && document.currentScript.src;
+  var SW_NAAM = (document.currentScript && document.currentScript.getAttribute("data-sw")) || "sw.js";
+
+  // ---------- opslag ----------
+  function leesRes() {   // null = onleesbaar -> dan NIETS overschrijven
+    var raw = localStorage.getItem(RES_KEY);
+    if (raw === null) return [];
+    try { var v = JSON.parse(raw); return Array.isArray(v) ? v : null; } catch (e) { return null; }
+  }
+  function leesCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function schrijfCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); meld(); }
+  function meld() { try { window.dispatchEvent(new CustomEvent("jt-sync", { detail: status() })); } catch (e) {} }
+
+  // ---------- samenvoegen ----------
+  // Sleutel: bestaand id, anders afgeleid uit vak|toets|datum|score (op elk apparaat hetzelfde).
+  function sleutel(r) { return r.id || [r.vak, r.toets, r.datum, r.score].join("|"); }
+  function merge(lokaal, extern) {
+    var m = {}, volgorde = [];
+    [].concat(lokaal || [], extern || []).forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      var k = sleutel(r), x = Object.assign({}, r, { id: k });
+      if (m[k]) m[k] = Object.assign({}, x, m[k]);   // eerste (lokaal) wint, ontbrekende velden worden aangevuld
+      else { m[k] = x; volgorde.push(k); }
+    });
+    return volgorde.map(function (k) { return m[k]; })
+      .sort(function (a, b) { return (Date.parse(a.datum) || 0) - (Date.parse(b.datum) || 0); });
+  }
+  // Voegt extern samen met wat NU lokaal staat en schrijft alleen weg als er iets verandert.
+  function voegSamenLokaal(extern) {
+    var lokaal = leesRes();
+    if (lokaal === null) throw new Error("De lokale scores zijn onleesbaar – er is niets aangepast.");
+    var samen = merge(lokaal, extern);
+    var oud = JSON.stringify(lokaal), nieuw = JSON.stringify(samen);
+    if (oud !== nieuw) {
+      if (lokaal.length) localStorage.setItem(BACKUP_KEY, oud);
+      localStorage.setItem(RES_KEY, nieuw);
+    }
+    return { samen: samen, toegevoegd: samen.length - merge(lokaal, []).length };
+  }
+
+  // ---------- base64url + compressie ----------
+  function b64u(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(t) { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "=";
+    var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function deutf8(b) { return new TextDecoder().decode(b); }
+  async function stroom(bytes, Klasse) {
+    var s = new Blob([bytes]).stream().pipeThrough(new Klasse("deflate"));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+
+  // ---------- export / import ----------
+  async function exportCode() {
+    var res = leesRes() || [];
+    var json = utf8(JSON.stringify(merge(res, [])));
+    if (typeof CompressionStream !== "undefined") return "JTS1." + b64u(await stroom(json, CompressionStream));
+    return "JTS0." + b64u(json);
+  }
+  async function leesExportCode(code) {
+    code = String(code || "").trim();
+    var m = code.match(/#import=([^&\s]+)/); if (m) code = decodeURIComponent(m[1]);
+    var p = code.split(".");
+    if (p.length !== 2 || !/^JTS[01]$/.test(p[0])) throw new Error("Dit is geen geldige scorecode.");
+    var bytes = unb64u(p[1]);
+    if (p[0] === "JTS1") {
+      if (typeof DecompressionStream === "undefined") throw new Error("Deze browser kan de code niet uitpakken – update de browser.");
+      bytes = await stroom(bytes, DecompressionStream);
+    }
+    var arr = JSON.parse(deutf8(bytes));
+    if (!Array.isArray(arr)) throw new Error("Dit is geen geldige scorecode.");
+    return arr;
+  }
+  async function importeer(code) { return voegSamenLokaal(await leesExportCode(code)); }
+
+  // ---------- koppelcode (token + gist-id) ----------
+  function koppelCode() { var c = leesCfg(); if (!c.token) return "";
+    return "JTK1." + b64u(utf8(JSON.stringify({ t: c.token, g: c.gistId || "" }))); }
+  function leesKoppelInvoer(invoer) {
+    var s = String(invoer || "").trim();
+    var m = s.match(/#koppel=([^&\s]+)/); if (m) s = decodeURIComponent(m[1]);
+    if (/^JTK1\./.test(s)) { var o = JSON.parse(deutf8(unb64u(s.slice(5)))); return { token: o.t, gistId: o.g || "" }; }
+    if (/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(s)) return { token: s, gistId: "" };
+    throw new Error("Plak een GitHub-token (github_pat_…) of een koppelcode (JTK1.…).");
+  }
+  async function koppel(invoer) {
+    var k = leesKoppelInvoer(invoer), c = leesCfg();
+    schrijfCfg({ token: k.token, gistId: k.gistId || (c.token === k.token ? c.gistId : ""), api: c.api });
+    return sync();
+  }
+  function ontkoppel() { var c = leesCfg(); schrijfCfg(c.api ? { api: c.api } : {}); }   // scores blijven staan
+  function deelUrl(soort, code) {
+    return /^https?:$/.test(location.protocol)
+      ? new URL("index.html", SCRIPT_SRC || location.href).href + "#" + soort + "=" + code : code;
+  }
+
+  // ---------- Gist-sync ----------
+  function foutTekst(e) {
+    if (e && e.status === 401) return "Token ongeldig of verlopen – stel de sync opnieuw in.";
+    if (e && e.status === 403) return "Het token mag geen Gists lezen/schrijven (permissie Gists: Read and write nodig).";
+    if (e && e.status === 404) return "Gist niet gevonden – controleer de koppelcode of het token.";
+    if (e && e.status) return "GitHub gaf fout " + e.status + ".";
+    if (!navigator.onLine || (e && e.name === "TypeError")) return "Geen internet – sync volgt later vanzelf.";
+    return (e && e.message) || "Onbekende fout.";
+  }
+  async function api(c, methode, pad, body) {
+    var r = await fetch((c.api || "https://api.github.com") + pad, {
+      method: methode, cache: "no-store",
+      headers: Object.assign({ "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json" },
+        body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  var bezig = null;
+  function sync() {
+    if (bezig) return bezig;
+    bezig = (async function () {
+      var c = leesCfg();
+      if (!c.token) return { ok: false, fout: "Sync is nog niet ingesteld." };
+      try {
+        if (!navigator.onLine) { var off = new Error("offline"); off.name = "TypeError"; throw off; }
+        var extern = [];
+        if (c.gistId) {
+          var g = await api(c, "GET", "/gists/" + c.gistId);
+          var f = g.files && g.files[GIST_FILE];
+          if (f) {
+            var txt = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
+            var data = JSON.parse(txt || "{}");
+            extern = Array.isArray(data) ? data : (data.resultaten || []);
+          }
+        }
+        var uit = voegSamenLokaal(extern);
+        var inhoud = JSON.stringify({ versie: 1, bijgewerkt: new Date().toISOString(), resultaten: uit.samen }, null, 1);
+        var nieuwExtern = JSON.stringify(uit.samen) !== JSON.stringify(merge(extern, []));
+        if (!c.gistId) {
+          var nieuw = await api(c, "POST", "/gists", { description: "Oefentoetsen - scores (sync)", public: false,
+            files: (function () { var o = {}; o[GIST_FILE] = { content: inhoud }; return o; })() });
+          c.gistId = nieuw.id;
+        } else if (nieuwExtern) {
+          var o = {}; o[GIST_FILE] = { content: inhoud };
+          await api(c, "PATCH", "/gists/" + c.gistId, { files: o });
+        }
+        c = Object.assign(leesCfg(), { gistId: c.gistId, laatst: new Date().toISOString(), fout: "" });
+        schrijfCfg(c);
+        laatsteWaarde = localStorage.getItem(RES_KEY);
+        return { ok: true, binnen: uit.toegevoegd, totaal: uit.samen.length };
+      } catch (e) {
+        schrijfCfg(Object.assign(leesCfg(), { fout: foutTekst(e), foutTijd: new Date().toISOString() }));
+        return { ok: false, fout: foutTekst(e) };
+      }
+    })().finally(function () { bezig = null; });
+    return bezig;
+  }
+  function status() { var c = leesCfg();
+    return { ingesteld: !!c.token, gekoppeld: !!c.gistId, laatst: c.laatst || "", fout: c.fout || "", foutTijd: c.foutTijd || "" }; }
+  function probeerSync() { if (leesCfg().token && navigator.onLine) sync(); }
+
+  // Nieuwe resultaten (toetspagina's slaan op in localStorage) -> kort daarna syncen.
+  var laatsteWaarde = localStorage.getItem(RES_KEY);
+  setInterval(function () {
+    var v = localStorage.getItem(RES_KEY);
+    if (v !== laatsteWaarde) { laatsteWaarde = v; probeerSync(); }
+  }, 2000);
+  window.addEventListener("online", probeerSync);
+
+  // ---------- service worker (alleen via http/https) ----------
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && SCRIPT_SRC) {
+    var swUrl = new URL(SW_NAAM, SCRIPT_SRC);
+    navigator.serviceWorker.register(swUrl.href, { scope: new URL("./", swUrl).href }).catch(function () {});
+    window.addEventListener("load", function () {
+      if (!window.TOETSEN) return;
+      navigator.serviceWorker.ready.then(function (reg) {
+        var urls = window.TOETSEN.map(function (t) { return new URL(encodeURI(t.pad), swUrl).href; });
+        if (reg.active) reg.active.postMessage({ type: "precache", urls: urls });
+      });
+    });
+  }
+
+  // ---------- QR-code (byte-modus, foutcorrectie L) ----------
+  // Gebaseerd op het algoritme van Project Nayuki "QR Code generator library" (MIT-licentie).
+  var QR = (function () {
+    var ECC = [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
+    var BLK = [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25];
+    function rawMods(v) { var r = (16 * v + 128) * v + 64;
+      if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+    function dataCw(v) { return Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v]; }
+    function gmul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    function rsDiv(d) { var r = []; for (var i = 0; i < d - 1; i++) r.push(0); r.push(1); var root = 1;
+      for (i = 0; i < d; i++) { for (var j = 0; j < r.length; j++) { r[j] = gmul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = gmul(root, 2); }
+      return r; }
+    function rsRem(data, div) { var r = div.map(function () { return 0; });
+      data.forEach(function (b) { var f = b ^ r.shift(); r.push(0); div.forEach(function (c, i) { r[i] ^= gmul(c, f); }); }); return r; }
+    function bit(x, i) { return ((x >>> i) & 1) !== 0; }
+
+    function maak(tekst) {
+      var bytes = Array.from(utf8(tekst)), v;
+      for (v = 1; v <= 40; v++) if (4 + (v <= 9 ? 8 : 16) + 8 * bytes.length <= dataCw(v) * 8) break;
+      if (v > 40) return null;
+      var bits = [], push = function (val, n) { for (var i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      push(4, 4); push(bytes.length, v <= 9 ? 8 : 16); bytes.forEach(function (b) { push(b, 8); });
+      var cap = dataCw(v) * 8;
+      push(0, Math.min(4, cap - bits.length)); push(0, (8 - bits.length % 8) % 8);
+      for (var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) push(pad, 8);
+      var data = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+      // ECC + interleave
+      var nb = BLK[v], el = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, sLen = Math.floor(raw / nb);
+      var blocks = [], div = rsDiv(el);
+      for (i = 0, j = 0; i < nb; i++) { var dat = data.slice(j, j + sLen - el + (i < nShort ? 0 : 1)); j += dat.length;
+        var ecc = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+      var cw = []; for (i = 0; i < blocks[0].length; i++) blocks.forEach(function (bl, k) { if (i !== sLen - el || k >= nShort) cw.push(bl[i]); });
+
+      var size = v * 4 + 17, M = [], F = [];
+      for (i = 0; i < size; i++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+      function set(x, y, d) { M[y][x] = d; F[y][x] = true; }
+      for (i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      function finder(x, y) { for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } }
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      var al = [];
+      if (v > 1) { var na = Math.floor(v / 7) + 2, step = Math.floor((v * 8 + na * 3 + 5) / (na * 4 - 4)) * 2;
+        al = [6]; for (var pos = size - 7; al.length < na; pos -= step) al.splice(1, 0, pos); }
+      al.forEach(function (ax, a) { al.forEach(function (ay, b) {
+        if ((a === 0 && b === 0) || (a === 0 && b === al.length - 1) || (a === al.length - 1 && b === 0)) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }); });
+      function format(mask) {
+        var d = (1 << 3) | mask, r = d; for (var i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        var b = ((d << 10) | r) ^ 0x5412;
+        for (i = 0; i <= 5; i++) set(8, i, bit(b, i));
+        set(8, 7, bit(b, 6)); set(8, 8, bit(b, 7)); set(7, 8, bit(b, 8));
+        for (i = 9; i < 15; i++) set(14 - i, 8, bit(b, i));
+        for (i = 0; i < 8; i++) set(size - 1 - i, 8, bit(b, i));
+        for (i = 8; i < 15; i++) set(8, size - 15 + i, bit(b, i));
+        set(8, size - 8, true);
+      }
+      format(0);
+      if (v >= 7) { var r = v; for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+        var vb = (v << 12) | r; for (i = 0; i < 18; i++) { var a = size - 11 + i % 3, bb = Math.floor(i / 3); set(a, bb, bit(vb, i)); set(bb, a, bit(vb, i)); } }
+      var n = 0;
+      for (var right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+        for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+          var x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+          if (!F[y][x] && n < cw.length * 8) { M[y][x] = bit(cw[n >>> 3], 7 - (n & 7)); n++; } } }
+      function masker(m) { for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) { var inv;
+        switch (m) { case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break;
+          case 3: inv = (x + y) % 3 === 0; break; case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: inv = x * y % 2 + x * y % 3 === 0; break; case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+          default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0; }
+        if (!F[y][x] && inv) M[y][x] = !M[y][x]; } }
+      function straf() { var p = 0, donker = 0, y, x, k;
+        for (var as = 0; as < 2; as++) for (y = 0; y < size; y++) { var run = 1, s = "";
+          for (x = 0; x < size; x++) { var c = as ? M[x][y] : M[y][x]; s += c ? "1" : "0";
+            if (x > 0 && c === (as ? M[x - 1][y] : M[y][x - 1])) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+          k = -1; while ((k = s.indexOf("1011101", k + 1)) >= 0) {
+            if (s.substr(k - 4, 4) === "0000" || s.substr(k + 7, 4) === "0000" || k < 4 || k + 7 > size - 4) p += 40; } }
+        for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) { var c0 = M[y][x];
+          if (c0 === M[y][x + 1] && c0 === M[y + 1][x] && c0 === M[y + 1][x + 1]) p += 3; }
+        for (y = 0; y < size; y++) for (x = 0; x < size; x++) if (M[y][x]) donker++;
+        var tot = size * size; p += (Math.ceil(Math.abs(donker * 20 - tot * 10) / tot) - 1) * 10; return p; }
+      var beste = 0, min = Infinity;
+      for (var m = 0; m < 8; m++) { masker(m); format(m); var s = straf(); if (s < min) { min = s; beste = m; } masker(m); }
+      masker(beste); format(beste);
+      return M;
+    }
+    function svg(tekst, px) {
+      var M = maak(tekst); if (!M) return "";
+      var n = M.length, q = 4, d = "";
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (M[y][x]) d += "M" + (x + q) + "," + (y + q) + "h1v1h-1z";
+      return '<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * q) + " " + (n + 2 * q) +
+        '" width="' + (px || 220) + '" height="' + (px || 220) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    }
+    return { matrix: maak, svg: svg };
+  })();
+
+  window.JTSync = { merge: merge, sync: sync, status: status, koppel: koppel, ontkoppel: ontkoppel, koppelCode: koppelCode,
+    exportCode: exportCode, importeer: importeer, deelUrl: deelUrl, qrSvg: QR.svg, qrMatrix: QR.matrix, RES_KEY: RES_KEY };
+})();
