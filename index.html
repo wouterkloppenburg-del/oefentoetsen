@@ -193,7 +193,23 @@ function render(){
   }));
 }
 
+function toonMelding(tekst){
+  const m = document.getElementById("melding");
+  m.textContent = tekst;
+  m.style.display = "block";
+  clearTimeout(toonMelding.t); toonMelding.t = setTimeout(() => m.style.display = "none", 9000);
+}
+
 function vraagAan(vak, focus){
+  // Online (GitHub Pages): geen downloadmap om op te pikken, dus vraag het via WhatsApp aan papa.
+  if (location.protocol !== "file:") {
+    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}`;
+    const waUrl = "https://wa.me/?text=" + encodeURIComponent(bericht);
+    const w = window.open(waUrl, "_blank");
+    if (w) w.opener = null; else location.href = waUrl;
+    toonMelding("✅ Bericht naar papa klaargezet – de nieuwe toets verschijnt later op deze site");
+    return;
+  }
   const nu = new Date();
   const stamp = `${nu.getFullYear()}${pad2(nu.getMonth()+1)}${pad2(nu.getDate())}-${pad2(nu.getHours())}${pad2(nu.getMinutes())}${pad2(nu.getSeconds())}`;
   const veiligVak = vak.replace(/[\\/:*?"<>|]/g, "_");
@@ -220,10 +236,7 @@ function vraagAan(vak, focus){
     localStorage.setItem(AANVRAAG_KEY, JSON.stringify(lijst.slice(-50)));
   } catch(e) {}
 
-  const m = document.getElementById("melding");
-  m.textContent = "✅ Aanvraag verstuurd – de nieuwe toets verschijnt binnen ~10-15 minuten; ververs dan deze pagina";
-  m.style.display = "block";
-  clearTimeout(vraagAan.t); vraagAan.t = setTimeout(() => m.style.display = "none", 9000);
+  toonMelding("✅ Aanvraag verstuurd – de nieuwe toets verschijnt binnen ~10-15 minuten; ververs dan deze pagina");
   render();
 }
 
