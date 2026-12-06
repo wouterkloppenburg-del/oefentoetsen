@@ -370,6 +370,7 @@ function grade() {
   if (submitted) return; submitted = true;
   clearInterval(timerId);
   let score = 0, max = 0;
+  const perTopic = {};
   QUESTIONS.forEach((q, idx) => {
     if (!q.type || q.type==='html') return;
     max += q.pts;
@@ -400,6 +401,8 @@ function grade() {
       correct = q.answer;
     }
     score += got;
+    if (!perTopic[q.onderwerp]) perTopic[q.onderwerp] = {onderwerp:q.onderwerp, score:0, max:0};
+    perTopic[q.onderwerp].score += got; perTopic[q.onderwerp].max += q.pts;
     fb.className = 'feedback ' + (got===q.pts ? 'good' : got>0 ? 'half' : 'bad');
     fb.innerHTML = `<b>${got===q.pts?'✔ Goed':got>0?'◐ Deels goed':'✘ Fout'} – ${got}/${q.pts} p.</b> Juiste antwoord: <b>${correct}</b><br>${q.expl}<br><i class="bron">Bron: ${q.bron}</i>`;
   });

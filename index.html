@@ -132,6 +132,16 @@ function zwakkeOnderwerpen(vak){
     .filter(o => o.pct < 70).sort((a,b) => a.pct - b.pct).slice(0, 3);
   return { heeftData: metOnderwerpen.length > 0, lijst };
 }
+// Tijd van de laatste poging(en); >= 1790 s telt als "tijd op" (timer van 30 min liep af).
+function isTijdOp(r){ return (+r.duurSec || 0) >= 1790; }
+function duurLabel(r){ return isTijdOp(r) ? "tijd op" : fmtDuur(r.duurSec); }
+function duurTekst(vak){
+  const rs = leesJson(RES_KEY).filter(r => r && r.vak === vak && isFinite(+r.duurSec) && r.duurSec !== null && r.duurSec !== "")
+    .sort((a,b) => new Date(a.datum) - new Date(b.datum)).slice(-2).reverse();
+  if (!rs.length) return "-";
+  const een = r => fmtDuur(r.duurSec) + (isTijdOp(r) ? ", tijd op" : "");
+  return een(rs[0]) + (rs[1] ? ` (vorige: ${een(rs[1])})` : "");
+}
 function zwakTekst(lijst){ return lijst.length ? lijst.map(o => `${o.onderwerp} (${o.pct}%)`).join(", ") : "-"; }
 
 function render(){
@@ -201,7 +211,7 @@ function render(){
       <h2><span class="emoji">${EMOJI[p.vak.toLowerCase()] || "📘"}</span> ${esc(p.vak)}</h2>
       <div class="badges">
         <span class="badge">Beste: ${cijferBadge(p.beste)}</span>
-        <span class="badge">Laatste: ${cijferBadge(p.laatste)}</span>
+        <span class="badge">Laatste: ${cijferBadge(p.laatste)}${p.rs.length ? ` ⏱ ${duurLabel(p.rs[p.rs.length-1])}` : ""}</span>
         <span class="badge">${p.rs.length} poging${p.rs.length === 1 ? "" : "en"}</span>
         ${info ? `<span class="badge">📂 ${info.lesstof} lesstofbestand${info.lesstof === 1 ? "" : "en"}</span>` : ""}
       </div>
@@ -242,10 +252,10 @@ function toonMelding(tekst){
 }
 
 function vraagAan(vak, focus){
-  const zwak = zwakTekst(zwakkeOnderwerpen(vak).lijst);
+  const zwak = zwakTekst(zwakkeOnderwerpen(vak).lijst), duur = duurTekst(vak);
   // Online (GitHub Pages): geen downloadmap om op te pikken, dus vraag het via WhatsApp aan papa.
   if (location.protocol !== "file:") {
-    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}\nZwak: ${zwak}`;
+    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}\nZwak: ${zwak}\nTijd: ${duur}`;
     const waUrl = "https://wa.me/?text=" + encodeURIComponent(bericht);
     const w = window.open(waUrl, "_blank");
     if (w) w.opener = null; else location.href = waUrl;
@@ -264,6 +274,7 @@ function vraagAan(vak, focus){
     `doelmap: ${vak}/Oefentoets/`,
     "formaat: zie TOETS-FORMAAT.md in de map 'toetsweek 2 -2026'",
     `zwak: ${zwak}`,
+    `duur: ${duur}`,
     ""
   ].join("\r\n");
   const blob = new Blob([tekst], { type:"text/plain;charset=utf-8" });
