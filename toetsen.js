@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-06T12:33:23";
+window.MANIFEST_BIJGEWERKT = "2026-12-06T12:40:57";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -49,6 +49,13 @@ window.VAKKEN = [
                       "bestuur van de Republiek: stadhouder en raadpensionaris",
                       "propaganda",
                       "formuleren / open vragen"
+                  ]
+    },
+    {
+        "vak":  "Latijn",
+        "lesstof":  0,
+        "focus":  [
+
                   ]
     },
     {
