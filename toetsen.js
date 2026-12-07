@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T17:51:13";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T18:07:25";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -16,7 +16,7 @@ window.VAKKEN = [
     },
     {
         "vak":  "Duits",
-        "lesstof":  1,
+        "lesstof":  2,
         "focus":  [
                       "schwache Verben",
                       "Nominativ \u0026 Akkusativ",
