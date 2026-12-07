@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets Frans – Thème 2 Grammaire (-ir, passé composé, kloktijden, dire)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; background:#eef3f8; margin:0; color:#222; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; background:#1f4fa0; color:#fff; padding:8px 16px; display:flex; gap:10px; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+  header h1 { font-size:1.1em; margin:0; flex:1; min-width:0; }
+  #timer { font-size:1.6em; font-weight:bold; font-variant-numeric:tabular-nums; background:#fff; color:#1f4fa0; padding:2px 12px; border-radius:6px; }
+  #timer.warn { color:#e07000; }
+  #timer.crit { color:#fff; background:#c00; }
+  main { max-width:820px; margin:20px auto; padding:0 12px 60px; }
+  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 18px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  h2 { color:#1f4fa0; border-bottom:2px solid #1f4fa0; padding-bottom:4px; }
+  .q .nr { font-weight:bold; color:#1f4fa0; }
+  .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
+  .q .zin { display:block; margin:8px 0 4px; font-size:1.05em; }
+  .q label { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label input { flex:none; margin:0; }
+  .q label:hover { background:#e6eef7; }
+  .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:360px; border:1px solid #aaa; border-radius:4px; min-height:40px; }
+  .txtrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
+  table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.match td { padding:4px 6px; vertical-align:middle; }
+  table.match td:first-child { width:45%; }
+  table.match td.mfb { width:25%; }
+  table.match select { width:100%; max-width:100%; }
+  select { padding:6px; font-size:.95em; min-height:40px; }
+  .q.good { border-left:6px solid #2a9d2a; }
+  .q.bad { border-left:6px solid #d33; }
+  .q.part { border-left:6px solid #e0a000; }
+  .fb { margin-top:8px; font-size:.95em; }
+  .fb .ok { color:#2a7d2a; font-weight:bold; }
+  .fb .no { color:#c00; font-weight:bold; }
+  .fb .uitleg { margin-top:4px; }
+  .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
+  .correct-opt { background:#dff3df; }
+  .wrong-opt { background:#f8dada; }
+  button { background:#1f4fa0; color:#fff; border:none; padding:12px 22px; font-size:1em; border-radius:6px; cursor:pointer; min-height:44px; }
+  button:disabled { background:#999; cursor:default; }
+  #result { display:none; font-size:1.1em; }
+  #result .big { font-size:1.8em; font-weight:bold; color:#1f4fa0; }
+  .lockmsg { background:#e6eef7; border:1px solid #1f4fa0; border-radius:6px; padding:8px 12px; }
+  .hidden { display:none; }
+  @media (max-width:600px) {
+    header { padding:6px 10px; }
+    header h1 { font-size:.95em; }
+    header h1 .lang { display:none; }
+    #timer { font-size:1.3em; padding:2px 8px; }
+    table.match, table.match tbody, table.match tr, table.match td { display:block; width:100% !important; }
+    table.match tr { padding:6px 0; border-bottom:1px solid #eee; }
+    #result .big { font-size:1.4em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Frans<span class="lang"> – Thème 2 Grammaire</span></h1>
+  <div id="timer">30:00</div>
+</header>
+<main>
+  <div class="intro">
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Thème 2, Grammaire blz. 114: werkwoorden op -ir, passé composé met avoir, kloktijden en het werkwoord dire.</p>
+    <p>Bij invulvragen maken hoofdletters en extra spaties niet uit, maar <b>accenten wel</b> (dus <i>organisé</i>, niet <i>organise</i>). Een punt aan het eind mag je weglaten.</p>
+    <p>De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in het boek.</p>
+    <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
+    <p id="startWrap"><button id="startBtn" type="button">Start de toets</button></p>
+  </div>
+  <div id="result"></div>
+  <form id="quiz" class="hidden" onsubmit="return false;"></form>
+  <p id="submitWrap" class="hidden"><button id="submitBtn" type="button">Inleveren</button></p>
+</main>
+
+<script>
+const S_IR   = "Grammaire blz. 114 – 2 Magazine, Werkwoorden op -ir (foto 17.13.13)";
+const S_IRV  = "Woordenlijst 2 Magazine, blz. 112 (foto 17.11.30 (1)) + Werkwoorden op -ir, blz. 114 (foto 17.13.13)";
+const S_PC   = "Grammaire blz. 114 – Passé composé ▸ De voltooide tijd (foto 17.13.13)";
+const S_PCV1 = "Woordenlijst blz. 112 (foto 17.11.30 (1)) + Passé composé, blz. 114 (foto 17.13.13)";
+const S_PCV2 = "Woordenlijst blz. 113 (foto 17.11.30 (2)) + Passé composé, blz. 114 (foto 17.13.13)";
+const S_KL   = "Grammaire blz. 114 – 3 Studio, Kloktijden (foto 17.13.13)";
+const S_KLE  = "Woordenlijst 3 Studio, Expressions, blz. 113 (foto 17.11.30 (2))";
+const S_DI   = "Grammaire blz. 114 – 3 Studio, dire (foto 17.13.13)";
+const S_DIE  = "Woordenlijst 3 Studio, Expressions, blz. 113 (foto 17.11.30 (2))";
+
+const O_IR = "Werkwoorden op -ir", O_PC = "Passé composé met avoir", O_KL = "Kloktijden", O_DI = "Het werkwoord dire";
+
+const QUESTIONS = [
+  { section: "A. Werkwoorden op -ir" },
+  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"nous ___", onderwerp:O_IR, src:S_IR, answers:["choisissons"],
+    uitleg:"choisir: je choisis, tu choisis, il/elle/on choisit, nous choisissons, vous choisissez, ils/elles choisissent." },
+  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"ils ___", onderwerp:O_IR, src:S_IR, answers:["choisissent"],
+    uitleg:"ils/elles choisissent (zij kiezen). Let op de dubbele s." },
+  { type:"mc", q:"Wat is de juiste vertaling van ‘jullie kiezen’?", onderwerp:O_IR, src:S_IR,
+    options:["vous choisissez","vous choisisez","vous choisez","vous choisissent"], answer:0,
+    uitleg:"vous choisissez = jullie kiezen / u kiest." },
+  { type:"txt", q:"Vul de juiste vorm van grandir in.", zin:"Tu ___ vite !", onderwerp:O_IR, src:S_IRV, answers:["grandis"],
+    uitleg:"grandir gaat net als choisir: tu grandis. Voorbeeldzin uit de woordenlijst: “Tu grandis vite !”" },
+  { type:"txt", q:"Vul de juiste vorm van réussir in.", zin:"Je ___ à tous mes examens.", onderwerp:O_IR, src:S_IRV, answers:["réussis"],
+    uitleg:"réussir gaat net als choisir: je réussis (net als je choisis)." },
+  { type:"txt", q:"Vul de juiste vorm van agir in.", zin:"Elle ___ maintenant.", onderwerp:O_IR, src:S_IRV, answers:["agit"],
+    uitleg:"agir gaat net als choisir: il/elle/on agit (net als il/elle/on choisit)." },
+  { type:"txt", q:"Vul de juiste vorm van finir in.", zin:"Vous ___ à quelle heure ?", onderwerp:O_IR, src:S_IRV, answers:["finissez"],
+    uitleg:"finir gaat net als choisir: vous finissez (net als vous choisissez)." },
+  { type:"match", q:"Kies bij elke persoon de juiste vorm van grandir.", onderwerp:O_IR, src:S_IRV,
+    options:["grandit","grandissons","grandissez","grandissent"],
+    pairs:[["il","grandit"],["nous","grandissons"],["vous","grandissez"],["elles","grandissent"]],
+    uitleg:"Zelfde rijtje als choisir: il grandit, nous grandissons, vous grandissez, ils/elles grandissent." },
+
+  { section: "B. Passé composé met avoir (-er en -ir)" },
+  { type:"mc", q:"Waaruit bestaat de passé composé?", onderwerp:O_PC, src:S_PC,
+    options:["Een hulpwerkwoord en een voltooid deelwoord","Alleen een voltooid deelwoord","Een persoonsvorm en een infinitief","Twee hulpwerkwoorden"], answer:0,
+    uitleg:"“De passé composé is een verleden tijd. Deze tijd bestaat uit: een hulpwerkwoord en een voltooid deelwoord.” Het hulpwerkwoord is vaak een vorm van avoir." },
+  { type:"mc", q:"Waarop eindigt het voltooid deelwoord van werkwoorden als organiser en agir?", onderwerp:O_PC, src:S_PC,
+    options:["Op een -é of een -i","Op een -er of een -ir","Op een -ez of een -is","Op een -ons of een -issons"], answer:0,
+    uitleg:"“Het voltooid deelwoord eindigt op een -é of een -i”: organiser → organisé, agir → agi." },
+  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"J'___ organisé la fête scolaire.", onderwerp:O_PC, src:S_PC, answers:["ai"],
+    uitleg:"j'ai organisé = ik heb georganiseerd." },
+  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"Nous ___ choisi des produits biologiques.", onderwerp:O_PC, src:S_PC, answers:["avons"],
+    uitleg:"“Nous avons choisi des produits biologiques.” = Wij hebben biologische producten gekozen." },
+  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"Ils ___ agi.", onderwerp:O_PC, src:S_PC, answers:["ont"],
+    uitleg:"ils/elles ont agi = zij hebben gehandeld." },
+  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"La prof nous ___ donné deux heures de colle.", onderwerp:O_PC, src:S_PCV2, answers:["a"],
+    uitleg:"il/elle/on a … : “La prof nous a donné deux heures de colle.” (woordenlijst)." },
+  { type:"txt", q:"Vul het voltooid deelwoord van regarder in.", zin:"Hier, j'ai ___ une série américaine.", onderwerp:O_PC, src:S_PCV2, answers:["regardé"],
+    uitleg:"Een werkwoord op -er krijgt -é: regarder → regardé (zoals organiser → organisé). Let op het accent!" },
+  { type:"txt", q:"Vul het voltooid deelwoord van demander in.", zin:"J'ai ___ un conseil à la dame.", onderwerp:O_PC, src:S_PCV1, answers:["demandé"],
+    uitleg:"demander → demandé. Voorbeeldzin uit de woordenlijst: “J'ai demandé un conseil à la dame.”" },
+  { type:"txt", q:"Vul het voltooid deelwoord van finir in.", zin:"Tu as ___ tes devoirs ?", onderwerp:O_PC, src:S_PCV1, answers:["fini"],
+    uitleg:"Een werkwoord op -ir krijgt -i: finir → fini (zoals agir → agi, choisir → choisi)." },
+  { type:"txt", q:"Vul het voltooid deelwoord van choisir in.", zin:"Vous avez ___ l'espagnol ?", onderwerp:O_PC, src:S_PCV2, answers:["choisi"],
+    uitleg:"choisir → choisi: “Nous avons choisi des produits biologiques.”" },
+  { type:"mc", q:"Welke ontkennende zin is goed?", onderwerp:O_PC, src:S_PC,
+    options:["Je n'ai pas trouvé la solution.","Je n'ai trouvé pas la solution.","Je ne trouvé pas ai la solution.","Je ne pas ai trouvé la solution."], answer:0,
+    uitleg:"“Bij een ontkenning staat ne voor en pas achter de persoonsvorm, rond het hulpwerkwoord avoir: Je n'ai pas trouvé la solution.” De twee werkwoorden blijven bij elkaar staan." },
+  { type:"txt", q:"Maak de zin ontkennend. Schrijf de hele zin op.", zin:"Nous avons organisé la fête scolaire.", onderwerp:O_PC, src:S_PC, answers:["nous n'avons pas organisé la fête scolaire"],
+    uitleg:"ne … pas komt rond het hulpwerkwoord: Nous n'avons pas organisé la fête scolaire." },
+  { type:"mc", q:"Wat betekent ‘J'ai trouvé la solution.’?", onderwerp:O_PC, src:S_PC,
+    options:["Ik heb de oplossing gevonden.","Ik vind de oplossing.","Ik ga de oplossing vinden.","Ik had de oplossing gevonden."], answer:0,
+    uitleg:"J'ai trouvé la solution. = Ik heb de oplossing gevonden (passé composé = voltooide tijd)." },
+
+  { section: "C. Kloktijden" },
+  { type:"match", q:"Kies de juiste Nederlandse tijd.", onderwerp:O_KL, src:S_KL,
+    options:["Het is kwart over vijf.","Het is kwart voor zes.","Het is vijf voor half zes.","Het is vijf voor twee."],
+    pairs:[["Il est cinq heures et quart.","Het is kwart over vijf."],["Il est six heures moins le quart.","Het is kwart voor zes."],["Il est cinq heures vingt-cinq.","Het is vijf voor half zes."],["Il est deux heures moins cinq.","Het is vijf voor twee."]],
+    uitleg:"et quart = kwart over; moins le quart = kwart voor. cinq heures vingt-cinq = 5.25 uur = vijf voor half zes; deux heures moins cinq = vijf voor twee." },
+  { type:"mc", q:"Hoe zeg je ‘kwart voor’ in het Frans?", onderwerp:O_KL, src:S_KL,
+    options:["moins le quart","et quart","moins quart","et le quart"], answer:0,
+    uitleg:"moins le quart = kwart voor; et quart = kwart over." },
+  { type:"txt", q:"Vul in: Het is kwart over tien.", zin:"Il est dix heures ___.", onderwerp:O_KL, src:S_KL, answers:["et quart"],
+    uitleg:"kwart over = et quart. Zie ook de voorbeeldzin “Il retourne à l'école à dix heures et quart.”" },
+  { type:"mc", q:"Wat betekent ‘Il est trois heures moins le quart.’?", onderwerp:O_KL, src:S_KL,
+    options:["Het is kwart voor drie.","Het is kwart over drie.","Het is kwart voor vier.","Het is kwart over twee."], answer:0,
+    uitleg:"moins le quart = kwart voor, dus trois heures moins le quart = kwart voor drie (zoals six heures moins le quart = kwart voor zes)." },
+  { type:"txt", q:"Vul in: Het is vijf voor zes.", zin:"Il est six heures ___.", onderwerp:O_KL, src:S_KL, answers:["moins cinq"],
+    uitleg:"vijf voor = moins cinq, net als “Il est deux heures moins cinq. = Het is vijf voor twee.”" },
+  { type:"mc", q:"Wat betekent ‘Il est six heures vingt-cinq.’?", onderwerp:O_KL, src:S_KL,
+    options:["Het is vijf voor half zeven.","Het is vijf over half zeven.","Het is vijf voor half zes.","Het is vijfentwintig voor zes."], answer:0,
+    uitleg:"six heures vingt-cinq = 6.25 uur = vijf voor half zeven (zoals cinq heures vingt-cinq = vijf voor half zes)." },
+  { type:"mc", q:"Hoe vraag je ‘Hoe laat is het?’", onderwerp:O_KL, src:S_KLE,
+    options:["Quelle heure est-il ?","Il est quelle heure le cours ?","Le cours commence à … ?","Qu'est-ce qu'il a dit ?"], answer:0,
+    uitleg:"Expression: “Quelle heure est-il ? Il est …” = Hoe laat is het? Het is …" },
+
+  { section: "D. Het werkwoord dire" },
+  { type:"match", q:"Kies bij elke persoon de juiste vorm van dire.", onderwerp:O_DI, src:S_DI,
+    options:["dis","dit","disons","dites","disent"],
+    pairs:[["je","dis"],["on","dit"],["nous","disons"],["vous","dites"],["ils","disent"]],
+    uitleg:"dire: je dis, tu dis, il/elle/on dit, nous disons, vous dites, ils/elles disent. Let op: vous dites (niet ‘disez’)." },
+  { type:"txt", q:"Vul de juiste vorm van dire in.", zin:"Qu'est-ce que vous ___ ?", onderwerp:O_DI, src:S_DI, answers:["dites"],
+    uitleg:"vous dites = jullie zeggen / u zegt." },
+  { type:"txt", q:"Vul de juiste vorm van dire in.", zin:"Tu ___ que le cours est ennuyeux ?", onderwerp:O_DI, src:S_DI, answers:["dis"],
+    uitleg:"tu dis = jij zegt (net als je dis)." },
+  { type:"mc", q:"Wat betekent ‘Qu'est-ce qu'elle a dit ?’", onderwerp:O_DI, src:S_DIE,
+    options:["Wat heeft ze gezegd?","Wat zegt ze?","Wat gaat ze zeggen?","Wat zeggen zij?"], answer:0,
+    uitleg:"Expression: “Qu'est-ce qu'elle a dit ? – Elle a dit que …” = Wat heeft ze gezegd? – Ze heeft gezegd dat …" }
+];
+
+const VAK = "Frans";
+const TOETS = decodeURIComponent(location.pathname.split("/").pop());
+const RES_KEY = "julian-toetsen-resultaten";
+const TIME_LIMIT = 30 * 60;
+const STATE_KEY = "toetsstate:" + location.pathname;
+let submitted = false, started = false, eind = 0, timerId = null, timeLeft = TIME_LIMIT;
+
+function pointsOf(q){ return q.type==="match" ? q.pairs.length : 1; }
+function perOnderwerp(){
+  const m = new Map();
+  QUESTIONS.forEach(q=>{ if(q.section) return;
+    const o = m.get(q.onderwerp) || {onderwerp:q.onderwerp, score:0, max:0};
+    o.score += q.got||0; o.max += pointsOf(q); m.set(q.onderwerp, o); });
+  return [...m.values()];
+}
+function saveResult(score, max, cijfer, duurSec){
+  try {
+    const arr = JSON.parse(localStorage.getItem(RES_KEY) || "[]");
+    arr.push({ vak:VAK, toets:TOETS, titel:document.title,
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen:perOnderwerp() });
+    localStorage.setItem(RES_KEY, JSON.stringify(arr));
+  } catch(e) {}
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function mmss(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+// Tolerant voor hoofdletters, spaties, apostrof-soort en een slotpunt; NIET voor accenten.
+function norm(s){
+  return String(s||"").normalize("NFC").toLowerCase()
+    .replace(/[\u2019\u2018`´]/g,"'").replace(/\u00a0/g," ")
+    .replace(/\s*'\s*/g,"'").replace(/\s+/g," ").trim()
+    .replace(/\s*[.!?]+$/,"").trim();
+}
+function txtOk(raw, answers){ const v = norm(raw); return v !== "" && answers.some(a => norm(a) === v); }
+
+function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch(e){ return null; } }
+function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
+function collectState(){
+  const st = { eind, orders:{}, answers:{} };
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    st.orders[i] = { order:q.order, rows:q.rows };
+    if(q.type==="mc"){ const sel = form.querySelector(`input[name=q${i}]:checked`); if(sel) st.answers[i] = +sel.value; }
+    else if(q.type==="txt"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
+    else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
+  });
+  return st;
+}
+function saveState(){
+  if(!started || submitted) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(collectState())); } catch(e){}
+}
+
+const form = document.getElementById("quiz");
+function render(saved){
+  let n = 0, html = "";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
+    n++; q.nr = n; q.points = pointsOf(q);
+    const so = saved && saved.orders && saved.orders[i];
+    html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span> ${esc(q.q)}`;
+    if(q.zin) html += `<span class="zin" lang="fr"><b>${esc(q.zin)}</b></span>`;
+    html += `<div class="body">`;
+    if(q.type==="mc"){
+      q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
+      q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
+    } else if(q.type==="txt"){
+      html += `<div class="txtrow"><input type="text" id="q${i}t" lang="fr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="antwoord vraag ${n}"></div>`;
+    } else if(q.type==="match"){
+      q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
+      html += `<table class="match">`;
+      q.rows.forEach(k=>{
+        html += `<tr><td><b lang="fr">${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}" aria-label="${esc(q.pairs[k][0])}"><option value="">– kies –</option>${q.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+      });
+      html += `</table>`;
+    }
+    html += `</div><div class="fb" id="q${i}fb"></div></div>`;
+  });
+  form.innerHTML = html;
+  if(saved && saved.answers){
+    Object.entries(saved.answers).forEach(([i,v])=>{
+      const q = QUESTIONS[i];
+      if(!q || q.section) return;
+      if(q.type==="mc"){ const r = form.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked = true; }
+      else if(q.type==="txt"){ document.getElementById(`q${i}t`).value = v; }
+      else if(q.type==="match" && Array.isArray(v)){ v.forEach((val,k)=>{ const s = document.getElementById(`q${i}m${k}`); if(s) s.value = val; }); }
+    });
+  }
+}
+
+// Kijkt alle vragen na en toont per vraag goed/fout, juiste antwoord, uitleg en bron.
+function markAll(){
+  let score=0, max=0;
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    max += q.points;
+    const box = document.getElementById("q"+i), fb = document.getElementById("q"+i+"fb");
+    let got = 0;
+    if(q.type==="mc"){
+      const sel = form.querySelector(`input[name=q${i}]:checked`);
+      const v = sel ? +sel.value : -1;
+      document.getElementById(`q${i}o${q.answer}`).classList.add("correct-opt");
+      if(v===q.answer){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else { if(v>=0) document.getElementById(`q${i}o${v}`).classList.add("wrong-opt");
+        fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b lang="fr">${esc(q.options[q.answer])}</b>`; }
+    } else if(q.type==="txt"){
+      if(txtOk(document.getElementById(`q${i}t`).value, q.answers)){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b lang="fr">${esc(q.show || q.answers[0])}</b>`;
+    } else if(q.type==="match"){
+      q.pairs.forEach((p,k)=>{
+        const v = document.getElementById(`q${i}m${k}`).value, f = document.getElementById(`q${i}f${k}`);
+        if(v===p[1]){ got++; f.innerHTML=`<span class="ok">✔</span>`; }
+        else f.innerHTML=`<span class="no">✘</span> → ${esc(p[1])}`;
+      });
+      fb.innerHTML = `${got} van ${q.points} goed`;
+    }
+    if(q.uitleg) fb.innerHTML += `<div class="uitleg">💡 ${esc(q.uitleg)}</div>`;
+    if(q.src) fb.innerHTML += `<div class="src">Bron: ${esc(q.src)}</div>`;
+    q.got = got;
+    score += got;
+    box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
+  });
+  form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  return {score, max};
+}
+
+function grade(){
+  if(submitted || !started) return;
+  submitted = true;
+  clearInterval(timerId);
+  const {score, max} = markAll();
+  document.getElementById("submitBtn").disabled = true;
+  const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  const duurSec = Math.max(0, Math.min(TIME_LIMIT, Math.round((Date.now() - (eind - TIME_LIMIT*1000))/1000)));
+  saveResult(score, max, cijfer, duurSec);
+  clearState();
+  document.getElementById("submitWrap").classList.add("hidden");
+  const r = document.getElementById("result");
+  r.style.display="block";
+  r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
+    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de bron.</p>
+    <p class="lockmsg">🔒 Deze toets is nu vergrendeld. Je kunt je uitslag en de uitleg altijd terugzien, maar niet opnieuw maken. Een nieuwe toets verschijnt vanzelf in het overzicht.</p>
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(timeLeft<=0) setTimeout(()=>alert("De tijd is op. De toets is automatisch ingeleverd."), 50);
+}
+
+const timerEl = document.getElementById("timer");
+function tick(){
+  if(!started || submitted) return;
+  timeLeft = Math.max(0, Math.ceil((eind - Date.now())/1000));
+  timerEl.textContent = mmss(timeLeft);
+  timerEl.classList.toggle("warn", timeLeft<=300 && timeLeft>60);
+  timerEl.classList.toggle("crit", timeLeft<=60);
+  if(timeLeft<=0) grade();
+}
+
+function start(saved){
+  started = true;
+  eind = saved && saved.eind ? saved.eind : Date.now() + TIME_LIMIT*1000;
+  render(saved);
+  document.getElementById("startWrap").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("submitWrap").classList.remove("hidden");
+  saveState();
+  timerId = setInterval(tick, 1000);
+  tick();
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start(null));
+document.getElementById("submitBtn").addEventListener("click",()=>{
+  if(confirm("Weet je zeker dat je wilt inleveren? Daarna is de toets vergrendeld.")) grade();
+});
+form.addEventListener("keydown",e=>{ if(e.key==="Enter") e.preventDefault(); });
+form.addEventListener("input", saveState);
+form.addEventListener("change", saveState);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+window.addEventListener("beforeunload", e=>{
+  if(started && !submitted){ saveState(); e.preventDefault(); e.returnValue = ""; }
+});
+
+const savedState = loadState();
+if(savedState && savedState.eind) start(savedState);
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: () => started && !submitted,
+  staat: () => collectState(),
+  bekijk: (st) => {
+    start(Object.assign({}, st || {}, { eind: Date.now() + TIME_LIMIT*1000 }));
+    grade();
+    ["result","timer","submitWrap","startWrap"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>
