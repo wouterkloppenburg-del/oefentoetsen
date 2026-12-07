@@ -503,6 +503,64 @@
     window.addEventListener("storage", function (e) { if (e.key === RES_KEY) setTimeout(bezigTik, 500); });
   }
 
+  // ---------- automatisch verversen bij een nieuwe versie van de site ----------
+  // Haalt de pagina zelf + sync.js/toetsen.js/rooster.js op met ?_vers= (gaat langs CDN-cache én service worker)
+  // en vergelijkt met de stand bij het laden. Nooit tijdens een lopende toets, sync of invoer.
+  var VERS_INTERVAL = 5 * 60000, versBasis = null, versNieuw = false, versLaatst = 0, versLoopt = false;
+  function versUrls() {
+    var l = [location.href.split("#")[0].split("?")[0]];
+    if (SCRIPT_SRC) ["sync.js", "toetsen.js", "rooster.js"].forEach(function (n) { l.push(new URL(n, SCRIPT_SRC).href); });
+    return l;
+  }
+  async function versHash() {
+    var t = Date.now(), delen = await Promise.all(versUrls().map(function (u) {
+      return fetch(u + "?_vers=" + t, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : "-"; }).catch(function () { return null; });
+    }));
+    if (delen.indexOf(null) >= 0) return null;   // (deels) offline: niets concluderen
+    var s = delen.join("\u0001"), h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return s.length + ":" + h;
+  }
+  function veiligVerversen(vanZichtbaar) {
+    var T = window.JT_TOETS;
+    if (bezig || bezigLoopt) return false;                                   // sync/status-schrijfactie loopt
+    if (IS_TOETS && !bekijkModus && !vergrendeld) {
+      var actief = true; try { actief = T ? !!T.bezig() : true; } catch (e) {}
+      if (actief) return false;                                             // toets bezig: nooit verversen
+      if (hierIngeleverd && !vanZichtbaar && document.visibilityState === "visible") return false;   // net ingeleverd: uitslag niet onder z'n handen weg
+    }
+    var a = document.activeElement;
+    if (document.visibilityState === "visible" && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    return true;
+  }
+  function ververs() {
+    var go = function () { location.reload(); };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+      navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}).then(go, go);
+    else go();
+  }
+  async function versCheck(vanZichtbaar) {
+    if (!/^https?:$/.test(location.protocol) || versLoopt || !navigator.onLine) return;
+    if (!versNieuw) {
+      versLoopt = true; versLaatst = Date.now();
+      try {
+        var h = await versHash();
+        if (h && !versBasis) versBasis = h;
+        else if (h && h !== versBasis) versNieuw = true;
+      } finally { versLoopt = false; }
+    }
+    if (versNieuw && veiligVerversen(vanZichtbaar)) ververs();
+  }
+  if (/^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { setTimeout(versCheck, 3000); });
+    setInterval(function () { if (versNieuw || Date.now() - versLaatst >= VERS_INTERVAL) versCheck(); }, 30000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") { if (versNieuw) versCheck(); return; }
+      if (versNieuw || Date.now() - versLaatst > 60000) versCheck(true);
+    });
+    window.addEventListener("online", function () { versCheck(); });
+  }
+
   // ---------- service worker (alleen via http/https) ----------
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && SCRIPT_SRC) {
     var swUrl = new URL(SW_NAAM, SCRIPT_SRC);
@@ -614,5 +672,5 @@
 
   window.JTSync = { merge: merge, sync: sync, status: status, koppel: koppel, ontkoppel: ontkoppel, koppelCode: koppelCode,
     exportCode: exportCode, importeer: importeer, deelUrl: deelUrl, qrSvg: QR.svg, qrMatrix: QR.matrix, RES_KEY: RES_KEY,
-    ntfy: ntfyInfo, zetNtfy: zetNtfy, testMelding: testMelding, bezigStatus: bezigStatus, bezigActief: bezigActief, apparaatId: apparaatId };
+    ntfy: ntfyInfo, zetNtfy: zetNtfy, testMelding: testMelding, bezigStatus: bezigStatus, bezigActief: bezigActief, apparaatId: apparaatId, versieCheck: versCheck };
 })();

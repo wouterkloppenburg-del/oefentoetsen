@@ -4,7 +4,7 @@
  * - Bij installeren worden index, toetsen.js, sync.js en alle toetsen uit toetsen.js vooraf gecachet.
  * Wijzigt toetsen.js (nieuwe toets), dan ziet de browser dat via importScripts en installeert hij opnieuw.
  */
-var CACHE = "toetsweek-v6";
+var CACHE = "toetsweek-v7";
 self.window = self;
 try { importScripts("toetsen.js"); } catch (e) {}
 
@@ -46,6 +46,7 @@ function uitCache(req) { return caches.match(req, { ignoreSearch: true }); }
 self.addEventListener("fetch", function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;   // GitHub-API e.d. niet aanraken
+  if (url.searchParams.has("_vers")) return;                                  // versiecontrole (auto-verversen): altijd netwerk
   var netwerkEerst = req.mode === "navigate" || /\/(toetsen|rooster|sync)\.js$/.test(url.pathname);
   if (netwerkEerst) {
     e.respondWith(new Promise(function (klaar) {
@@ -60,7 +61,7 @@ self.addEventListener("fetch", function (e) {
         clearTimeout(timer);
         uitCache(req).then(function (hit) {
           if (gedaan) return; gedaan = true;
-          klaar(hit || new Response("Offline â€“ deze pagina is nog niet op dit apparaat bewaard.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+          klaar(hit || new Response("Offline – deze pagina is nog niet op dit apparaat bewaard.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
         });
       });
     }));
