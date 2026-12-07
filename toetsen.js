@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T09:38:44";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T17:20:37";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -78,9 +78,17 @@ window.VAKKEN = [
     },
     {
         "vak":  "Wiskunde",
-        "lesstof":  0,
+        "lesstof":  9,
         "focus":  [
-
+                      "inhoud van prisma, cilinder, piramide, kegel en bol (\u00a72.2)",
+                      "oppervlakte cilinder en bol via de uitslag (\u00a72.5)",
+                      "grensvlakdiagonaal en lichaamsdiagonaal (\u00a72.1)",
+                      "lijnen snijden, evenwijdig of kruisen; doorsnede van een vlak met een kubus (\u00a72.3)",
+                      "top en symmetrieas met x_top = -b/2a (\u00a73.2)",
+                      "snijpunten met de assen van een parabool (\u00a73.2)",
+                      "y = a(x - p)\u00b2 + q en y = a(x - m)(x - n) (\u00a73.3)",
+                      "asymptoten en omgekeerd evenredig (\u00a73.4)",
+                      "randpunt van een wortelverband (\u00a73.5)"
                   ]
     }
 ];
@@ -120,5 +128,11 @@ window.TOETSEN = [
         "titel":  "Oefentoets NaSk \u2013 H2 Stoffen \u0026 H3 Water",
         "pad":  "Natuurkunde/Oefentoets/Oefentoets_NaSk_H2-H3.html",
         "aangemaakt":  "2026-12-06T13:09:30"
+    },
+    {
+        "vak":  "Wiskunde",
+        "titel":  "Oefentoets Wiskunde \u2013 H2 Ruimtemeetkunde \u0026 H3 Verbanden",
+        "pad":  "Wiskunde/Oefentoets/Oefentoets_Wiskunde_H2-H3.html",
+        "aangemaakt":  "2026-12-07T17:06:33"
     }
 ];
