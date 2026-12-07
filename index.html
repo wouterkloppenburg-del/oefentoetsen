@@ -120,6 +120,13 @@
   .koppelbanner button { min-height:40px; }
   .koppelbanner button.licht { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; }
   .koppelbanner textarea { width:100%; box-sizing:border-box; min-height:64px; font:inherit; font-size:.85rem; padding:8px; border:1px solid #c9bfdc; border-radius:8px; word-break:break-all; }
+  .bezigbanner { border:3px solid var(--blauw); background:#eaf3fb; margin-bottom:18px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; overflow-wrap:anywhere; }
+  .bezigbanner[hidden] { display:none; }
+  .bezigbanner .wat { flex:1 1 200px; min-width:0; }
+  .bezigbanner .wat b { display:block; font-size:1.05rem; color:#14476f; }
+  .bezigbanner .klok { font-size:1.6rem; font-weight:800; font-variant-numeric:tabular-nums; color:#14476f; white-space:nowrap; }
+  .bezigbanner .klok.krap { color:var(--rood); }
+  .bezigbanner .waar { flex-basis:100%; font-size:.85rem; color:#456; margin:0; }
 </style>
 </head>
 <body>
@@ -129,6 +136,7 @@
 </header>
 
 <main>
+  <section class="card bezigbanner" id="bezigBanner" role="status" hidden></section>
   <section class="card koppelbanner" id="appKoppel" hidden>
     <h2>🔗 Deze app is nog niet gekoppeld – plak hier de koppelcode</h2>
     <p>Daarna zie je hier ook de toetsen die je op andere apparaten hebt gemaakt. Let op: een gescande QR-code opent op de iPhone <b>Safari</b>, niet deze app. Kopieer daarom de koppelcode (op de laptop: "Ander apparaat koppelen" → "Kopieer code", of vanuit Safari) en plak hem hieronder.</p>
@@ -538,6 +546,36 @@ if (S) {
     return true;
   }
   window.addEventListener("hashchange", verwerkHash);
+  // ---- Live: wordt er nu (op een gekoppeld apparaat) een toets gemaakt? ----
+  let bezigInfo = null, bezigHaalt = false;
+  async function haalBezig(){
+    if (bezigHaalt || document.visibilityState === "hidden") return;
+    bezigHaalt = true;
+    try { bezigInfo = await S.bezigStatus(); } catch (e) { /* offline of fout: laatste stand houden, verloopt vanzelf */ }
+    finally { bezigHaalt = false; }
+    toonBezig();
+  }
+  function toonBezig(){
+    const el = $("bezigBanner"), b = bezigInfo;
+    if (!b || !S.bezigActief(b)) { el.hidden = true; return; }
+    const s = Math.max(0, Math.ceil((b.eind - Date.now()) / 1000));
+    const klok = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    const waar = b.apparaat === S.apparaatId() ? "op dit apparaat" : "op " + (b.apparaatNaam || "een ander apparaat");
+    const sleutel = [b.vak, b.titel, waar].join("|");
+    if (el.dataset.sleutel !== sleutel) {
+      el.dataset.sleutel = sleutel;
+      el.innerHTML = `<div class="wat">✏️ Er wordt nu een toets gemaakt<b>${esc(b.vak || "")}${b.titel ? " – " + esc(b.titel) : ""}</b></div>
+        <div class="klok" aria-label="resterende tijd">⏱ <span></span></div><p class="waar">Live ${esc(waar)} · ververst elke halve minuut</p>`;
+    }
+    const k = el.querySelector(".klok span"); k.textContent = klok;
+    el.querySelector(".klok").classList.toggle("krap", s <= 300);
+    el.hidden = false;
+  }
+  setInterval(toonBezig, 1000);
+  setInterval(haalBezig, 25000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") haalBezig(); });
+  window.addEventListener("online", haalBezig);
+  haalBezig();
   if (verwerkHash()) {}
   else if (S.status().ingesteld && navigator.onLine) {
     S.sync().then(() => { herrender(); toonSync(); });

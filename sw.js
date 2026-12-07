@@ -4,7 +4,7 @@
  * - Bij installeren worden index, toetsen.js, sync.js en alle toetsen uit toetsen.js vooraf gecachet.
  * Wijzigt toetsen.js (nieuwe toets), dan ziet de browser dat via importScripts en installeert hij opnieuw.
  */
-var CACHE = "toetsweek-v5";
+var CACHE = "toetsweek-v6";
 self.window = self;
 try { importScripts("toetsen.js"); } catch (e) {}
 
@@ -60,7 +60,7 @@ self.addEventListener("fetch", function (e) {
         clearTimeout(timer);
         uitCache(req).then(function (hit) {
           if (gedaan) return; gedaan = true;
-          klaar(hit || new Response("Offline – deze pagina is nog niet op dit apparaat bewaard.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+          klaar(hit || new Response("Offline â€“ deze pagina is nog niet op dit apparaat bewaard.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
         });
       });
     }));

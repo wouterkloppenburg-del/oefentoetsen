@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T20:43:30";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T20:47:41";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -36,7 +36,7 @@ window.VAKKEN = [
                       "Pass\u00e9 compos\u00e9: hulpwerkwoord avoir + voltooid deelwoord op -\u00e9 of -i",
                       "Pass\u00e9 compos\u00e9 ontkennend: ne \u2026 pas rond het hulpwerkwoord avoir",
                       "Kloktijden: et quart, moins le quart, moins cinq, vingt-cinq",
-                      "Het werkwoord dire (vous dites)",
+                      "Het werkwoord dire (je dis, il dit, nous disons, vous dites, ils disent)",
                       "Onregelmatig voltooid deelwoord: avoir \u2192 eu, \u00eatre \u2192 \u00e9t\u00e9, faire \u2192 fait, dire \u2192 dit, pouvoir \u2192 pu, vouloir \u2192 voulu"
                   ]
     },
@@ -129,6 +129,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets Frans \u2013 Th\u00e8me 2 Grammaire (-ir, pass\u00e9 compos\u00e9, kloktijden, dire)",
         "pad":  "Frans/Oefentoets/Oefentoets_Frans_Theme2-Grammaire.html",
         "aangemaakt":  "2026-12-07T17:31:03"
+    },
+    {
+        "vak":  "Frans",
+        "titel":  "Oefentoets Frans \u2013 Th\u00e8me 2 Grammaire variant 2 (-ir, pass\u00e9 compos\u00e9, dire, kloktijden)",
+        "pad":  "Frans/Oefentoets/Oefentoets_Frans_Theme2-Grammaire_2.html",
+        "aangemaakt":  "2026-12-07T20:46:37"
     },
     {
         "vak":  "Geschiedenis",

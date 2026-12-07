@@ -112,6 +112,7 @@
       if (eigen) {
         try { detecteerNieuw(); } catch (e) {}
         setTimeout(controleerSlot, 0);
+        setTimeout(bezigTik, 300);   // ingeleverd: 'bezig'-status wissen
       }
     };
     // Door een ander tabblad (bv. sync op de index) toegevoegd = niet hier gemaakt.
@@ -403,6 +404,105 @@
   document.addEventListener("visibilitychange", ophalen);
   window.addEventListener("pageshow", function (e) { if (e.persisted) ophalen(); });
 
+  // ---------- live 'bezig'-status: welke toets wordt nu gemaakt (voor de banner op de index) ----------
+  // Staat in een APART gist-bestand (bezig.json). Schrijven stuurt alleen dát bestand mee, dus
+  // resultaten.json en de scores worden hierdoor nooit gelezen-en-overschreven. Zonder sync: niets.
+  var BEZIG_FILE = "bezig.json";
+  var APP_KEY = "julian-toetsen-apparaat";          // {id} – willekeurig, alleen lokaal
+  var BEZIG_HART = 60000, BEZIG_OUD = 5 * 60000;    // heartbeat 1 min; ouder dan 5 min = niet meer bezig
+  function apparaatId() {
+    var a = leesJson(APP_KEY);
+    if (!a.id) {
+      var b = new Uint8Array(8); crypto.getRandomValues(b);
+      a.id = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      try { localStorage.setItem(APP_KEY, JSON.stringify(a)); } catch (e) {}
+    }
+    return a.id;
+  }
+  function apparaatNaam() {
+    var u = navigator.userAgent || "";
+    if (/iPhone/.test(u)) return "iPhone";
+    if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "iPad";
+    if (/Android/.test(u)) return /Mobile/.test(u) ? "Android-telefoon" : "Android-tablet";
+    if (/Windows/.test(u)) return "Windows-laptop";
+    if (/Macintosh/.test(u)) return "Mac";
+    return "ander apparaat";
+  }
+  var eerstBezig = 0;
+  // Eindtijd van de timer: adapter T.eind() als die er is, anders uit de opgeslagen voortgang (sessionStorage).
+  function toetsEind(T) {
+    try { if (typeof T.eind === "function") { var e = +T.eind(); if (e > 0) return e; } } catch (x) {}
+    var nu = Date.now(), best = 0;
+    try {
+      for (var i = 0; i < sessionStorage.length; i++) {
+        var v = null; try { v = JSON.parse(sessionStorage.getItem(sessionStorage.key(i)) || "null"); } catch (x) {}
+        if (!v || typeof v !== "object") continue;
+        ["eind", "eindTijd", "endTime"].forEach(function (k) { var t = +v[k]; if (t > nu && t < nu + 3 * 36e5 && t > best) best = t; });
+      }
+    } catch (x) {}
+    return best || (eerstBezig + 30 * 60000);
+  }
+  async function leesBezigUitGist(c) {
+    var g = await api(c, "GET", "/gists/" + c.gistId);
+    var f = g.files && g.files[BEZIG_FILE];
+    if (!f) return null;
+    var txt = f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content;
+    try { var b = JSON.parse(txt || "null"); return b && typeof b === "object" ? b : null; } catch (e) { return null; }
+  }
+  function schrijfBezigGist(c, inhoud) {
+    var files = {}; files[BEZIG_FILE] = { content: JSON.stringify(inhoud) };   // alleen bezig.json!
+    return api(c, "PATCH", "/gists/" + c.gistId, { files: files });
+  }
+  function bezigActief(b, nu) {
+    nu = nu || Date.now();
+    return !!b && !b.klaar && +b.eind > nu && nu - (Date.parse(b.hart) || 0) < BEZIG_OUD;
+  }
+  // Index: huidige status ophalen (null = niets/niet ingesteld/offline).
+  async function bezigStatus() {
+    var c = leesCfg();
+    if (!c.token || !c.gistId || !navigator.onLine) return null;
+    var b = await leesBezigUitGist(c);
+    return bezigActief(b) ? b : null;
+  }
+  // Toetspagina: tijdens de toets melden + heartbeat, na inleveren/tijd op weer wissen.
+  var bezigGemeld = null, bezigLaatst = 0, bezigLoopt = false;
+  async function bezigTik() {
+    var T = window.JT_TOETS;
+    if (!IS_TOETS || !T || bekijkModus || bezigLoopt) return;
+    var c = leesCfg();
+    if (!c.token || !c.gistId || !navigator.onLine) return;
+    var nu = Date.now(), actief = false;
+    try { actief = !!T.bezig(); } catch (e) {}
+    if (actief && !eerstBezig) eerstBezig = nu;
+    if (!actief && !bezigGemeld) return;
+    var eind = actief ? toetsEind(T) : 0;
+    if (actief && bezigGemeld && bezigGemeld.eind === eind && nu - bezigLaatst < BEZIG_HART) return;
+    bezigLoopt = true;
+    try {
+      if (actief) {
+        var b = { versie: 1, apparaat: apparaatId(), apparaatNaam: apparaatNaam(), vak: T.vak || DEZE_MAP, toets: DEZE,
+          titel: T.titel || document.title || DEZE, eind: eind, hart: new Date().toISOString(), klaar: false };
+        await schrijfBezigGist(c, b);
+        bezigGemeld = b; bezigLaatst = Date.now();
+      } else {
+        // Alleen wissen als de status nog van déze toets op dit apparaat is (niet die van een ander apparaat).
+        var huidig = await leesBezigUitGist(c);
+        if (huidig && !huidig.klaar && huidig.apparaat === bezigGemeld.apparaat && huidig.toets === bezigGemeld.toets)
+          await schrijfBezigGist(c, { versie: 1, apparaat: bezigGemeld.apparaat, toets: bezigGemeld.toets, klaar: true, hart: new Date().toISOString() });
+        bezigGemeld = null; eerstBezig = 0;
+      }
+    } catch (e) {
+      bezigLaatst = Date.now() - BEZIG_HART + 15000;   // mislukt (bv. offline): over ~15 s opnieuw
+    } finally { bezigLoopt = false; }
+  }
+  if (IS_TOETS) {
+    setInterval(bezigTik, 5000);
+    setTimeout(bezigTik, 1000);
+    window.addEventListener("online", function () { bezigLaatst = 0; bezigTik(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { bezigLaatst = 0; bezigTik(); } });
+    window.addEventListener("storage", function (e) { if (e.key === RES_KEY) setTimeout(bezigTik, 500); });
+  }
+
   // ---------- service worker (alleen via http/https) ----------
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && SCRIPT_SRC) {
     var swUrl = new URL(SW_NAAM, SCRIPT_SRC);
@@ -514,5 +614,5 @@
 
   window.JTSync = { merge: merge, sync: sync, status: status, koppel: koppel, ontkoppel: ontkoppel, koppelCode: koppelCode,
     exportCode: exportCode, importeer: importeer, deelUrl: deelUrl, qrSvg: QR.svg, qrMatrix: QR.matrix, RES_KEY: RES_KEY,
-    ntfy: ntfyInfo, zetNtfy: zetNtfy, testMelding: testMelding };
+    ntfy: ntfyInfo, zetNtfy: zetNtfy, testMelding: testMelding, bezigStatus: bezigStatus, bezigActief: bezigActief, apparaatId: apparaatId };
 })();
