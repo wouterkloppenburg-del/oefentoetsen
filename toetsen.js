@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T18:07:25";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T20:20:12";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -16,7 +16,7 @@ window.VAKKEN = [
     },
     {
         "vak":  "Duits",
-        "lesstof":  2,
+        "lesstof":  11,
         "focus":  [
                       "schwache Verben",
                       "Nominativ \u0026 Akkusativ",
@@ -58,7 +58,7 @@ window.VAKKEN = [
     },
     {
         "vak":  "Latijn",
-        "lesstof":  0,
+        "lesstof":  16,
         "focus":  [
 
                   ]
@@ -146,5 +146,11 @@ window.TOETSEN = [
         "titel":  "Oefentoets Wiskunde \u2013 H2 Ruimtemeetkunde \u0026 H3 Verbanden",
         "pad":  "Wiskunde/Oefentoets/Oefentoets_Wiskunde_H2-H3.html",
         "aangemaakt":  "2026-12-07T17:06:33"
+    },
+    {
+        "vak":  "Wiskunde",
+        "titel":  "Oefentoets Wiskunde \u2013 H2 Ruimtemeetkunde \u0026 H3 Verbanden",
+        "pad":  "Wiskunde/Oefentoets/Oefentoets_Wiskunde_H2-H3_2.html",
+        "aangemaakt":  "2026-12-07T20:19:37"
     }
 ];
