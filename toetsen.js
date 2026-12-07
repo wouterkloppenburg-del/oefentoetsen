@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T17:32:31";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T17:40:52";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -30,13 +30,14 @@ window.VAKKEN = [
     },
     {
         "vak":  "Frans",
-        "lesstof":  4,
+        "lesstof":  7,
         "focus":  [
                       "Werkwoorden op -ir (choisir: nous choisissons, vous choisissez, ils choisissent)",
                       "Pass\u00e9 compos\u00e9: hulpwerkwoord avoir + voltooid deelwoord op -\u00e9 of -i",
                       "Pass\u00e9 compos\u00e9 ontkennend: ne \u2026 pas rond het hulpwerkwoord avoir",
                       "Kloktijden: et quart, moins le quart, moins cinq, vingt-cinq",
-                      "Het werkwoord dire (vous dites)"
+                      "Het werkwoord dire (vous dites)",
+                      "Onregelmatig voltooid deelwoord: avoir \u2192 eu, \u00eatre \u2192 \u00e9t\u00e9, faire \u2192 fait, dire \u2192 dit, pouvoir \u2192 pu, vouloir \u2192 voulu"
                   ]
     },
     {

@@ -170,7 +170,7 @@ function sectieGroot() {
   const bank = [
     ["Ich habe einen Hund und eine Katze.", "Ich habe einen hund und eine katze.", "ich habe einen Hund und eine Katze."],
     ["Am Montag spiele ich Fußball.", "Am montag spiele ich fußball.", "am Montag Spiele ich Fußball."],
-    ["Können Sie mir helfen, Herr Schmidt?", "Können sie mir helfen, Herr Schmidt?", "Können Sie Mir helfen, herr Schmidt?"],
+    ["Können Sie mir helfen, Herr Schmidt?", "Können sie mir helfen, herr Schmidt?", "Können Sie Mir helfen, herr Schmidt?"],
     ["Meine Mutter trinkt gern Kaffee.", "Meine mutter trinkt gern kaffee.", "meine Mutter Trinkt gern Kaffee."],
     ["Wir fahren im Sommer nach Deutschland.", "Wir fahren im sommer nach deutschland.", "Wir Fahren im Sommer nach Deutschland."],
     ["Das Essen ist lecker.", "Das essen ist lecker.", "Das Essen ist Lecker."],
@@ -216,12 +216,12 @@ function sectieZwak() {
   // zorg voor minstens één werkwoord op -t/-d en één op -s/-ß/-z bij 'du' of 'er'
   const lastig = schud(ZWAK.filter(v => /(t|d|z)en$/.test(v[0]))).slice(0, 3);
   const rest = schud(ZWAK.filter(v => !lastig.includes(v))).slice(0, 3);
-  const verbs = schud(lastig.concat(rest));
+  const verbs = lastig.concat(rest);
   const prons = [PRON[1], PRON[2], PRON[5], PRON[1], PRON[0], PRON[4]]; // vaak du/er/ihr: daar zitten de valkuilen
-  return verbs.map(([inf, rest], k) => {
+  return schud(verbs.map(([inf, rest], k) => {
     const pr = k < 3 ? prons[k] : kies(PRON);
     return tekst(`${pronTekst(pr)} ____ ${rest}. <i>(${inf})</i>`, [vervoegZwak(inf, pr.i)]);
-  });
+  }));
 }
 
 function sectieGetallen() {
@@ -232,7 +232,8 @@ function sectieGetallen() {
   const d1 = kies([1, 3, 7, 8, 2, 5]);
   v.push(tekst(`Heute ist der ____ ${kies(maanden)}. <i>(${d1}.)</i>`, [rangStam(d1) + "e"]));
   const d2 = kies([11, 12, 16, 19, 20, 21, 23, 30, 31]);
-  v.push(tekst(`Ich habe am ____ ${kies(maanden)} Geburtstag. <i>(${d2}.)</i>`, [rangStam(d2) + "en"], { breed: true }));
+  const mD2 = d2 === 31 ? maanden.filter(m => !["Februar","April","Juni","September","November"].includes(m)) : d2 === 30 ? maanden.filter(m => m !== "Februar") : maanden;
+  v.push(tekst(`Ich habe am ____ ${kies(mD2)} Geburtstag. <i>(${d2}.)</i>`, [rangStam(d2) + "en"], { breed: true }));
   return v;
 }
 
@@ -240,9 +241,9 @@ function uurInformeel(h) { return h === 1 ? "eins" : getal(h); }
 function klokVarianten(h, m) {
   const H = uurInformeel(h), N = uurInformeel(h % 12 + 1), Hf = h === 1 ? "ein" : getal(h);
   const inf = {
-    0: [`${Hf} Uhr`, H], 5: [`fünf nach ${H}`], 10: [`zehn nach ${H}`], 15: [`viertel nach ${H}`],
+    0: [`${Hf} Uhr`, H], 5: [`fünf nach ${H}`], 10: [`zehn nach ${H}`], 15: [`Viertel nach ${H}`],
     20: [`zwanzig nach ${H}`, `zehn vor halb ${N}`], 25: [`fünf vor halb ${N}`], 30: [`halb ${N}`],
-    35: [`fünf nach halb ${N}`], 40: [`zwanzig vor ${N}`, `zehn nach halb ${N}`], 45: [`viertel vor ${N}`, `dreiviertel ${N}`],
+    35: [`fünf nach halb ${N}`], 40: [`zwanzig vor ${N}`, `zehn nach halb ${N}`], 45: [`Viertel vor ${N}`, `dreiviertel ${N}`],
     50: [`zehn vor ${N}`], 55: [`fünf vor ${N}`]
   }[m];
   const formeel = m === 0 ? [] : [`${Hf} Uhr ${getal(m)}`];
@@ -283,7 +284,7 @@ function sectieNomAkk() {
     ["<u>Der Hund</u> spielt im Garten.", "Nominativ"], ["Ich sehe <u>den Lehrer</u>.", "Akkusativ"],
     ["<u>Meine Schwester</u> hat eine Katze.", "Nominativ"], ["Wir kaufen <u>einen Ball</u>.", "Akkusativ"],
     ["Hast du <u>eine Schwester</u>?", "Akkusativ"], ["<u>Das Buch</u> ist spannend.", "Nominativ"],
-    ["Morgen besucht <u>mein Opa</u> uns.", "Nominativ"], ["<u>Den Film</u> finde ich toll.", "Akkusativ"]
+    ["Morgen besucht uns <u>mein Opa</u>.", "Nominativ"], ["<u>Den Film</u> finde ich toll.", "Akkusativ"]
   ];
   trek(herken, 3).forEach(([z, a]) => v.push(mc(`Is het onderstreepte deel Nominativ of Akkusativ? ${z}`, a, ["Nominativ", "Akkusativ"], false)));
   // 6 invulzinnen, minstens 3 mannelijk in de Akkusativ (daar verandert het lidwoord)
@@ -292,8 +293,8 @@ function sectieNomAkk() {
     .concat([]);
   // zorg dat er ook een mannelijke Nominativ in zit
   items[items.findIndex(x => x[0][1] === "m")][1] = "nom";
-  const nomZin = ["____ {N} ist neu.", "Hier ist ____ {N}.", "Wo ist ____ {N}?"];
-  const akkZin = ["Ich habe ____ {N}.", "Wir suchen ____ {N}.", "Siehst du ____ {N}?", "Ich brauche ____ {N}."];
+  const nomZin = ["____ {N} ist hier.", "Hier ist ____ {N}.", "Da ist ____ {N}."];
+  const akkZin = ["Ich sehe ____ {N}.", "Wir suchen ____ {N}.", "Siehst du ____ {N}?", "Ich brauche ____ {N}."];
   items.forEach(([[zn, g], nv]) => {
     const soort = kies(["der", "ein"]);
     const zin = kies(nv === "nom" ? nomZin : akkZin).replace("{N}", zn);
@@ -347,12 +348,12 @@ function bouwToets() {
   const defs = [
     ["A", "Wörterliste 2", "Vertaal de woorden. Zet bij zelfstandige naamwoorden het lidwoord erbij.", w, "Wörterliste 2"],
     ["B", "Großbuchstaben", "Kies de zin die helemaal goed geschreven is (let op hoofdletters!).", sectieGroot(), "Notizen – Großbuchstaben"],
-    ["C", "haben, sein & werden", "Vul de juiste vorm van het werkwoord in.", sectieHSW(), "blz. 93 – haben, sein & werden"],
-    ["D", "Schwache Verben", "Vul de juiste vorm van het werkwoord in (presens). Let op stammen op -t/-d en -z!", sectieZwak(), "blz. 92 & 161 – Schwache Verben"],
+    ["C", "haben, sein & werden", "Vul de juiste vorm van het werkwoord in.", sectieHSW(), "blz. 93 + Notizen – haben, sein & werden"],
+    ["D", "Schwache Verben", "Vul de juiste vorm van het werkwoord in (presens). Let op stammen op -t/-d en -z!", sectieZwak(), "blz. 92 & 161 + Notizen – Schwache Verben"],
     ["E", "Zahlen & Ordinalzahlen", "Schrijf de getallen voluit (aan elkaar!).", sectieGetallen(), "blz. 87 & 155 – Zahlen & Ordinalzahlen"],
-    ["F", "Zeitangaben", "Schrijf de tijd in het Duits, en kies het juiste voorzetsel.", sectieTijd(), "blz. 224 & 225 – Zeitangaben"],
-    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk(), "blz. 233 & 234 – Nominativ & Akkusativ"],
-    ["H", "Possessivpronomen", "Vul het juiste bezittelijk voornaamwoord in, met de goede uitgang.", sectieBezit(), "blz. 94 – Possessivpronomen"]
+    ["F", "Zeitangaben", "Schrijf de tijd in het Duits, en kies het juiste voorzetsel.", sectieTijd(), "blz. 224 & 225 + Notizen – Zeitangaben"],
+    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk(), "blz. 233 & 234 + Notizen – Nominativ & Akkusativ"],
+    ["H", "Possessivpronomen", "Vul het juiste bezittelijk voornaamwoord in, met de goede uitgang.", sectieBezit(), "blz. 94 + Notizen – Possessivpronomen"]
   ].filter(d => d[3]);
 
   const form = document.getElementById("toets");
@@ -393,7 +394,12 @@ function kijkNa(q) {
   const invoer = q.el.querySelector("input").value;
   const n = norm(invoer);
   const juisteN = q.antwoorden.map(norm);
-  if (n && juisteN.includes(n)) return { goed: true };
+  if (n && juisteN.includes(n)) {
+    const beleefd = q.antwoorden.find(a => /^Ihr/.test(a));
+    if (beleefd && !/^____/.test(q.prompt) && !/^Ihr/.test(invoer.trim()))
+      return { goed: false, juist: beleefd, hint: "Beleefdheidsvorm (u): Ihr met hoofdletter." };
+    return { goed: true };
+  }
   let hint = "";
   if (n) {
     const bijna = juisteN.some(a => lev(n, a) <= (a.length >= 8 ? 2 : 1) || zonderUmlaut(a) === zonderUmlaut(n));

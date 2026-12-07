@@ -107,7 +107,7 @@ const QUESTIONS = [
     options:["Omdat het een kwetsbaar materiaal is","Omdat houtskool oplost in water","Omdat de stift van klei is","Omdat de tekening anders te licht wordt"], answer:0,
     uitleg:"“Een houtskooltekening is een kwetsbaar materiaal wat na het einde van de tekening moet gefixeerd worden.”" },
   { type:"fill", q:"Vul aan: houtskool is een tekenmateriaal dat bestaat uit … hout. (één woord)", onderwerp:"Houtskool", src:"Houtskool",
-    accept:["verbrand","verbrande","verbrand hout"], show:"verbrand",
+    accept:["verbrand","verbrande","verbrandt","verbrand hout"], show:"verbrand",
     uitleg:"“Houtskool is een tekenmatriaal dat bestaat uit verbrand hout.”" },
   { type:"match", q:"Juist of onjuist? Over houtskool.", onderwerp:"Houtskool", src:"Houtskool", options:JN,
     pairs:[
@@ -167,7 +167,7 @@ const QUESTIONS = [
   { type:"match", q:"Juist of onjuist? Over de uitsnede.", onderwerp:"Uitsnede", src:"Uitsnede", options:JN,
     pairs:[
       ["Bij een uitsnede zie je juist méér dan de hele compositie.","Onjuist"],
-      ["Een close-up is een uitsnede van iets dichtbij.","Juist"]
+      ["Een uitsnede van iets dichtbij noem je een overall compositie.","Onjuist"]
     ],
     uitleg:"Bij een uitsnede zie je een kleiner stuk van een grotere compositie. Een uitsnede van iets dichtbij noem je een close-up." },
   { type:"mc", q:"Wat is een aandachtspunt?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
@@ -177,7 +177,7 @@ const QUESTIONS = [
     accept:["kleur","kleuren"], show:"kleur",
     uitleg:"“… door compositie, lichtval, kleur of blikrichting.”" },
   { type:"fill", q:"Een kunstwerk heeft in spiegelbeeld ongeveer NIET twee gelijke delen. Hoe noem je deze compositie? (één woord)", onderwerp:"Symmetrie en asymmetrie", src:"Asymmetrische compositie",
-    accept:["asymmetrisch","asymmetrische","asymmetrische compositie","assymmetrisch","assymmetrische","asymetrisch","asymetrische","assymmetrische compositie","asymetrische compositie"], show:"asymmetrische compositie",
+    accept:["asymmetrisch","asymmetrische","asymmetrische compositie","assymmetrisch","assymmetrische","asymetrisch","asymetrische","assymmetrische compositie","asymetrische compositie","assymetrisch","assymetrische","assymetrische compositie"], show:"asymmetrisch (asymmetrische compositie)",
     uitleg:"Een asymmetrische compositie heeft in spiegelbeeld ongeveer niet twee gelijke delen; dat geeft een onrustig en bewegelijk karakter." },
   { type:"mc", q:"Welke compositie geeft een rustig karakter aan het werk?", onderwerp:"Symmetrie en asymmetrie", src:"Symmetrische compositie",
     options:["Symmetrische compositie","Asymmetrische compositie","Diagonale compositie","Dynamische compositie"], answer:0,
@@ -207,7 +207,7 @@ const QUESTIONS = [
       ["Bij herhaling komen steeds verschillende vormen terug.","Onjuist"]
     ],
     uitleg:"Herhaling: steeds dezelfde vorm komt terug (bijv. tegelwanden of behang). Ritme: steeds dezelfde vormen, kleuren of lijnen komen terug; ritme kan een dynamisch effect geven." },
-  { type:"mc", q:"In een schilderij komen steeds dezelfde vormen, kleuren en lijnen terug. Daardoor krijgt het werk een dynamisch effect. Welk begrip past hier het best bij?", onderwerp:"Herhaling en ritme", src:"Ritme",
+  { type:"mc", q:"In een schilderij komen steeds dezelfde vormen, kleuren en lijnen terug. Welk begrip past hier het best bij?", onderwerp:"Herhaling en ritme", src:"Ritme",
     options:["Ritme","Uitsnede","Symmetrische compositie","Statische compositie"], answer:0,
     uitleg:"“Ritme in een compositie betekent dat steeds dezelfde vormen, kleuren of lijnen terugkomen, ritme kan een dynamisch effect geven aan een kunstwerk.”" },
   { type:"fill", q:"Vul aan: ritme kan een … effect geven aan een kunstwerk. (één woord)", onderwerp:"Herhaling en ritme", src:"Ritme",

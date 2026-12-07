@@ -67,7 +67,7 @@
 </header>
 <main>
   <div class="intro">
-    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Thème 2, Grammaire blz. 114: werkwoorden op -ir, passé composé met avoir, kloktijden en het werkwoord dire.</p>
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Thème 2, Grammaire blz. 114–115 (+ blz. 176 en 179): werkwoorden op -ir, passé composé met avoir (ook van onregelmatige werkwoorden), kloktijden en het werkwoord dire.</p>
     <p>Bij invulvragen maken hoofdletters en extra spaties niet uit, maar <b>accenten wel</b> (dus <i>organisé</i>, niet <i>organise</i>). Een punt aan het eind mag je weglaten.</p>
     <p>De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in het boek.</p>
     <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
@@ -89,23 +89,22 @@ const S_KLE  = "Woordenlijst 3 Studio, Expressions, blz. 113 (foto 17.11.30 (2))
 const S_DI   = "Grammaire blz. 114 – 3 Studio, dire (foto 17.13.13)";
 const S_DIE  = "Woordenlijst 3 Studio, Expressions, blz. 113 (foto 17.11.30 (2))";
 
-const O_IR = "Werkwoorden op -ir", O_PC = "Passé composé met avoir", O_KL = "Kloktijden", O_DI = "Het werkwoord dire";
+const S_KLH  = "Grammaire blz. 179 – Kloktijden, Les heures (foto 17.39.00)";
+const S_OR   = "Grammaire blz. 115 – Le passé composé des verbes irréguliers (foto 17.37.45)";
+const S_ORT  = "Werkwoordentabellen blz. 176 (foto 17.38.35) + blz. 115 (foto 17.37.45)";
+
+const O_IR = "Werkwoorden op -ir", O_PC = "Passé composé met avoir", O_KL = "Kloktijden", O_DI = "Het werkwoord dire", O_OR = "Passé composé van onregelmatige werkwoorden";
 
 const QUESTIONS = [
   { section: "A. Werkwoorden op -ir" },
-  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"nous ___", onderwerp:O_IR, src:S_IR, answers:["choisissons"],
+  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"nous ___", onderwerp:O_IR, src:S_IR, answers:["choisissons","nous choisissons"],
     uitleg:"choisir: je choisis, tu choisis, il/elle/on choisit, nous choisissons, vous choisissez, ils/elles choisissent." },
-  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"ils ___", onderwerp:O_IR, src:S_IR, answers:["choisissent"],
+  { type:"txt", q:"Vul de juiste vorm van choisir in.", zin:"ils ___", onderwerp:O_IR, src:S_IR, answers:["choisissent","ils choisissent"],
     uitleg:"ils/elles choisissent (zij kiezen). Let op de dubbele s." },
-  { type:"mc", q:"Wat is de juiste vertaling van ‘jullie kiezen’?", onderwerp:O_IR, src:S_IR,
-    options:["vous choisissez","vous choisisez","vous choisez","vous choisissent"], answer:0,
-    uitleg:"vous choisissez = jullie kiezen / u kiest." },
   { type:"txt", q:"Vul de juiste vorm van grandir in.", zin:"Tu ___ vite !", onderwerp:O_IR, src:S_IRV, answers:["grandis"],
     uitleg:"grandir gaat net als choisir: tu grandis. Voorbeeldzin uit de woordenlijst: “Tu grandis vite !”" },
   { type:"txt", q:"Vul de juiste vorm van réussir in.", zin:"Je ___ à tous mes examens.", onderwerp:O_IR, src:S_IRV, answers:["réussis"],
     uitleg:"réussir gaat net als choisir: je réussis (net als je choisis)." },
-  { type:"txt", q:"Vul de juiste vorm van agir in.", zin:"Elle ___ maintenant.", onderwerp:O_IR, src:S_IRV, answers:["agit"],
-    uitleg:"agir gaat net als choisir: il/elle/on agit (net als il/elle/on choisit)." },
   { type:"txt", q:"Vul de juiste vorm van finir in.", zin:"Vous ___ à quelle heure ?", onderwerp:O_IR, src:S_IRV, answers:["finissez"],
     uitleg:"finir gaat net als choisir: vous finissez (net als vous choisissez)." },
   { type:"match", q:"Kies bij elke persoon de juiste vorm van grandir.", onderwerp:O_IR, src:S_IRV,
@@ -120,7 +119,7 @@ const QUESTIONS = [
   { type:"mc", q:"Waarop eindigt het voltooid deelwoord van werkwoorden als organiser en agir?", onderwerp:O_PC, src:S_PC,
     options:["Op een -é of een -i","Op een -er of een -ir","Op een -ez of een -is","Op een -ons of een -issons"], answer:0,
     uitleg:"“Het voltooid deelwoord eindigt op een -é of een -i”: organiser → organisé, agir → agi." },
-  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"J'___ organisé la fête scolaire.", onderwerp:O_PC, src:S_PC, answers:["ai"],
+  { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"J'___ organisé la fête scolaire.", onderwerp:O_PC, src:S_PC, answers:["ai","j'ai"],
     uitleg:"j'ai organisé = ik heb georganiseerd." },
   { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"Nous ___ choisi des produits biologiques.", onderwerp:O_PC, src:S_PC, answers:["avons"],
     uitleg:"“Nous avons choisi des produits biologiques.” = Wij hebben biologische producten gekozen." },
@@ -128,14 +127,10 @@ const QUESTIONS = [
     uitleg:"ils/elles ont agi = zij hebben gehandeld." },
   { type:"txt", q:"Vul de juiste vorm van avoir in.", zin:"La prof nous ___ donné deux heures de colle.", onderwerp:O_PC, src:S_PCV2, answers:["a"],
     uitleg:"il/elle/on a … : “La prof nous a donné deux heures de colle.” (woordenlijst)." },
-  { type:"txt", q:"Vul het voltooid deelwoord van regarder in.", zin:"Hier, j'ai ___ une série américaine.", onderwerp:O_PC, src:S_PCV2, answers:["regardé"],
-    uitleg:"Een werkwoord op -er krijgt -é: regarder → regardé (zoals organiser → organisé). Let op het accent!" },
   { type:"txt", q:"Vul het voltooid deelwoord van demander in.", zin:"J'ai ___ un conseil à la dame.", onderwerp:O_PC, src:S_PCV1, answers:["demandé"],
     uitleg:"demander → demandé. Voorbeeldzin uit de woordenlijst: “J'ai demandé un conseil à la dame.”" },
   { type:"txt", q:"Vul het voltooid deelwoord van finir in.", zin:"Tu as ___ tes devoirs ?", onderwerp:O_PC, src:S_PCV1, answers:["fini"],
     uitleg:"Een werkwoord op -ir krijgt -i: finir → fini (zoals agir → agi, choisir → choisi)." },
-  { type:"txt", q:"Vul het voltooid deelwoord van choisir in.", zin:"Vous avez ___ l'espagnol ?", onderwerp:O_PC, src:S_PCV2, answers:["choisi"],
-    uitleg:"choisir → choisi: “Nous avons choisi des produits biologiques.”" },
   { type:"mc", q:"Welke ontkennende zin is goed?", onderwerp:O_PC, src:S_PC,
     options:["Je n'ai pas trouvé la solution.","Je n'ai trouvé pas la solution.","Je ne trouvé pas ai la solution.","Je ne pas ai trouvé la solution."], answer:0,
     uitleg:"“Bij een ontkenning staat ne voor en pas achter de persoonsvorm, rond het hulpwerkwoord avoir: Je n'ai pas trouvé la solution.” De twee werkwoorden blijven bij elkaar staan." },
@@ -160,11 +155,11 @@ const QUESTIONS = [
     uitleg:"moins le quart = kwart voor, dus trois heures moins le quart = kwart voor drie (zoals six heures moins le quart = kwart voor zes)." },
   { type:"txt", q:"Vul in: Het is vijf voor zes.", zin:"Il est six heures ___.", onderwerp:O_KL, src:S_KL, answers:["moins cinq"],
     uitleg:"vijf voor = moins cinq, net als “Il est deux heures moins cinq. = Het is vijf voor twee.”" },
-  { type:"mc", q:"Wat betekent ‘Il est six heures vingt-cinq.’?", onderwerp:O_KL, src:S_KL,
-    options:["Het is vijf voor half zeven.","Het is vijf over half zeven.","Het is vijf voor half zes.","Het is vijfentwintig voor zes."], answer:0,
-    uitleg:"six heures vingt-cinq = 6.25 uur = vijf voor half zeven (zoals cinq heures vingt-cinq = vijf voor half zes)." },
+  { type:"mc", q:"Wat betekent ‘Il est quatre heures et demie.’?", onderwerp:O_KL, src:S_KLH,
+    options:["Het is half vijf.","Het is half vier.","Het is kwart over vier.","Het is vier uur."], answer:0,
+    uitleg:"Op de klok ‘Les heures’ staat et demie bij de halve: quatre heures et demie = 4.30 uur = half vijf." },
   { type:"mc", q:"Hoe vraag je ‘Hoe laat is het?’", onderwerp:O_KL, src:S_KLE,
-    options:["Quelle heure est-il ?","Il est quelle heure le cours ?","Le cours commence à … ?","Qu'est-ce qu'il a dit ?"], answer:0,
+    options:["Quelle heure est-il ?","Combien d'heures est-il ?","Le cours commence à … ?","Qu'est-ce qu'il a dit ?"], answer:0,
     uitleg:"Expression: “Quelle heure est-il ? Il est …” = Hoe laat is het? Het is …" },
 
   { section: "D. Het werkwoord dire" },
@@ -178,7 +173,19 @@ const QUESTIONS = [
     uitleg:"tu dis = jij zegt (net als je dis)." },
   { type:"mc", q:"Wat betekent ‘Qu'est-ce qu'elle a dit ?’", onderwerp:O_DI, src:S_DIE,
     options:["Wat heeft ze gezegd?","Wat zegt ze?","Wat gaat ze zeggen?","Wat zeggen zij?"], answer:0,
-    uitleg:"Expression: “Qu'est-ce qu'elle a dit ? – Elle a dit que …” = Wat heeft ze gezegd? – Ze heeft gezegd dat …" }
+    uitleg:"Expression: “Qu'est-ce qu'elle a dit ? – Elle a dit que …” = Wat heeft ze gezegd? – Ze heeft gezegd dat …" },
+
+  { section: "E. Passé composé van onregelmatige werkwoorden" },
+  { type:"match", q:"Kies bij elk werkwoord het juiste voltooid deelwoord.", onderwerp:O_OR, src:S_OR,
+    options:["eu","dit","été","fait","pu","voulu"],
+    pairs:[["avoir","eu"],["dire","dit"],["être","été"],["faire","fait"],["pouvoir","pu"],["vouloir","voulu"]],
+    uitleg:"Onregelmatig voltooid deelwoord: avoir → eu, dire → dit, être → été, faire → fait, pouvoir → pu, vouloir → voulu." },
+  { type:"txt", q:"Vul het voltooid deelwoord van avoir in.", zin:"J'ai ___ deux heures de colle.", onderwerp:O_OR, src:S_ORT, answers:["eu"],
+    uitleg:"avoir → eu: j'ai eu = ik heb gehad." },
+  { type:"txt", q:"Vertaal in het Frans: ik ben geweest", onderwerp:O_OR, src:S_ORT, answers:["j'ai été"],
+    uitleg:"être → été, met hulpwerkwoord avoir: j'ai été = ik ben geweest. Let op: in het Frans gebruik je hier avoir!" },
+  { type:"txt", q:"Vertaal in het Frans: ik heb gedaan", onderwerp:O_OR, src:S_ORT, answers:["j'ai fait"],
+    uitleg:"faire → fait: j'ai fait = ik heb gedaan / gemaakt." }
 ];
 
 const VAK = "Frans";

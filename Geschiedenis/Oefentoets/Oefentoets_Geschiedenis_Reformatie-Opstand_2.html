@@ -235,7 +235,7 @@ var SECTIES = [
     uitleg:'Je krijgt 1 punt per 2 gebeurtenissen op de goede plek. Ezelsbruggetje: Reformatie (1521) → onrust onder Filips II (1566) → oorlog (1572) → Willem vermoord (1584) → Bestand (1609) → einde (1648).' },
   { type:'fill', num:true, onderwerp:'Tijdlijn', bron:'dia 19 (kaart)', q:'In welk <b>jaar</b> werden de Unie van Atrecht en de Unie van Utrecht gesloten?',
     accept:['1579'],
-    uitleg:'1579 (Unie van Atrecht 6 januari 1579, Unie van Utrecht 23 januari 1579). Let op: in de tekst van dia 19 staat "(1597)", maar dat is een tikfout. De kaart op dezelfde dia zegt 1579, en dat is het juiste jaar. Gevolg: breuk tussen de zuidelijke en noordelijke gewesten.' }
+    uitleg:'1579. Let op: in de tekst van dia 19 staat "(1597)", maar dat is een tikfout. De kaart op dezelfde dia zegt 1579, en dat is het juiste jaar. Gevolg: breuk tussen de zuidelijke en noordelijke gewesten.' }
  ]},
  { titel: 'D. Invullen', vragen: [
   { type:'fill', onderwerp:'Vrede van Augsburg', bron:'dia 6', q:'Het Heilige Roomse Rijk bestond uit verschillende gebieden, elk met een eigen ... . (Sommigen van hen kozen voor Luther.)',
@@ -265,17 +265,21 @@ var SECTIES = [
     q:'Leg uit hoe het beleid van Filips II tegenover de protestanten uiteindelijk leidde tot de <b>Beeldenstorm</b> (1566). Gebruik in je antwoord het begrip <b>hagenpreken</b>.',
     tip:'Dit is een oorzaak-gevolgketen. Schrijf hem stap voor stap op, elke stap in een eigen zin: Filips II → hagenpreken → na het smeekschrift → Beeldenstorm. Verbind de stappen met <i>daardoor</i>, <i>waardoor</i> of <i>doordat</i>.',
     el:[{ t:'Onder Filips II werden de protestanten strenger vervolgd',
-          alt:[[['vervolg'],['streng','harder','erger','zwaar','meer']], [['vervolg'],['protestant','ketter']]] },
+          alt:[{ g:[['vervolg','aanpak','aangepakt','bestraf','straf'],['streng','hard','erger','zwaar','meer']], neg:false },
+               { g:[['vervolg','aanpak','aangepakt','bestraf','straf'],['protestant','ketter']], neg:false }],
+          fout:[{ g:[['filips'],['minder streng','minder hard','niet streng','milder','soepel']] }],
+          foutMsg:'Andersom: Filips II was juist strenger dan Karel V; de protestanten werden strenger vervolgd.' },
         { t:'Gevolg: hagenpreken (protestantse bijeenkomsten in de buitenlucht)',
           alt:[[['hagenpre','hagepre','hagenpreek','hagenpreek']]] },
         { t:'Na het smeekschrift namen de hagenpreken toe en werden ze gewelddadig',
           alt:[{ g:[['gewelddadig','geweld','agressief','grimmig','heftig']], neg:false },
                [['namen toe','nemen toe','toenam','toenamen','toegenomen','steeds meer','groter','vaker']]] },
         { t:'De Beeldenstorm: katholieke kerken werden vernield',
-          alt:[[['beeldenstorm','beeldenstormers'],['verniel','vernietig','kapot','sloop','sloopt','slopen','plunder','stuk']],
-               [['verniel','vernietig','kapot','sloop','sloopt','slopen','plunder','stuk'],['kerk','beeld']]] },
+          alt:[[['beeldenstorm','beeldenstormers'],['verniel','vernietig','kapot','sloop','sloopt','slopen','gesloopt','beschadig','plunder','stuk']],
+               [['verniel','vernietig','kapot','sloop','sloopt','slopen','gesloopt','beschadig','plunder','stuk'],['kerk','beeld']]],
+          richting:{ o:['hagenpre','vervolg','smeekschrift','filips'], g:['beeldenstorm'] } },
         { t:'Oorzaak en gevolg verbonden met een signaalwoord (daardoor, waardoor, doordat …)', sig:SIGNAAL }],
-    model:'Filips II was strenger dan Karel V: de protestanten werden strenger vervolgd. Daardoor kwamen er hagenpreken: protestantse bijeenkomsten in de buitenlucht. Na het smeekschrift van de edelen (1566) stopten de kettervervolgingen tijdelijk, waardoor de hagenpreken toenamen en gewelddadig werden. Dat leidde tot de Beeldenstorm (1566): katholieke kerken werden vernield.' },
+    model:'Filips II was strenger dan Karel V: de protestanten werden strenger vervolgd. Daardoor kwamen er hagenpreken: protestantse bijeenkomsten in de buitenlucht. Na het smeekschrift van de edelen (1566) stopten de kettervervolgingen tijdelijk. Daarna namen de hagenpreken toe en werden ze gewelddadig. Dat leidde tot de Beeldenstorm (1566): katholieke kerken werden vernield.' },
   { type:'open', onderwerp:'Formuleren (open vragen)', bron:'dia 7 en 20',
     q:'Leg uit wat de noordelijke gewesten deden met het <b>Plakkaat van Verlatinghe</b> (1581) en waarom dat past bij de ideeën van <b>Calvijn</b>. Leg daarna uit wat het <b>gevolg</b> was voor Willem van Oranje.',
     tip:'Drie delen, dus drie zinnen: (1) "Met het Plakkaat van Verlatinghe …". (2) "Dit past bij Calvijn, omdat …". (3) "Daardoor …". Gebruik de begrippen uit de les: <i>tiran</i>, <i>hoogverraad</i>, <i>vogelvrij</i>.',
@@ -284,8 +288,11 @@ var SECTIES = [
                [['afgezet','afzet','zetten','zette'],['filips','koning']],
                { g:[['filips'],['koning','heer']], neg:true }] },
         { t:'Calvijn: als een vorst zich als een tiran gedraagt, mag je hem afzetten',
-          alt:[[['tiran']], [['calvijn'],['afzet','afgezet','opstand','verzet']]],
-          fout:[{ g:[['calvijn'],['gekozen door god','door god gekozen','door god aangesteld']] }],
+          alt:[{ g:[['tiran']], neg:false }, { g:[['calvijn'],['afzet','afgezet','opstand','verzet']], neg:false }],
+          fout:[{ g:[['calvijn'],['gekozen door god','door god gekozen','door god aangesteld']] },
+                { g:[['calvijn'],['afzet','afgezet','opstand','verzet']], neg:true },
+                { g:[['luther'],['tiran','afzet','afgezet','opstand','verzet']], neg:false },
+                { g:[['past bij','ideeen van','idee van'],['luther']] }],
           foutMsg:'Dat de vorst door God gekozen is en je niet in opstand mag komen, vond Luther. Calvijn vond dat je een tiran mag afzetten.' },
         { t:'Volgens de Spanjaarden was dit hoogverraad',
           alt:[[['hoogverraad','verraad']]] },
@@ -297,10 +304,14 @@ var SECTIES = [
     q:'Toen de hertog van Alva in 1567 landvoogd werd, vertrok Willem van Oranje naar <b>Dillenburg</b>. Leg uit <b>waarom</b> hij vertrok (noem twee redenen) en wat hij vanuit Dillenburg deed.',
     tip:'"Noem twee redenen": nummer ze (1… 2…) en begin elke reden met <i>omdat</i> of <i>want</i>. Sluit af met een zin over wat hij in Dillenburg deed.',
     el:[{ t:'Reden 1: hij verloor het vertrouwen van Filips II (o.a. door zijn huwelijk met een protestantse vrouw)',
-          alt:[[['vertrouwen']], [['huwelijk','trouwde','getrouwd','vrouw']]],
+          alt:[[['vertrouwen'],['verlo','kwijt','verspeel','niet meer','geen']], { g:[['vertrouwde']], neg:true },
+               [['huwelijk','trouwde','getrouwd','protestantse vrouw']]],
+          fout:[{ g:[['vertrouwen'],['gewonnen','kreeg','won','meer']], neg:false }],
+          foutMsg:'Andersom: Willem verloor juist het vertrouwen van Filips II.',
           richting:{ o:['vertrouwen','huwelijk','trouwde','getrouwd'], g:['dillenburg','vertrok','vertrek','vluchtte'] } },
         { t:'Reden 2: hij verzette zich tegen de kettervervolgingen',
-          alt:[[['verzet','tegen','oneens','protest','afkeur'],['vervolg','ketter']]] },
+          alt:[{ g:[['verzet','tegen','oneens','protesteer','afkeur'],['vervolg','ketter']], neg:false },
+               { g:[['eens','goed'],['vervolg','ketter']], neg:true }] },
         { t:'Vanuit Dillenburg bereidde hij de opstand voor',
           alt:[[['voorbereid','bereid','plande','plannen','organis','klaarmaak','klaar maken'],['opstand','aanval','oorlog','strijd','verzet']]] },
         { t:'Redenen verbonden met een signaalwoord (omdat, want …)', sig:SIGNAAL }],
@@ -330,7 +341,7 @@ function lev(a, b) {
 function fillOk(v, q) {
   var x = norm(v);
   if (!x) return false;
-  if (q.num) return x.replace(/\s/g, '') === q.accept[0];
+  if (q.num) { var d = x.match(/\d+/g); return !!d && d.length === 1 && d[0] === q.accept[0]; }
   return q.accept.some(function (acc) {
     var y = norm(acc);
     if (x === y || x.replace(/\s/g,'') === y.replace(/\s/g,'')) return true;
