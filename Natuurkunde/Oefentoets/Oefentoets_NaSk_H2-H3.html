@@ -425,7 +425,7 @@ function grade() {
     <div class="big">${score} / ${max} punten</div>
     <p>Indicatie cijfer: <b style="font-size:1.4rem">${fmt(cijfer)}</b> &nbsp;·&nbsp; Gebruikte tijd: ${mm}:${String(ss).padStart(2,'0')}${remaining<=0?' (tijd was op – automatisch ingeleverd)':''}</p>
     <p>Scroll naar boven om per vraag te zien wat goed en fout ging, met uitleg.</p>
-    <button class="secondary" onclick="location.reload()">Opnieuw maken</button>`;
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
   document.getElementById('submitWrap').classList.add('hidden');
   res.scrollIntoView({behavior:'smooth'});
 }
@@ -434,14 +434,15 @@ const STATE_KEY = 'nask-h2h3-state';
 let endTime = null;
 function saveState() {
   if (submitted || !endTime) return;
-  try {
-    const answers = {};
-    form.querySelectorAll('input[type=text], select').forEach(el => answers[el.name] = el.value);
-    form.querySelectorAll('input[type=radio]:checked').forEach(el => answers[el.name] = el.value);
-    const order = {};
-    QUESTIONS.forEach((q, idx) => { if (q.shown || q.shownUnits) order[idx] = {shown:q.shown, shownUnits:q.shownUnits}; });
-    sessionStorage.setItem(STATE_KEY, JSON.stringify({endTime, answers, order}));
-  } catch (e) {}
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(huidigeStaat())); } catch (e) {}
+}
+function huidigeStaat() {
+  const answers = {};
+  form.querySelectorAll('input[type=text], select').forEach(el => answers[el.name] = el.value);
+  form.querySelectorAll('input[type=radio]:checked').forEach(el => answers[el.name] = el.value);
+  const order = {};
+  QUESTIONS.forEach((q, idx) => { if (q.shown || q.shownUnits) order[idx] = {shown:q.shown, shownUnits:q.shownUnits}; });
+  return {endTime, answers, order};
 }
 function clearState() { try { sessionStorage.removeItem(STATE_KEY); } catch (e) {} }
 
@@ -501,6 +502,19 @@ document.getElementById('submitBtn').onclick = () => {
 };
 form.addEventListener('submit', e => e.preventDefault());
 window.addEventListener('beforeunload', e => { if (timerId && !submitted) { e.preventDefault(); e.returnValue=''; } });
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: 'Natuurkunde',
+  bezig: () => !!endTime && !submitted,
+  staat: () => huidigeStaat(),
+  bekijk: (st) => {
+    startQuiz(Object.assign({}, st || {}, { endTime: Date.now() + DURATION*1000 }));
+    grade();
+    ['result','timer','submitWrap'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    return true;
+  }
+};
 </script>
 <script src="../../sync.js"></script>
 </body>

@@ -189,6 +189,9 @@ function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) 
 function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
 function saveState(){
   if(!started || submitted) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(huidigeStaat())); } catch(e){}
+}
+function huidigeStaat(){
   const st = { eind, orders:{}, answers:{} };
   QUESTIONS.forEach((q,i)=>{
     if(q.section) return;
@@ -197,7 +200,7 @@ function saveState(){
     else if(q.type==="fill"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
     else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
   });
-  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e){}
+  return st;
 }
 
 const form = document.getElementById("quiz");
@@ -280,8 +283,7 @@ function grade(){
   r.style.display="block";
   r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
     <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord en de bron.</p>
-    <p><button id="againBtn" type="button">Opnieuw</button></p>`;
-  document.getElementById("againBtn").addEventListener("click",()=>{ clearState(); location.reload(); });
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -324,6 +326,19 @@ window.addEventListener("beforeunload", e=>{
 
 const savedState = loadState();
 if(savedState && savedState.eind) start(savedState);
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: "Beeldende vorming",
+  bezig: () => started && !submitted,
+  staat: () => huidigeStaat(),
+  bekijk: (st) => {
+    start(Object.assign({}, st || {}, { eind: Date.now() + TIME_LIMIT*1000 }));
+    grade();
+    ["result","timer","submitWrap"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
 </script>
 <script src="../../sync.js"></script>
 </body>

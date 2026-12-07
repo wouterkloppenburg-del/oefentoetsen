@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets Beeldende vorming – variant 2 – Materialen &amp; Compositie</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; background:#f4f1ea; margin:0; color:#222; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; background:#5b3a8c; color:#fff; padding:8px 16px; display:flex; gap:10px; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+  header h1 { font-size:1.1em; margin:0; flex:1; min-width:0; }
+  #timer { font-size:1.6em; font-weight:bold; font-variant-numeric:tabular-nums; background:#fff; color:#5b3a8c; padding:2px 12px; border-radius:6px; }
+  #timer.warn { color:#e07000; }
+  #timer.crit { color:#fff; background:#c00; }
+  main { max-width:820px; margin:20px auto; padding:0 12px 60px; }
+  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 18px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  h2 { color:#5b3a8c; border-bottom:2px solid #5b3a8c; padding-bottom:4px; }
+  .q .nr { font-weight:bold; color:#5b3a8c; }
+  .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
+  .q label { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label input { flex:none; margin:0; }
+  .q label:hover { background:#f0ebf7; }
+  .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:300px; border:1px solid #aaa; border-radius:4px; min-height:40px; }
+  table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.match td { padding:4px 6px; vertical-align:middle; }
+  table.match td:first-child { width:45%; }
+  table.match td.mfb { width:25%; }
+  table.match select { width:100%; max-width:100%; }
+  select { padding:6px; font-size:.95em; min-height:40px; }
+  .q.good { border-left:6px solid #2a9d2a; }
+  .q.bad { border-left:6px solid #d33; }
+  .q.part { border-left:6px solid #e0a000; }
+  .fb { margin-top:8px; font-size:.95em; }
+  .fb .ok { color:#2a7d2a; font-weight:bold; }
+  .fb .no { color:#c00; font-weight:bold; }
+  .fb .uitleg { margin-top:4px; }
+  .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
+  .correct-opt { background:#dff3df; }
+  .wrong-opt { background:#f8dada; }
+  button { background:#5b3a8c; color:#fff; border:none; padding:12px 22px; font-size:1em; border-radius:6px; cursor:pointer; min-height:44px; }
+  button:disabled { background:#999; cursor:default; }
+  #result { display:none; font-size:1.1em; }
+  #result .big { font-size:1.8em; font-weight:bold; color:#5b3a8c; }
+  .lockmsg { background:#efe8f8; border:1px solid #5b3a8c; border-radius:6px; padding:8px 12px; }
+  .hidden { display:none; }
+  @media (max-width:600px) {
+    header { padding:6px 10px; }
+    header h1 { font-size:.95em; }
+    header h1 .lang { display:none; }
+    #timer { font-size:1.3em; padding:2px 8px; }
+    table.match, table.match tbody, table.match tr, table.match td { display:block; width:100% !important; }
+    table.match tr { padding:6px 0; border-bottom:1px solid #eee; }
+    #result .big { font-size:1.4em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Beeldende vorming – variant 2<span class="lang"> – klas 2 – Materialen &amp; Compositie</span></h1>
+  <div id="timer">30:00</div>
+</header>
+<main>
+  <div class="intro">
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Theorie-BV (tekenmaterialen en compositie)</p>
+    <p>Beantwoord alle vragen. Bij invulvragen maken hoofdletters en spaties niet uit. De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in de lesstof.</p>
+    <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
+    <p id="startWrap"><button id="startBtn" type="button">Start de toets</button></p>
+  </div>
+  <div id="result"></div>
+  <form id="quiz" class="hidden" onsubmit="return false;"></form>
+  <p id="submitWrap" class="hidden"><button id="submitBtn" type="button">Inleveren</button></p>
+</main>
+
+<script>
+const JN = ["Juist","Onjuist"];
+const QUESTIONS = [
+  { section: "A. Tekenmaterialen" },
+  { type:"mc", q:"Wat kun je volgens de theorie met papier doen?", onderwerp:"Papier", src:"Papier",
+    options:["Snijden, kleuren of plakken","Fixeren en uitwrijven","Oplossen in water","Branden tot houtskool"], answer:0,
+    uitleg:"“Je kunt papier ook snijden, kleuren of plakken.”" },
+  { type:"fill", q:"Vul aan: papier is een … materiaal waar je veel mee kan maken. (één woord)", onderwerp:"Papier", src:"Papier",
+    accept:["natuurlijk","natuurlijke","natuurlijk materiaal"], show:"natuurlijk",
+    uitleg:"“Een natuurlijk matriaal waar je veel mee kan maken, zoals huizen kleding of 3d kunstwerken.”" },
+  { type:"match", q:"Juist of onjuist? Over het potlood.", onderwerp:"Potlood", src:"Potlood", options:JN,
+    pairs:[
+      ["Een potlood bestaat uit een stift en een houten omhulsel.","Juist"],
+      ["De stift van een potlood is gemaakt van verbrand hout.","Onjuist"],
+      ["Grijze potloden en aquarel potloden zijn twee soorten potloden.","Juist"]
+    ],
+    uitleg:"Potlood bestaat uit een stift en een houten omhulsel; de stift is van klei en grafiet (verbrand hout is houtskool). Er zijn grijze potloden en aquarel potloden." },
+  { type:"fill", q:"De stift van een potlood bestaat uit twee stoffen. De ene stof is klei. Welke stof is de andere?", onderwerp:"Potlood", src:"Potlood",
+    accept:["grafiet"], show:"grafiet",
+    uitleg:"“De stift is gemaakt van klei en grafiet.”" },
+  { type:"match", q:"Hoort het bij een B-potlood of bij een H-potlood?", onderwerp:"Potlood", src:"Potlood", options:["B","H"],
+    pairs:[
+      ["Bevat meer grafiet","B"],
+      ["Bevat meer klei","H"],
+      ["Geeft een zachtere en donkerdere lijn","B"],
+      ["Geeft een hardere en lichtere lijn","H"]
+    ],
+    uitleg:"“Meer grafiet(B) geeft een zachtere en donkerdere lijn. Meer klei(H) geeft een hardere en lichtere lijn.”" },
+  { type:"mc", q:"Waarom moet een houtskooltekening aan het einde gefixeerd worden?", onderwerp:"Houtskool", src:"Houtskool",
+    options:["Omdat het een kwetsbaar materiaal is","Omdat houtskool oplost in water","Omdat de stift van klei is","Omdat de tekening anders te licht wordt"], answer:0,
+    uitleg:"“Een houtskooltekening is een kwetsbaar materiaal wat na het einde van de tekening moet gefixeerd worden.”" },
+  { type:"fill", q:"Vul aan: houtskool is een tekenmateriaal dat bestaat uit … hout. (één woord)", onderwerp:"Houtskool", src:"Houtskool",
+    accept:["verbrand","verbrande","verbrand hout"], show:"verbrand",
+    uitleg:"“Houtskool is een tekenmatriaal dat bestaat uit verbrand hout.”" },
+  { type:"match", q:"Juist of onjuist? Over houtskool.", onderwerp:"Houtskool", src:"Houtskool", options:JN,
+    pairs:[
+      ["Houtskool is een hard materiaal dat bijna niet afgeeft.","Onjuist"],
+      ["Met houtskool kun je uitwrijven.","Juist"]
+    ],
+    uitleg:"“Houtskool is een zacht matriaal dat heel erg afgeeft.” en “Je kunt met houtskool uitwrijven.”" },
+  { type:"mc", q:"Wat kun je volgens de theorie allemaal met inkt doen?", onderwerp:"Inkt", src:"Inkt",
+    options:["Drukken, schrijven, tekenen en schilderen","Alleen schrijven","Alleen drukken","Uitwrijven en fixeren"], answer:0,
+    uitleg:"“Je kunt ermee drukken, maar ook schrijven, tekenen of schilderen.”" },
+  { type:"fill", q:"Als je met inkt schrijft, tekent of schildert, gebruik je een pen of een …", onderwerp:"Inkt", src:"Inkt",
+    accept:["penseel","penseeltje"], show:"penseel",
+    uitleg:"“Je gebruikt dan een pen of penseel.”" },
+  { type:"fill", q:"Vul aan: inkt is een oplossing van kleurstof in … (één woord)", onderwerp:"Inkt", src:"Inkt",
+    accept:["water"], show:"water",
+    uitleg:"“Inkt is een oplossing van kleurstof in water.”" },
+  { type:"mc", q:"Wat is verf volgens de theorie?", onderwerp:"Verf", src:"Verf",
+    options:["Een oplossing van kleurstof (pigment zoals verfolie of een kleurstof)","Een mengsel van klei en grafiet","Verbrand hout","Een natuurlijk materiaal dat je kunt snijden en plakken"], answer:0,
+    uitleg:"“Verf is een oplossing van kleurstof (pigment zoals verfolie of een kleurstof).”" },
+  { type:"mc", q:"Op welke twee manieren kan verf volgens de theorie gebruikt worden?", onderwerp:"Verf", src:"Verf",
+    options:["Transparant en dekkend","Hard en zacht","Uitgewreven en gefixeerd","Horizontaal en verticaal"], answer:0,
+    uitleg:"“Verf kan transparant en dekkend worden gebruikt.”" },
+  { type:"fill", q:"In de beeldende kunst gebruik je verfsoorten op waterbasis en op …basis. Vul het ontbrekende woord in.", onderwerp:"Verf", src:"Verf",
+    accept:["olie","oliebasis","olie basis"], show:"oliebasis",
+    uitleg:"“In de beeldende kunst gebruik je verfsoorten op waterbasis en oliebasis.”" },
+
+  { section: "B. Compositie" },
+  { type:"mc", q:"Wat is compositie?", onderwerp:"Compositie", src:"Compositie",
+    options:["De manier waarop vormen en figuren georganiseerd worden in een ruimte","Het materiaal waarmee je een kunstwerk maakt","Een kleiner stuk van een grotere compositie","De plek waar een kijker naartoe wordt geleid"], answer:0,
+    uitleg:"Compositie is “de manier waarop vormen en figuren georganiseerd worden in een ruimte”. Je noemt het ook wel ordening." },
+  { type:"match", q:"Welke compositie past bij de beschrijving?", onderwerp:"Compositie grondvormen", src:"Compositie grondvormen",
+    pairs:[
+      ["Je ziet geen bepaalde richting of aandachtspunt","Overall compositie"],
+      ["De nadruk ligt op het centrum van het kunstwerk","Centrale compositie"],
+      ["De onderdelen zijn in de vorm van een driehoek geplaatst","Driehoekcompositie"],
+      ["De onderdelen zijn in de vorm van een cirkel of ovaal opgesteld","Cirkelcompositie"],
+      ["De nadruk ligt op horizontale richtingen of lijnen","Horizontale compositie"],
+      ["De nadruk ligt op verticale richtingen of lijnen","Verticale compositie"],
+      ["De nadruk ligt op schuin lopende lijnen","Diagonale compositie"]
+    ],
+    uitleg:"Zie de beschrijvingen van de grondvormen in Theorie-BV. Lijnen die schuin lopen noem je diagonale lijnen." },
+  { type:"mc", q:"Welke compositie noem je ook wel een piramidale compositie?", onderwerp:"Compositie grondvormen", src:"Driehoekcompositie",
+    options:["Driehoekcompositie","Cirkelcompositie","Centrale compositie","Verticale compositie"], answer:0,
+    uitleg:"“Een driehoekcompositie noem je ook wel piramidale compositie.”" },
+  { type:"mc", q:"Welke compositie geeft volgens de theorie vaak een rustig karakter?", onderwerp:"Compositie grondvormen", src:"Horizontale compositie",
+    options:["Horizontale compositie","Diagonale compositie","Asymmetrische compositie","Dynamische compositie"], answer:0,
+    uitleg:"“Een horizontale compositie geeft vaak een rustig karakter.” Een diagonale compositie geeft juist de indruk van beweging." },
+  { type:"mc", q:"Wat is een uitsnede?", onderwerp:"Uitsnede", src:"Uitsnede",
+    options:["Je ziet een kleiner stuk van een grotere compositie","Alle vormen zijn gelijkmatig over het vlak verdeeld","Het kunstwerk heeft in spiegelbeeld twee gelijke delen","Steeds dezelfde vorm komt terug"], answer:0,
+    uitleg:"“Bij een uitsnede zie je een kleiner stuk van een grotere compositie.”" },
+  { type:"fill", q:"Vul aan: bij een uitsnede wordt het deel dat je ziet … (één woord)", onderwerp:"Uitsnede", src:"Uitsnede",
+    accept:["sterker","wordt sterker","het wordt sterker"], show:"sterker",
+    uitleg:"“Het deel dat je ziet wordt sterker.”" },
+  { type:"mc", q:"Een tekenaar tekent alleen het oog van een kat, van heel dichtbij. Hoe noem je zo’n uitsnede?", onderwerp:"Uitsnede", src:"Uitsnede",
+    options:["Een close-up","Een overall compositie","Een centrale compositie","Een herhaling"], answer:0,
+    uitleg:"“Een uitsnede van iets dichtbij noem je een close-up.”" },
+  { type:"match", q:"Juist of onjuist? Over de uitsnede.", onderwerp:"Uitsnede", src:"Uitsnede", options:JN,
+    pairs:[
+      ["Bij een uitsnede zie je juist méér dan de hele compositie.","Onjuist"],
+      ["Een close-up is een uitsnede van iets dichtbij.","Juist"]
+    ],
+    uitleg:"Bij een uitsnede zie je een kleiner stuk van een grotere compositie. Een uitsnede van iets dichtbij noem je een close-up." },
+  { type:"mc", q:"Wat is een aandachtspunt?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
+    options:["De plek waar een kijker naartoe wordt geleid","Een kleiner stuk van een grotere compositie","Het midden van elk kunstwerk","Lijnen die schuin lopen"], answer:0,
+    uitleg:"Het aandachtspunt “is de plek waar een kijker naartoe wordt geleid door compositie, lichtval, kleur of blikrichting.”" },
+  { type:"fill", q:"Een kijker wordt naar het aandachtspunt geleid door compositie, lichtval, blikrichting en … (één woord)", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
+    accept:["kleur","kleuren"], show:"kleur",
+    uitleg:"“… door compositie, lichtval, kleur of blikrichting.”" },
+  { type:"fill", q:"Een kunstwerk heeft in spiegelbeeld ongeveer NIET twee gelijke delen. Hoe noem je deze compositie? (één woord)", onderwerp:"Symmetrie en asymmetrie", src:"Asymmetrische compositie",
+    accept:["asymmetrisch","asymmetrische","asymmetrische compositie","assymmetrisch","assymmetrische","asymetrisch","asymetrische","assymmetrische compositie","asymetrische compositie"], show:"asymmetrische compositie",
+    uitleg:"Een asymmetrische compositie heeft in spiegelbeeld ongeveer niet twee gelijke delen; dat geeft een onrustig en bewegelijk karakter." },
+  { type:"mc", q:"Welke compositie geeft een rustig karakter aan het werk?", onderwerp:"Symmetrie en asymmetrie", src:"Symmetrische compositie",
+    options:["Symmetrische compositie","Asymmetrische compositie","Diagonale compositie","Dynamische compositie"], answer:0,
+    uitleg:"Een symmetrische compositie “geeft een rustig karakter aan het werk”." },
+  { type:"fill", q:"Wat betekent ‘dynamisch’? (één woord)", onderwerp:"Statische en dynamische compositie", src:"Dynamische compositie",
+    accept:["bewegelijk","beweeglijk"], show:"bewegelijk",
+    uitleg:"“Dynamisch betekent bewegelijk.” (Statisch betekent juist niet bewegelijk.)" },
+  { type:"match", q:"Hoort het bij een statische of een dynamische compositie?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie en Dynamische compositie", options:["Statisch","Dynamisch"],
+    pairs:[
+      ["Geeft een rustig karakter aan de compositie","Statisch"],
+      ["Geeft een bewegelijk en onrustig karakter aan de compositie","Dynamisch"],
+      ["Betekent: niet bewegelijk","Statisch"],
+      ["Voorbeeld: asymmetrische compositie","Dynamisch"]
+    ],
+    uitleg:"Statisch = niet bewegelijk, rustig karakter (bijv. horizontale, symmetrische en cirkelcompositie). Dynamisch = bewegelijk, bewegelijk en onrustig karakter (bijv. diagonale en asymmetrische compositie)." },
+  { type:"mc", q:"Welke van deze composities is GEEN voorbeeld van een statische compositie?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie",
+    options:["Diagonale compositie","Horizontale compositie","Symmetrische compositie","Cirkelcompositie"], answer:0,
+    uitleg:"Voorbeelden van statisch: horizontale, symmetrische en cirkelcompositie. De diagonale compositie is een voorbeeld van een dynamische compositie." },
+  { type:"fill", q:"Vul aan: herhaling in een compositie betekent dat steeds dezelfde … terugkomt. (één woord)", onderwerp:"Herhaling en ritme", src:"Herhaling",
+    accept:["vorm","vormen"], show:"vorm",
+    uitleg:"“Herhaling in een compositie betekent dat steeds dezelfde vorm terugkomen.”" },
+  { type:"match", q:"Juist of onjuist? Over herhaling en ritme.", onderwerp:"Herhaling en ritme", src:"Herhaling en Ritme", options:JN,
+    pairs:[
+      ["Bij ritme kunnen ook kleuren of lijnen steeds terugkomen.","Juist"],
+      ["Herhaling vind je bijvoorbeeld in tegelwanden of behang.","Juist"],
+      ["Ritme geeft een kunstwerk altijd een rustig karakter.","Onjuist"],
+      ["Bij herhaling komen steeds verschillende vormen terug.","Onjuist"]
+    ],
+    uitleg:"Herhaling: steeds dezelfde vorm komt terug (bijv. tegelwanden of behang). Ritme: steeds dezelfde vormen, kleuren of lijnen komen terug; ritme kan een dynamisch effect geven." },
+  { type:"mc", q:"In een schilderij komen steeds dezelfde vormen, kleuren en lijnen terug. Daardoor krijgt het werk een dynamisch effect. Welk begrip past hier het best bij?", onderwerp:"Herhaling en ritme", src:"Ritme",
+    options:["Ritme","Uitsnede","Symmetrische compositie","Statische compositie"], answer:0,
+    uitleg:"“Ritme in een compositie betekent dat steeds dezelfde vormen, kleuren of lijnen terugkomen, ritme kan een dynamisch effect geven aan een kunstwerk.”" },
+  { type:"fill", q:"Vul aan: ritme kan een … effect geven aan een kunstwerk. (één woord)", onderwerp:"Herhaling en ritme", src:"Ritme",
+    accept:["dynamisch","dynamische","dynamies"], show:"dynamisch",
+    uitleg:"“… ritme kan een dynamisch effect geven aan een kunstwerk.”" }
+];
+
+const VAK = "Beeldende vorming";
+const TOETS = decodeURIComponent(location.pathname.split("/").pop());
+const RES_KEY = "julian-toetsen-resultaten";
+const TIME_LIMIT = 30 * 60;
+const STATE_KEY = "toetsstate:" + location.pathname;
+let submitted = false, started = false, eind = 0, timerId = null, timeLeft = TIME_LIMIT;
+
+function perOnderwerp(){
+  const m = new Map();
+  QUESTIONS.forEach(q=>{ if(q.section) return;
+    const o = m.get(q.onderwerp) || {onderwerp:q.onderwerp, score:0, max:0};
+    o.score += q.got||0; o.max += q.points; m.set(q.onderwerp, o); });
+  return [...m.values()];
+}
+function eerdereResultaten(){
+  try { const arr = JSON.parse(localStorage.getItem(RES_KEY) || "[]");
+    return Array.isArray(arr) ? arr.filter(r=>r && r.vak===VAK && r.toets===TOETS) : []; } catch(e){ return []; }
+}
+function saveResult(score, max, cijfer, duurSec, st){
+  try {
+    const arr = JSON.parse(localStorage.getItem(RES_KEY) || "[]");
+    arr.push({ vak:VAK, toets:TOETS, titel:document.title,
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen:perOnderwerp() });
+    localStorage.setItem(RES_KEY, JSON.stringify(arr));
+  } catch(e) {}
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,""); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function mmss(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch(e){ return null; } }
+function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
+function collectState(){
+  const st = { eind, orders:{}, answers:{} };
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    st.orders[i] = { order:q.order, rows:q.rows, opts:q.opts };
+    if(q.type==="mc"){ const sel = form.querySelector(`input[name=q${i}]:checked`); if(sel) st.answers[i] = +sel.value; }
+    else if(q.type==="fill"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
+    else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
+  });
+  return st;
+}
+function saveState(){
+  if(!started || submitted) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(collectState())); } catch(e){}
+}
+
+const form = document.getElementById("quiz");
+function render(saved){
+  let n = 0, html = "";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
+    n++; q.nr = n;
+    q.points = q.type==="match" ? q.pairs.length : 1;
+    const so = saved && saved.orders && saved.orders[i];
+    html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span> ${esc(q.q)}<div class="body">`;
+    if(q.type==="mc"){
+      q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
+      q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
+    } else if(q.type==="fill"){
+      html += `<input type="text" id="q${i}t" autocomplete="off" spellcheck="false">`;
+    } else if(q.type==="match"){
+      q.opts = so && so.opts ? so.opts : (q.options ? q.options : shuffle(q.pairs.map(p=>p[1])));
+      q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
+      html += `<table class="match">`;
+      q.rows.forEach(k=>{
+        html += `<tr><td><b>${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}"><option value="">– kies –</option>${q.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+      });
+      html += `</table>`;
+    }
+    html += `</div><div class="fb" id="q${i}fb"></div></div>`;
+  });
+  form.innerHTML = html;
+  if(saved && saved.answers){
+    Object.entries(saved.answers).forEach(([i,v])=>{
+      const q = QUESTIONS[i];
+      if(!q || q.section) return;
+      if(q.type==="mc"){ const r = form.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked = true; }
+      else if(q.type==="fill"){ document.getElementById(`q${i}t`).value = v; }
+      else if(q.type==="match" && Array.isArray(v)){ v.forEach((val,k)=>{ const s = document.getElementById(`q${i}m${k}`); if(s) s.value = val; }); }
+    });
+  }
+}
+
+// Kijkt alle vragen na en toont per vraag goed/fout, juiste antwoord, uitleg en bron.
+function markAll(){
+  let score=0, max=0;
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    max += q.points;
+    const box = document.getElementById("q"+i), fb = document.getElementById("q"+i+"fb");
+    let got = 0;
+    if(q.type==="mc"){
+      const sel = form.querySelector(`input[name=q${i}]:checked`);
+      const v = sel ? +sel.value : -1;
+      document.getElementById(`q${i}o${q.answer}`).classList.add("correct-opt");
+      if(v===q.answer){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else { if(v>=0) document.getElementById(`q${i}o${v}`).classList.add("wrong-opt");
+        fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.options[q.answer])}</b>`; }
+    } else if(q.type==="fill"){
+      const v = norm(document.getElementById(`q${i}t`).value);
+      if(v && q.accept.some(a=>norm(a)===v)){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.show)}</b>`;
+    } else if(q.type==="match"){
+      q.pairs.forEach((p,k)=>{
+        const v = document.getElementById(`q${i}m${k}`).value, f = document.getElementById(`q${i}f${k}`);
+        if(v===p[1]){ got++; f.innerHTML=`<span class="ok">✔</span>`; }
+        else f.innerHTML=`<span class="no">✘</span> → ${esc(p[1])}`;
+      });
+      fb.innerHTML = `${got} van ${q.points} goed`;
+    }
+    if(q.uitleg) fb.innerHTML += `<div class="uitleg">💡 ${esc(q.uitleg)}</div>`;
+    if(q.src) fb.innerHTML += `<div class="src">Bron: Theorie-BV – ${esc(q.src)}</div>`;
+    q.got = got;
+    score += got;
+    box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
+  });
+  form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  return {score, max};
+}
+
+function grade(){
+  if(submitted || !started) return;
+  const st = collectState();
+  submitted = true;
+  clearInterval(timerId);
+  const {score, max} = markAll();
+  document.getElementById("submitBtn").disabled = true;
+  const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  const duurSec = Math.max(0, Math.min(TIME_LIMIT, Math.round((Date.now() - (eind - TIME_LIMIT*1000))/1000)));
+  saveResult(score, max, cijfer, duurSec, st);
+  clearState();
+  document.getElementById("submitWrap").classList.add("hidden");
+  const r = document.getElementById("result");
+  r.style.display="block";
+  r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
+    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de bron.</p>
+    <p class="lockmsg">🔒 Deze toets is nu vergrendeld. Je kunt je uitslag en de uitleg altijd terugzien, maar niet opnieuw maken. Een nieuwe toets verschijnt vanzelf in het overzicht.</p>
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+const timerEl = document.getElementById("timer");
+function tick(){
+  if(!started || submitted) return;
+  timeLeft = Math.max(0, Math.ceil((eind - Date.now())/1000));
+  timerEl.textContent = mmss(timeLeft);
+  timerEl.classList.toggle("warn", timeLeft<=300 && timeLeft>60);
+  timerEl.classList.toggle("crit", timeLeft<=60);
+  if(timeLeft<=0) grade();
+}
+
+function start(saved){
+  started = true;
+  eind = saved && saved.eind ? saved.eind : Date.now() + TIME_LIMIT*1000;
+  render(saved);
+  document.getElementById("startWrap").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("submitWrap").classList.remove("hidden");
+  saveState();
+  timerId = setInterval(tick, 1000);
+  tick();
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start(null));
+document.getElementById("submitBtn").addEventListener("click",()=>{
+  if(confirm("Weet je zeker dat je wilt inleveren? Daarna is de toets vergrendeld.")) grade();
+});
+form.addEventListener("keydown",e=>{ if(e.key==="Enter") e.preventDefault(); });
+form.addEventListener("input", saveState);
+form.addEventListener("change", saveState);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+window.addEventListener("beforeunload", e=>{
+  if(started && !submitted){ saveState(); e.preventDefault(); e.returnValue = ""; }
+});
+
+const savedState = loadState();
+if(savedState && savedState.eind) start(savedState);
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: () => started && !submitted,
+  staat: () => collectState(),
+  bekijk: (st) => {
+    start(Object.assign({}, st || {}, { eind: Date.now() + TIME_LIMIT*1000 }));
+    grade();
+    ["result","timer","submitWrap"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>

@@ -40,7 +40,6 @@
     .overzicht th:nth-child(2), .overzicht td:nth-child(2) { display:none; }
   }
   html, body { max-width:100%; }
-  .chip, .gen button, .gen input { min-height:40px; }
   .vak { border-top:6px solid var(--kleur, var(--paars)); display:flex; flex-direction:column; margin-bottom:0; }
   .vak h2 { display:flex; align-items:center; gap:10px; }
   .vak h2 .emoji { font-size:1.6rem; }
@@ -52,6 +51,11 @@
             color:#222; text-decoration:none; border:1px solid #e0d8ef; }
   a.toets:hover { background:#e7def7; }
   a.toets b { color:var(--paars); }
+  a.toets.gemaakt { background:#eef7f1; border-color:#cfe8d8; }
+  a.toets.gemaakt b { color:#2b6b45; }
+  a.toets .rechts { display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; flex-shrink:0; }
+  .knopje { display:inline-flex; align-items:center; min-height:40px; padding:4px 12px; border-radius:8px; background:var(--paars); color:#fff; font-weight:600; font-size:.88rem; white-space:nowrap; }
+  a.toets.gemaakt .knopje { background:#2e8b57; }
   .leeg { color:#888; font-style:italic; }
   .badges { display:flex; gap:8px; flex-wrap:wrap; }
   .badge { padding:4px 10px; border-radius:20px; font-size:.85rem; background:#eee; }
@@ -60,18 +64,10 @@
   table.pogingen { width:100%; border-collapse:collapse; font-size:.88rem; }
   table.pogingen th, table.pogingen td { padding:4px 6px; border-bottom:1px solid #eee; text-align:left; }
   table.pogingen th { color:#666; font-weight:600; }
-  .gen { margin-top:auto; padding-top:14px; border-top:1px dashed #d8cfe8; }
-  .gen form { display:flex; gap:8px; flex-wrap:wrap; }
-  .gen input { flex:1 1 100%; min-width:180px; font-size:.95rem; padding:8px 10px; border:1px solid #c9bfdc; border-radius:8px; }
   button { font-size:.95rem; padding:9px 16px; border:0; border-radius:8px; background:var(--paars); color:#fff; cursor:pointer; font-weight:600; }
   button:hover { filter:brightness(1.12); }
   .zwak { margin-top:10px; padding:8px 12px; border-radius:8px; background:#fdecea; border-left:5px solid var(--rood); font-size:.92rem; }
   .zwak.goed { background:#e5f5ec; border-left-color:var(--groen); }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .chip { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; padding:4px 10px; border-radius:16px; font-size:.8rem; font-weight:500; }
-  .chip:hover { background:#e2d7f3; filter:none; }
-  .chip.actief { background:var(--paars); color:#fff; border-color:var(--paars); }
-  .wacht { margin-top:8px; font-size:.88rem; color:#7a4b00; background:#fff4e0; border-radius:6px; padding:6px 10px; }
   #melding { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1e7a46; color:#fff; padding:14px 22px;
              border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.25); font-size:1rem; max-width:90%; display:none; z-index:20; }
   footer { text-align:center; color:#777; font-size:.85rem; }
@@ -101,6 +97,8 @@
   .dagvak .status.open { color:#b36b00; }
   .dagvak a.start { display:flex; align-items:center; min-height:44px; margin-top:8px; padding:8px 12px; border-radius:10px; background:#4a2f73; color:#fff; text-decoration:none; font-weight:600; overflow-wrap:anywhere; }
   .dagvak .leeg { margin:6px 0 0; }
+  .dagvak .bezig { margin:8px 0 0; padding:8px 12px; border-radius:10px; background:#fff4e0; color:#7a4b00; font-weight:600; }
+  .dagvak a.uitslag { display:inline-flex; align-items:center; min-height:40px; margin-top:6px; color:#2b6b45; font-weight:600; }
   .morgen { margin:12px 0 0; font-size:.95rem; }
   #vandaag details summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
   table.rooster { width:100%; border-collapse:collapse; font-size:.88rem; }
@@ -217,7 +215,6 @@
 <script src="sync.js" charset="utf-8"></script>
 <script>
 const RES_KEY = "julian-toetsen-resultaten";
-const AANVRAAG_KEY = "julian-toetsen-aanvragen";
 const TOETSEN = window.TOETSEN || [];
 const VAKKEN_MANIFEST = window.VAKKEN || [];
 
@@ -238,13 +235,16 @@ function fmtDatum(iso){
   return d.toLocaleDateString("nl-NL", { day:"numeric", month:"short" }) + " " + d.toLocaleTimeString("nl-NL", { hour:"2-digit", minute:"2-digit" });
 }
 function pad2(n){ return String(n).padStart(2, "0"); }
-function lokaleIso(d){
-  const off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-", a = Math.abs(off);
-  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sign}${pad2(Math.floor(a/60))}:${pad2(a%60)}`;
-}
 function leesJson(key){ try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; } catch(e) { return []; } }
 function slug(s){ return String(s).replace(/[^A-Za-z0-9]+/g, "-"); }
 function naamToets(pad){ return decodeURIComponent(String(pad).split("/").pop()); }
+// Vergrendeling: een toets met minstens één resultaat (ook via sync) is gemaakt -> alleen nog de uitslag bekijken.
+function laatsteResultaat(resultaten, t){
+  const vak = String(t.vak).toLowerCase(), naam = naamToets(t.pad);
+  const rs = resultaten.filter(r => String(r.vak).toLowerCase() === vak && r.toets === naam);
+  return rs.length ? rs[rs.length-1] : null;
+}
+function nieuwsteEerst(a, b){ return (new Date(b.aangemaakt).getTime() || 0) - (new Date(a.aangemaakt).getTime() || 0); }
 
 // Zwakke onderwerpen: laatste 3 pogingen met 'onderwerpen', gewogen 3-2-1 (nieuwste telt het zwaarst).
 // Zwak = gewogen percentage < 70%; max. 3, zwakste eerst.
@@ -270,13 +270,6 @@ function zwakkeOnderwerpen(vak){
 // Tijd van de laatste poging(en); >= 1790 s telt als "tijd op" (timer van 30 min liep af).
 function isTijdOp(r){ return (+r.duurSec || 0) >= 1790; }
 function duurLabel(r){ return isTijdOp(r) ? "tijd op" : fmtDuur(r.duurSec); }
-function duurTekst(vak){
-  const rs = leesJson(RES_KEY).filter(r => r && r.vak === vak && isFinite(+r.duurSec) && r.duurSec !== null && r.duurSec !== "")
-    .sort((a,b) => new Date(a.datum) - new Date(b.datum)).slice(-2).reverse();
-  if (!rs.length) return "-";
-  const een = r => fmtDuur(r.duurSec) + (isTijdOp(r) ? ", tijd op" : "");
-  return een(rs[0]) + (rs[1] ? ` (vorige: ${een(rs[1])})` : "");
-}
 function zwakTekst(lijst){ return lijst.length ? lijst.map(o => `${o.onderwerp} (${o.pct}%)`).join(", ") : "-"; }
 
 // ---- Leerplanning (rooster.js): blok "Vandaag" ----
@@ -317,7 +310,13 @@ function renderVandaag(resultaten, vakNamen){
     return `<div class="dagvak${o.soort === "toets" ? " toetsdag" : ""}">
       <div class="kop"><span>${EMOJI[key] || "📘"} ${esc(vak)}</span><span class="soort">${SOORT[o.soort]}</span>${status}</div>
       ${o.soort === "toets" ? `<p class="leeg" style="font-style:normal">Succes vandaag! 🍀${toetsen.length ? " Nog even snel oefenen kan hieronder." : ""}</p>` : ""}
-      ${toetsen.length ? toetsen.map(t => `<a class="start" href="${esc(encodeURI(t.pad))}">▶ ${esc(t.titel)}</a>`).join("")
+      ${toetsen.length ? (() => {
+          const open = toetsen.filter(t => !laatsteResultaat(resultaten, t)).sort(nieuwsteEerst);
+          if (open.length) return `<a class="start" href="${esc(encodeURI(open[0].pad))}">▶ ${esc(open[0].titel)}</a>`;
+          const gemaakt = toetsen.slice().sort(nieuwsteEerst)[0], r = laatsteResultaat(resultaten, gemaakt);
+          return `<p class="bezig">🛠 Nieuwe toets wordt gemaakt…</p>
+            <a class="uitslag" href="${esc(encodeURI(gemaakt.pad))}">✅ ${esc(gemaakt.titel)} – cijfer ${fmtCijfer(+r.cijfer)} · Bekijk uitslag</a>`;
+        })()
         : `<p class="leeg">Nog geen oefentoets voor ${esc(vak)}.</p>`}
     </div>`;
   };
@@ -344,7 +343,6 @@ document.addEventListener("visibilitychange", () => {
 function render(){
   const resultaten = leesJson(RES_KEY).filter(r => r && r.vak)
     .sort((a,b) => new Date(a.datum) - new Date(b.datum));
-  const aanvragen = leesJson(AANVRAAG_KEY);
 
   // Vakkenlijst: manifest + vakken met toetsen + vakken met resultaten
   const vakNamen = [];
@@ -388,18 +386,19 @@ function render(){
   // ---- Per vak ----
   document.getElementById("vakken").innerHTML = perVak.map((p, i) => {
     const info = VAKKEN_MANIFEST.find(v => v.vak === p.vak);
-    const focusSuggesties = (info && Array.isArray(info.focus)) ? info.focus.filter(Boolean) : [];
     const zwak = zwakkeOnderwerpen(p.vak);
-    const nieuwsteToets = p.toetsen.reduce((m,t) => Math.max(m, new Date(t.aangemaakt).getTime() || 0), 0);
-    const open = aanvragen.filter(a => a.vak === p.vak && new Date(a.tijd).getTime() > nieuwsteToets
-                                       && Date.now() - new Date(a.tijd).getTime() < 6*3600*1000);
     const toetsLijst = p.toetsen.length
-      ? `<ul class="toetsen">${p.toetsen.map(t => {
-          const n = resultaten.filter(r => r.vak === p.vak && r.toets === naamToets(t.pad)).length;
-          return `<li><a class="toets" href="${esc(encodeURI(t.pad))}"><span><b>▶ ${esc(t.titel)}</b><br>
-            <span class="meta">gemaakt op ${fmtDatum(t.aangemaakt)}</span></span>
-            <span class="meta">${n ? n + "× geoefend" : "nog niet geoefend"}</span></a></li>`; }).join("")}</ul>`
-      : `<p class="leeg">Nog geen toets voor dit vak – genereer er hieronder een!</p>`;
+      ? `<ul class="toetsen">${p.toetsen.slice().sort(nieuwsteEerst).map(t => {
+          const r = laatsteResultaat(resultaten, t);
+          return r
+            ? `<li><a class="toets gemaakt" href="${esc(encodeURI(t.pad))}"><span><b>✅ ${esc(t.titel)}</b><br>
+              <span class="meta">gemaakt op ${fmtDatum(r.datum)}</span></span>
+              <span class="rechts"><span class="meta">✅ gemaakt – cijfer ${fmtCijfer(+r.cijfer)}</span><span class="knopje">Bekijk uitslag</span></span></a></li>`
+            : `<li><a class="toets" href="${esc(encodeURI(t.pad))}"><span><b>▶ ${esc(t.titel)}</b><br>
+              <span class="meta">nieuw sinds ${fmtDatum(t.aangemaakt)}</span></span>
+              <span class="rechts"><span class="meta">nog niet gemaakt</span><span class="knopje">Start</span></span></a></li>`; }).join("")}</ul>
+          ${p.toetsen.every(t => laatsteResultaat(resultaten, t)) ? `<p class="meta">🛠 Nieuwe toets wordt gemaakt…</p>` : ""}`
+      : `<p class="leeg">Nog geen toets voor dit vak.</p>`;
     const pogingen = p.rs.length
       ? `<table class="pogingen"><tr><th>Datum</th><th>Toets</th><th>Score</th><th>Cijfer</th><th>Tijd</th></tr>
           ${p.rs.slice().reverse().map(r => `<tr><td>${fmtDatum(r.datum)}</td><td title="${esc(r.titel || r.toets)}">${esc((r.titel || r.toets || "").slice(0, 34))}</td>
@@ -418,28 +417,8 @@ function render(){
         : zwak.heeftData ? `<div class="zwak goed">👍 Geen zwakke onderwerpen bij de laatste pogingen.</div>` : ""}
       <h3>Toetsen</h3>${toetsLijst}
       <h3>Scores</h3>${pogingen}
-      <div class="gen">
-        <h3 style="margin-top:0">✨ Nieuwe toets genereren</h3>
-        <form data-vak="${esc(p.vak)}">
-          <input type="text" name="focus" list="focus-${slug(p.vak)}" placeholder="${esc(focusSuggesties.length ? "Focus (optioneel), bijv. " + focusSuggesties[0] : "Focus (optioneel), bijv. een hoofdstuk of onderwerp")}" title="Optioneel: waar moet de nieuwe toets extra over gaan? Kies een onderwerp hieronder of typ zelf iets." autocomplete="off">
-          <datalist id="focus-${slug(p.vak)}">${focusSuggesties.map(s => `<option value="${esc(s)}"></option>`).join("")}</datalist>
-          <button type="submit">Nieuwe toets genereren</button>
-        </form>
-        ${focusSuggesties.length ? `<div class="chips">${focusSuggesties.map(s => `<button type="button" class="chip" data-focus="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}
-        ${open.length ? `<div class="wacht">⏳ Aanvraag verstuurd om ${fmtDatum(open[open.length-1].tijd)} – ververs deze pagina over een paar minuten.</div>` : ""}
-      </div>
     </section>`;
   }).join("");
-
-  document.querySelectorAll(".gen form").forEach(f => f.addEventListener("submit", e => {
-    e.preventDefault();
-    vraagAan(f.dataset.vak, f.elements.focus.value.trim());
-  }));
-  document.querySelectorAll(".gen .chip").forEach(c => c.addEventListener("click", () => {
-    const inp = c.closest(".gen").querySelector("input[name=focus]");
-    inp.value = c.dataset.focus; inp.focus();
-    c.closest(".chips").querySelectorAll(".chip").forEach(x => x.classList.toggle("actief", x === c));
-  }));
 }
 
 function toonMelding(tekst){
@@ -447,49 +426,6 @@ function toonMelding(tekst){
   m.textContent = tekst;
   m.style.display = "block";
   clearTimeout(toonMelding.t); toonMelding.t = setTimeout(() => m.style.display = "none", 9000);
-}
-
-function vraagAan(vak, focus){
-  const zwak = zwakTekst(zwakkeOnderwerpen(vak).lijst), duur = duurTekst(vak);
-  // Online (GitHub Pages): geen downloadmap om op te pikken, dus vraag het via WhatsApp aan papa.
-  if (location.protocol !== "file:") {
-    const bericht = `Hoi pap, mag ik een nieuwe oefentoets ${vak}? Focus: ${focus || "-"}\nZwak: ${zwak}\nTijd: ${duur}`;
-    const waUrl = "https://wa.me/?text=" + encodeURIComponent(bericht);
-    const w = window.open(waUrl, "_blank");
-    if (w) w.opener = null; else location.href = waUrl;
-    toonMelding("✅ Bericht naar papa klaargezet – de nieuwe toets verschijnt later op deze site");
-    return;
-  }
-  const nu = new Date();
-  const stamp = `${nu.getFullYear()}${pad2(nu.getMonth()+1)}${pad2(nu.getDate())}-${pad2(nu.getHours())}${pad2(nu.getMinutes())}${pad2(nu.getSeconds())}`;
-  const veiligVak = vak.replace(/[\\/:*?"<>|]/g, "_");
-  const tekst = [
-    "TOETS-AANVRAAG",
-    `vak: ${vak}`,
-    `focus: ${focus || "(geen - gebruik alle lesstof)"}`,
-    `tijd: ${lokaleIso(nu)}`,
-    `lesstofmap: ${vak}`,
-    `doelmap: ${vak}/Oefentoets/`,
-    "formaat: zie TOETS-FORMAAT.md in de map 'toetsweek 2 -2026'",
-    `zwak: ${zwak}`,
-    `duur: ${duur}`,
-    ""
-  ].join("\r\n");
-  const blob = new Blob([tekst], { type:"text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = `toets-aanvraag_${veiligVak}_${stamp}.txt`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-  try {
-    const lijst = leesJson(AANVRAAG_KEY);
-    lijst.push({ vak, focus, tijd: nu.toISOString() });
-    localStorage.setItem(AANVRAAG_KEY, JSON.stringify(lijst.slice(-50)));
-  } catch(e) {}
-
-  toonMelding("✅ Aanvraag verstuurd – de nieuwe toets verschijnt binnen ~10-15 minuten; ververs dan deze pagina");
-  render();
 }
 
 render();

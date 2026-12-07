@@ -40,9 +40,9 @@
   }
   // Voegt extern samen met wat NU lokaal staat en schrijft alleen weg als er iets verandert.
   function voegSamenLokaal(extern) {
-    detecteerNieuw();   // eigen nieuwe toets eerst in de meldingswachtrij, vóór er externe records bijkomen
     var lokaal = leesRes();
     if (lokaal === null) throw new Error("De lokale scores zijn onleesbaar – er is niets aangepast.");
+    onthoud(lokaal);    // eigen toetsen zijn al bij het opslaan gemeld; de rest kwam van een ander tabblad
     var samen = merge(lokaal, extern);
     var oud = JSON.stringify(lokaal), nieuw = JSON.stringify(samen);
     onthoud(samen);     // binnengekomen via sync/import: nooit een melding
@@ -93,6 +93,7 @@
     lijst.forEach(function (r) {
       if (!r || typeof r !== "object") return;
       var k = meldSleutel(r); if (bekend[k]) return; bekend[k] = 1;
+      bewaarAntwoorden(r);   // eigen antwoorden bewaren voor de terugblik (alleen als het om déze toets gaat)
       if (g.indexOf(k) >= 0 || w.some(function (x) { return x.k === k; })) return;
       w.push({ k: k, tekst: tekstVoor(r), tijd: new Date().toISOString() }); erbij = true;
     });
@@ -102,11 +103,74 @@
     // Inhaken op het opslaan door de toets zelf (synchroon, alleen in de wachtrij zetten; versturen gebeurt los).
     var origSet = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) {
+      // Terugblik op een gemaakte toets: het nakijken mag geen resultaat of voortgang opslaan.
+      if (bekijkModus && (this === window.sessionStorage || (this === window.localStorage && k === RES_KEY))) return;
+      var eigen = this === window.localStorage && k === RES_KEY;
+      // Wat er al stond (ook van een ander tabblad, nog vóór diens storage-event) is niet hier gemaakt.
+      if (eigen) try { onthoud(leesRes()); } catch (e) {}
       origSet.call(this, k, v);
-      if (this === window.localStorage && k === RES_KEY) { try { detecteerNieuw(); } catch (e) {} }
+      if (eigen) {
+        try { detecteerNieuw(); } catch (e) {}
+        setTimeout(controleerSlot, 0);
+      }
     };
     // Door een ander tabblad (bv. sync op de index) toegevoegd = niet hier gemaakt.
-    window.addEventListener("storage", function (e) { if (e.key === RES_KEY) onthoud(leesRes()); });
+    window.addEventListener("storage", function (e) { if (e.key === RES_KEY) { onthoud(leesRes()); controleerSlot(); } });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", controleerSlot);
+    else setTimeout(controleerSlot, 0);
+  }
+
+  // ---------- vergrendeling: een gemaakte toets kan alleen nog als uitslag bekeken worden ----------
+  // Een toets geeft zich op via window.JT_TOETS = {vak, bezig(), staat(), bekijk(staat, record)} (zie TOETS-FORMAAT.md).
+  // Julians antwoorden staan alleen lokaal (key julian-toetsen-antwoorden), niet in het resultaat en niet in de gist.
+  var ANTW_KEY = "julian-toetsen-antwoorden";   // {"<vak>|<toets>": {datum, staat}}
+  var DEZE = decodeURIComponent(location.pathname.split("/").pop());
+  var DEZE_MAP = (function () { var d = decodeURIComponent(location.pathname).split("/"); return d.length >= 3 ? d[d.length - 3] : ""; })();
+  var bekijkModus = false, hierIngeleverd = false, vergrendeld = false;
+  function lc(s) { return String(s || "").trim().toLowerCase(); }
+  function isDeze(r) {
+    var T = window.JT_TOETS;
+    return !!r && typeof r === "object" && r.toets === DEZE && lc(r.vak) === lc((T && T.vak) || DEZE_MAP);
+  }
+  function bewaarAntwoorden(r) {
+    var T = window.JT_TOETS;
+    if (!T || typeof T.staat !== "function" || bekijkModus || !isDeze(r)) return;
+    hierIngeleverd = true;
+    try { var a = leesJson(ANTW_KEY); a[r.vak + "|" + r.toets] = { datum: r.datum, staat: T.staat() }; localStorage.setItem(ANTW_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function controleerSlot() {
+    var T = window.JT_TOETS;
+    if (!IS_TOETS || !T || typeof T.bekijk !== "function" || vergrendeld || hierIngeleverd) return;
+    try { if (T.bezig()) return; } catch (e) { return; }
+    var lijst = (leesRes() || []).filter(isDeze);
+    if (!lijst.length) return;
+    lijst.sort(function (a, b) { return (Date.parse(a.datum) || 0) - (Date.parse(b.datum) || 0); });
+    var antw = leesJson(ANTW_KEY), rec = null, staat = null;
+    lijst.forEach(function (r) { var x = antw[r.vak + "|" + r.toets]; if (x && x.datum === r.datum) { rec = r; staat = x.staat || null; } });
+    if (!rec) rec = lijst[lijst.length - 1];
+    vergrendeld = true; bekijkModus = true;
+    var ok = false;
+    try { ok = T.bekijk(staat, rec) !== false; } catch (e) { ok = false; try { console.error(e); } catch (x) {} }
+    finally { bekijkModus = false; }
+    toonSlot(rec, ok, !!staat);
+  }
+  function toonSlot(rec, ok, metAntwoorden) {
+    var d = new Date(rec.datum), datum = isNaN(d) ? "eerder" : d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "long" }) +
+      " om " + d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+    var c = typeof rec.cijfer === "number" ? rec.cijfer.toFixed(1).replace(".", ",") : String(rec.cijfer || "?");
+    var el = document.createElement("div");
+    el.id = "jtSlot"; el.setAttribute("role", "status");
+    el.style.cssText = "background:#fff6ea;border:3px solid #e67e22;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:1rem;line-height:1.4;color:#222;overflow-wrap:anywhere";
+    el.innerHTML = "<b>🔒 Al gemaakt op " + datum + " – cijfer " + c + "</b> (" + rec.score + "/" + rec.max + ")<br>" +
+      (ok ? "Deze toets kun je niet opnieuw maken. Hieronder zie je alle vragen met het juiste antwoord, de uitleg en de bron." +
+            (metAntwoorden ? " Jouw eigen antwoorden staan erbij."
+                           : " Jouw antwoorden zijn op dit apparaat niet bewaard, daarom staat overal ✘ – kijk naar de juiste antwoorden.")
+          : "Deze toets kun je niet opnieuw maken. De vragen van deze toets kunnen hier helaas niet meer worden teruggehaald.") +
+      "<br><a href=\"../../index.html\" style=\"display:inline-flex;align-items:center;min-height:44px;font-weight:600\">← Terug naar het overzicht</a>";
+    var main = document.querySelector("main") || document.body;
+    main.insertBefore(el, main.firstChild);
+    if (!ok) Array.prototype.forEach.call(main.children, function (k) { if (k !== el) k.style.display = "none"; });
+    window.scrollTo(0, 0);
   }
   function stuur(topic, tekst, titel) {
     return fetch(NTFY + "/" + encodeURIComponent(topic), { method: "POST", cache: "no-store", body: tekst,

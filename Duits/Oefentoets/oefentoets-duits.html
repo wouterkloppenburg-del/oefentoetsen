@@ -81,7 +81,7 @@
     <p>Je hebt <b>30 minuten</b>. Bij 0:00 wordt de toets automatisch ingeleverd.
        Hoofdletters en extra spaties maken bij invulvragen niet uit, en <i>ss</i> mag in plaats van <i>ß</i>.
        Gebruik de knoppen <b>ä ö ü ß</b> bovenaan voor speciale letters.</p>
-    <p>Elke keer dat je de pagina opnieuw laadt, krijg je een <b>nieuwe toets</b> met andere vragen.</p>
+    <p>Je kunt deze toets <b>één keer</b> maken. Daarna kun je de uitslag met de juiste antwoorden steeds terugkijken.</p>
     <button class="groot" id="startKnop">Start de toets</button>
   </div>
 
@@ -438,7 +438,7 @@ function inleveren(automatisch) {
   try {
     const KEY = "julian-toetsen-resultaten";
     const lijst = JSON.parse(localStorage.getItem(KEY) || "[]");
-    lijst.push({ vak: "Duits", toets: BESTAND, titel: TITEL, score, max, cijfer, duurSec, datum: new Date().toISOString(), onderwerpen });
+    lijst.push({ vak: "Duits", toets: BESTAND, titel: TITEL, score, max, cijfer, duurSec, datum: new Date().toISOString(), onderwerpen, seed: SEED });
     localStorage.setItem(KEY, JSON.stringify(lijst));
   } catch (e) { console.warn("Opslaan mislukt", e); }
 
@@ -451,7 +451,6 @@ function inleveren(automatisch) {
     <p><b>${score}</b> van de <b>${max}</b> punten goed · tijd: ${mm}:${ss}</p>
     <table class="secties">${perSectie.map(([t, a, b]) => `<tr><td>${t}</td><td>${a} / ${b}</td></tr>`).join("")}</table>
     <p>Hieronder zie je per vraag wat goed en fout was.</p>
-    <button class="groot" onclick="location.reload()">Nieuwe toets</button>
     <button class="groot tweede" onclick="location.href='../../index.html'">Naar overzicht</button>`;
   u.classList.remove("verborgen");
   document.getElementById("toets").before(u);
@@ -532,6 +531,30 @@ if (sessie && sessie.eindTijd) {
   herstelAntwoorden(sessie.antwoorden);
   startToets(sessie.eindTijd);
 }
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+// De vragen worden met de opgeslagen seed exact opnieuw opgebouwd.
+window.JT_TOETS = {
+  vak: "Duits",
+  bezig: () => !!startTijd && !ingeleverd,
+  staat: () => ({ seed: SEED, antwoorden: alleVragen().map(q => {
+    if (q.type === "tekst") return q.el.querySelector("input").value;
+    const sel = q.el.querySelector("input:checked"); return sel ? sel.value : null;
+  }) }),
+  bekijk: (st, rec) => {
+    const seed = (st && st.seed) || (rec && rec.seed);
+    if (!seed) return false;
+    rngState = seed;
+    SECTIES.length = 0;
+    document.getElementById("toets").innerHTML = "";
+    bouwToets();
+    herstelAntwoorden(st && st.seed === seed ? st.antwoorden : null);
+    startToets(Date.now() + DUUR_SEC * 1000);
+    inleveren(false);
+    ["uitslag", "timer"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
 </script>
 <script src="../../sync.js"></script>
 </body>

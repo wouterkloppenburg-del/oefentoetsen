@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T08:46:10";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T09:38:44";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -92,6 +92,12 @@ window.TOETSEN = [
         "aangemaakt":  "2026-12-06T13:09:30"
     },
     {
+        "vak":  "Beeldende vorming",
+        "titel":  "Oefentoets Beeldende vorming \u2013 variant 2 \u2013 Materialen \u0026 Compositie",
+        "pad":  "Beeldende vorming/Oefentoets/Oefentoets_Beeldende-vorming_2.html",
+        "aangemaakt":  "2026-12-07T09:08:08"
+    },
+    {
         "vak":  "Duits",
         "titel":  "Oefentoets Duits \u2013 Toetsweek 2",
         "pad":  "Duits/Oefentoets/oefentoets-duits.html",
@@ -102,6 +108,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets Geschiedenis \u2013 Reformatie \u0026 Nederlandse Opstand",
         "pad":  "Geschiedenis/Oefentoets/Oefentoets_Geschiedenis_Reformatie-Opstand.html",
         "aangemaakt":  "2026-12-06T13:09:30"
+    },
+    {
+        "vak":  "Geschiedenis",
+        "titel":  "Oefentoets Geschiedenis \u2013 Reformatie \u0026 Nederlandse Opstand (variant 2)",
+        "pad":  "Geschiedenis/Oefentoets/Oefentoets_Geschiedenis_Reformatie-Opstand_2.html",
+        "aangemaakt":  "2026-12-07T09:14:29"
     },
     {
         "vak":  "Natuurkunde",

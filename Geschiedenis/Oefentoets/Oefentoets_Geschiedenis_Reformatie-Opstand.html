@@ -603,6 +603,9 @@ quiz.addEventListener('input', function () { bewaar(); });
 var SK = 'toets-sessie:' + location.pathname, seed0 = 0;
 function bewaar() {
   if (klaar || !eindTijd) return;
+  try { sessionStorage.setItem(SK, JSON.stringify({ seed: seed0, start: startTijd, eind: eindTijd, ans: huidigeAns() })); } catch (e) {}
+}
+function huidigeAns() {
   var ans = {};
   ALLE.forEach(function (q) {
     var el = document.getElementById(q.id);
@@ -612,7 +615,7 @@ function bewaar() {
     else if (q.type === 'open') ans[q.id] = el.querySelector('textarea').value;
     else if (q.type === 'order') ans[q.id] = Array.prototype.map.call(el.querySelectorAll('li'), function (li) { return li.dataset.item; });
   });
-  try { sessionStorage.setItem(SK, JSON.stringify({ seed: seed0, start: startTijd, eind: eindTijd, ans: ans })); } catch (e) {}
+  return ans;
 }
 function herstel(st) {
   ALLE.forEach(function (q) {
@@ -715,7 +718,7 @@ function saveResult(score, max, cijfer, duurSec) {
     var arr = JSON.parse(localStorage.getItem(K) || '[]');
     if (!Array.isArray(arr)) arr = [];
     opgeslagen = { vak: VAK, toets: decodeURIComponent(location.pathname.split('/').pop()), titel: document.title,
-      score: score, max: max, cijfer: cijfer, duurSec: duurSec, datum: new Date().toISOString(), onderwerpen: perOnderwerp() };
+      score: score, max: max, cijfer: cijfer, duurSec: duurSec, datum: new Date().toISOString(), onderwerpen: perOnderwerp(), seed: seed0 };
     arr.push(opgeslagen);
     localStorage.setItem(K, JSON.stringify(arr));
   } catch (e) {}
@@ -765,7 +768,7 @@ function inleveren(auto) {
     '<p>Cijfer: <span class="big" id="cijferTxt"></span></p>' +
     '<p class="hint">Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de dia waar het staat. ' +
     'Bij de open vragen (E) kun je zelf afvinken wat er wel stond, maar anders geformuleerd was. Je score wordt dan bijgewerkt. Je resultaat is opgeslagen op de overzichtspagina.</p>' +
-    '<button type="button" onclick="location.reload()">Opnieuw maken</button>';
+    '<a href="../../index.html">← Terug naar het overzicht</a>';
   toonScore(score, max, cijfer);
   r.classList.remove('hidden');
   window.scrollTo(0, 0);
@@ -815,6 +818,23 @@ document.getElementById('submitBtn').addEventListener('click', function () {
   if (leeg && !confirm('Je hebt nog ' + leeg + ' vraag/vragen (deels) niet beantwoord. Toch inleveren?')) return;
   inleveren(false);
 });
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+// De vragen worden met de opgeslagen seed exact opnieuw opgebouwd.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: function () { return !!eindTijd && !klaar; },
+  staat: function () { return { seed: seed0, ans: huidigeAns() }; },
+  bekijk: function (st, rec) {
+    var s = (st && st.seed) || (rec && rec.seed);
+    if (!s) return false;
+    begin({ seed: s, start: Date.now(), eind: Date.now() + DUUR * 1000, ans: (st && st.seed === s && st.ans) || {} });
+    inleveren(false);
+    opgeslagen = null;   // zelf afvinken in de terugblik verandert het opgeslagen resultaat niet
+    ['result', 'timer'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    return true;
+  }
+};
 })();
 </script>
 <script src="../../sync.js"></script>

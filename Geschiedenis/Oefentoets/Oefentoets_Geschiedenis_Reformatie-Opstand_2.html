@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets Geschiedenis – Reformatie &amp; Nederlandse Opstand (variant 2)</title>
+<style>
+  :root { --main:#7a3e12; --green:#2e8b57; --red:#c0392b; --orange:#e67e22; --grey:#f5f1ec; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI", Arial, sans-serif; margin:0; background:#f1ece6; color:#222; line-height:1.45; }
+  header { position:sticky; top:0; z-index:10; background:var(--main); color:#fff; padding:10px 20px;
+           display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; }
+  #timer { font-size:1.6rem; font-weight:bold; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.15);
+           padding:4px 14px; border-radius:8px; }
+  #timer.warn { background:var(--orange); } #timer.danger { background:var(--red); animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.6; } }
+  main { max-width:880px; margin:20px auto; padding:0 14px 60px; }
+  .card { background:#fff; border-radius:10px; padding:18px 22px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .q h3 { margin:0 0 10px; font-size:1rem; display:flex; justify-content:space-between; gap:10px; }
+  .pts { color:#666; font-weight:normal; white-space:nowrap; }
+  .section { color:var(--main); margin:26px 0 10px; font-size:1.15rem; }
+  label.opt { display:flex; align-items:center; gap:6px; min-height:44px; box-sizing:border-box; padding:6px 10px; border:1px solid #ddd3c8; border-radius:6px; margin:5px 0; cursor:pointer; }
+  label.opt:hover { background:var(--grey); }
+  input[type=text] { font-size:1rem; padding:6px 8px; border:1px solid #bbb; border-radius:6px; width:320px; max-width:100%; }
+  textarea { font-family:inherit; font-size:1rem; padding:8px; border:1px solid #bbb; border-radius:6px; width:100%; min-height:110px; }
+  select { font-size:.95rem; padding:5px; border:1px solid #bbb; border-radius:6px; max-width:100%; }
+  table.match { border-collapse:collapse; width:100%; table-layout:fixed; }
+  table.match td { padding:5px 6px; border-bottom:1px solid #eee; vertical-align:middle; overflow-wrap:anywhere; }
+  table.match td:first-child { font-weight:600; width:38%; }
+  table.match select { width:100%; }
+  ol.order { list-style:none; padding:0; margin:0; }
+  ol.order li { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid #ddd3c8; border-radius:6px;
+                margin:5px 0; background:#fffdfb; }
+  ol.order li .nr { font-weight:bold; color:var(--main); width:22px; }
+  ol.order li .lbl { flex:1; }
+  ol.order button { padding:2px 9px; font-size:.95rem; background:#8d6e55; }
+  button { font-size:1rem; padding:10px 22px; border:0; border-radius:8px; background:var(--main); color:#fff; cursor:pointer; }
+  #startBtn, #result > button { min-height:44px; }
+  button:hover { filter:brightness(1.1); }
+  button:disabled { opacity:.35; cursor:default; }
+  .feedback { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:.95rem; }
+  .feedback.good { background:#e5f5ec; border-left:5px solid var(--green); }
+  .feedback.half { background:#fff4e0; border-left:5px solid var(--orange); }
+  .feedback.bad  { background:#fdecea; border-left:5px solid var(--red); }
+  .locked input, .locked select, .locked textarea, .locked ol.order button { pointer-events:none; }
+  .locked input.selfcheck { pointer-events:auto; }
+  .ok { color:var(--green); font-weight:bold; } .nok { color:var(--red); font-weight:bold; }
+  #result h2 { margin-top:0; } .big { font-size:2.2rem; font-weight:bold; }
+  .hidden { display:none; }
+  .hint { color:#555; font-size:.9rem; }
+  select, input[type=text] { min-height:40px; }
+  button { min-height:44px; }
+  label.self { min-height:44px; display:flex; align-items:center; }
+  .bron { display:inline-block; margin-top:4px; font-size:.85rem; color:#7a3e12; background:#f5ebe0; padding:1px 8px; border-radius:10px; }
+  .vaag { display:block; margin-top:4px; color:#8a5a00; }
+  .tip { background:#eef4fb; border-left:4px solid #3a78b5; padding:6px 10px; border-radius:4px; font-size:.92rem; margin:0 0 8px; }
+  .wijzer { background:#fffaf2; border:2px solid #e2c9a6; }
+  .wijzer h3 { margin-top:0; color:var(--main); }
+  .wijzer ul { margin:6px 0 10px; padding-left:20px; }
+  .vb { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:.92rem; }
+  .vb div { padding:8px 10px; border-radius:6px; }
+  .vb .slecht { background:#fdecea; } .vb .goed { background:#e5f5ec; }
+  ul.elems { list-style:none; padding:0; margin:6px 0; }
+  ul.elems li { padding:3px 0; }
+  .model { background:#f7f7f7; border-radius:6px; padding:8px 10px; margin-top:6px; }
+  label.self { font-size:.88rem; color:#555; margin-left:6px; cursor:pointer; }
+  @media (max-width:600px) {
+    .vb { grid-template-columns:1fr; }
+    header { padding:8px 10px; } header h1 { font-size:.95rem; } header a { padding:10px 4px; }
+    .card { padding:14px 12px; } main { padding:0 8px 60px; }
+    table.match tr { display:block; border-bottom:1px solid #eee; padding:6px 0; }
+    table.match td { display:block; width:auto !important; border:0; padding:2px 0; }
+    ol.order button { min-width:44px; min-height:44px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Geschiedenis – Reformatie &amp; Nederlandse Opstand (variant 2)</h1>
+  <div id="timer">30:00</div>
+</header>
+
+<main>
+  <div id="start" class="card">
+    <h2>Welkom Julian!</h2>
+    <p>Deze oefentoets gaat over <b>§1.3 De Reformatie</b> en <b>§1.4 De Nederlandse Opstand (1568–1648)</b>. Alle vragen komen uit de PowerPoint van de les. Na het inleveren zie je bij elke vraag van welke dia hij komt.</p>
+    <ul>
+      <li>Je hebt <b>30 minuten</b>. Als de tijd op is, wordt de toets automatisch ingeleverd.</li>
+      <li>Er zijn vijf soorten vragen: meerkeuze, koppelen, volgorde (tijdlijn), invullen en <b>open vragen (formuleren)</b>.</li>
+      <li>Bij invulvragen tellen hoofdletters, accenten en kleine typfouten niet mee. Jaartallen moeten wel precies kloppen.</li>
+      <li>Bij de open vragen krijg je punten voor elk onderdeel dat in je antwoord staat. Dat moet het begrip, oorzaak en gevolg en een signaalwoord zijn. Schrijf volledige zinnen: losse trefwoorden tellen niet mee. Bewaar ongeveer <b>8 minuten</b> voor dit deel.</li>
+      <li>Dit is <b>variant 2</b>, met andere vragen dan de eerste toets. Je kunt deze toets <b>maar één keer</b> maken; daarna kun je alleen nog de uitslag en de uitleg bekijken.</li>
+      <li>Per ongeluk de pagina herladen? Je antwoorden blijven bewaard en de klok loopt gewoon door.</li>
+    </ul>
+    <button id="startBtn" type="button">Start de toets</button>
+  </div>
+
+  <div id="result" class="card hidden"></div>
+  <form id="quiz" class="hidden" autocomplete="off"></form>
+  <div id="submitCard" class="card hidden" style="text-align:center">
+    <p class="hint">Klaar? Controleer je antwoorden en lever in.</p>
+    <button id="submitBtn" type="button">Inleveren</button>
+  </div>
+</main>
+
+<script>
+(function () {
+'use strict';
+var VAK = 'Geschiedenis';
+var DUUR = 30 * 60;
+
+/* Signaalwoorden voor oorzaak/gevolg en vergelijken */
+var SIGNAAL = ['doordat','daardoor','omdat','want','waardoor','hierdoor','dus','zodat','daarom','leidde tot','leidt tot','leidden tot','zorgde','zorgden','als gevolg','gevolg'];
+var VERGELIJK = ['terwijl','maar','in tegenstelling','daarentegen','anders dan','verschil','juist','allebei','beide','net als'];
+
+var SCHRIJFWIJZER =
+  '<div class="card wijzer"><h3>✍️ Schrijfwijzer: zo haal je alle punten bij een open vraag</h3><ul>' +
+  '<li><b>Beantwoord precies wat er gevraagd wordt.</b> Kijk naar het opdrachtwoord: <i>noem</i> (opsommen), <i>leg uit</i> (oorzaak → gevolg), <i>vergelijk</i> (beide kanten).</li>' +
+  '<li><b>Gebruik het begrip uit de vraag</b> letterlijk in je antwoord, bijvoorbeeld <i>centralisatie</i> of <i>hagenpreken</i>.</li>' +
+  '<li><b>Noem oorzaak én gevolg</b> en verbind ze met een signaalwoord: <i>doordat, daardoor, omdat, want, waardoor, dus</i>.</li>' +
+  '<li>Bij <b>vergelijken</b> noem je allebei de kanten in één zin, met <i>terwijl</i> of <i>maar</i>.</li>' +
+  '<li><b>Schrijf volledige zinnen</b>, dus geen losse woorden of pijltjes.</li>' +
+  '<li>Staat er <b>"noem twee"</b>? Geef dan ook echt twee dingen en nummer ze (1… 2…).</li>' +
+  '<li><b>Wees concreet:</b> gebruik de namen, jaartallen en begrippen uit de les.</li></ul>' +
+  '<p style="margin:4px 0"><b>Voorbeeld</b> (dia 18): <i>Leg uit hoe Alkmaar zich in 1573 kon verdedigen tegen de Spanjaarden.</i></p>' +
+  '<div class="vb"><div class="slecht"><b>✘ Te vaag (0–1 pt):</b><br>"Met water."</div>' +
+  '<div class="goed"><b>✔ Volledig:</b><br>"Alkmaar werd belegerd door de Spanjaarden. De watergeuzen staken de dijken door, <u>waardoor</u> de Spaanse soldaten in de modder kwamen te staan."</div></div></div>';
+
+/* ---------- Vragen (elke vraag heeft een bron: dianummer in de PowerPoint) ---------- */
+var SECTIES = [
+ { titel: 'A. Meerkeuze', vragen: [
+  { type:'mc', onderwerp:'Maarten Luther en zijn kritiek', bron:'dia 5', q:'Welke van deze uitspraken was <b>géén</b> standpunt van Maarten Luther?',
+    opts:['Het celibaat moet verplicht blijven',
+          'Handel in aflaat is verkeerd',
+          'Er is een Duitse vertaling van de Bijbel nodig',
+          'De kerk kijkt niet om naar de armen'],
+    a:0, uitleg:'Luther vond juist dat het celibaat <b>niet</b> verplicht mocht zijn. Zijn andere standpunten (dia 5): handel in aflaat verkeerd, machtsmisbruik geestelijken, kerk is te machtig, kerk kijkt niet om naar armen, beelden/kunst in kerk onnodig, heiligen- en relikwieënverering is verkeerd, Duitse vertaling bijbel nodig.' },
+  { type:'mc', onderwerp:'Einde van de oorlog: Vrede van Münster', bron:'dia 22', q:'Wat gebeurde er volgens de les <b>tijdens</b> het Twaalfjarig Bestand?',
+    opts:['Er waren politieke en religieuze conflicten in de Republiek, en Spanje wilde opnieuw gezag in de Republiek',
+          'De Republiek werd officieel een onafhankelijke staat',
+          'Spaanse soldaten kregen geen soldij en plunderden Antwerpen',
+          'Willem van Oranje werd in Delft vermoord'],
+    a:0, uitleg:'Tijdens het Twaalfjarig Bestand: politieke en religieuze conflicten in de Republiek, en Spanje wilde opnieuw gezag in de Republiek. De strijd ging door tot 1648. Pas met de Vrede van Münster (1648) werd de Republiek een onafhankelijke staat.' },
+  { type:'mc', onderwerp:'Maurits, Oldenbarnevelt en het Twaalfjarig Bestand', bron:'dia 24', q:'Wat klopt over de <b>Slag bij Nieuwpoort</b> (1600)?',
+    opts:['Maurits van Oranje ging tegen zijn wil naar Nieuwpoort, in opdracht van Johan van Oldenbarnevelt',
+          'Johan van Oldenbarnevelt ging tegen zijn wil naar Nieuwpoort, in opdracht van Maurits',
+          'Het was het eerste echte succes van de watergeuzen',
+          'Met deze slag eindigde de Nederlandse Opstand officieel'],
+    a:0, uitleg:'Slag bij Nieuwpoort (1600): Maurits van Oranje (stadhouder) ging tegen zijn wil naar Nieuwpoort, in opdracht van Johan van Oldenbarnevelt (raadpensionaris). Een voorbeeld van het conflict tussen stadhouder en raadpensionaris.' },
+  { type:'mc', onderwerp:'Gevolgen van centralisatie', bron:'dia 12', q:'De centralisatie had gevolgen voor politiek, economie en cultuur. Wat was het gevolg op het gebied van <b>cultuur</b>?',
+    opts:['Er was geen godsdienstvrijheid',
+          'De macht van de adel werd ingeperkt',
+          'De economie en handel gingen achteruit',
+          'Protestanten kregen meer vrijheid'],
+    a:0, uitleg:'Cultuur: geen godsdienstvrijheid door centralisatie (met de bloedplakkaten). Macht adel ingeperkt = politiek gevolg; economie en handel achteruit = economisch gevolg.' },
+  { type:'mc', onderwerp:'Plakkaat van Verlatinghe en moord op Willem van Oranje', bron:'dia 20', q:'Wat deden de noordelijke gewesten met het <b>Plakkaat van Verlatinghe</b> (1581)?',
+    opts:['Ze erkenden Filips II niet meer als koning',
+          'Ze gingen samenwerken met alle gewesten tegen de Spanjaarden',
+          'Ze sloten een wapenstilstand met Spanje',
+          'Ze vroegen Margaretha van Parma om te stoppen met de kettervervolgingen'],
+    a:0, uitleg:'De noordelijke gewesten ondertekenden het plakkaat en erkenden Filips II niet meer als koning (denk aan de ideeën van Calvijn). Samenwerking van alle gewesten = Pacificatie van Gent (1576); wapenstilstand = Twaalfjarig Bestand; verzoek aan Margaretha = smeekschrift (1566).' },
+  { type:'mc', onderwerp:'Bestuur van de Republiek', bron:'dia 23', q:'Welke omschrijving hoort bij de <b>raadpensionaris</b>?',
+    opts:['Grote politieke rol, soort regeringsleider, altijd iemand uit het gewest Holland',
+          'Opperbevelhebber van leger en vloot, altijd een Oranje',
+          'De afgevaardigden van de 7 gewesten samen',
+          'Het eigen bestuur van één gewest'],
+    a:0, uitleg:'Raadpensionaris: grote politieke rol, soort regeringsleider, altijd iemand uit Holland. Stadhouder: opperbevelhebber van leger en vloot, altijd een Oranje. Staten-Generaal: afgevaardigden van de 7 gewesten. Provinciale Staten: eigen bestuur van een gewest.' },
+  { type:'mc', onderwerp:'Hertog van Alva', bron:'dia 17', q:'Wat deed de hertog van Alva toen hij in 1567 de nieuwe landvoogd werd?',
+    opts:['Hij liet beeldenstormers en edelen straffen',
+          'Hij stopte tijdelijk met de kettervervolgingen',
+          'Hij diende een smeekschrift in bij Filips II',
+          'Hij ondertekende het Plakkaat van Verlatinghe'],
+    a:0, uitleg:'Alva: beeldenstormers en edelen straffen, nieuwe belastingen (10e penning) en de Raad van Beroerten (Bloedraad). De tijdelijke stop van kettervervolgingen kwam juist na het smeekschrift van 1566 (dia 16).' },
+  { type:'mc', onderwerp:'Politiek van Filips II', bron:'dia 14', q:'Wat waren onder Filips II de gevolgen voor de <b>economie</b>?',
+    opts:['Meer belasting, stijgende voedselprijzen en tekort, armoede',
+          'Minder belasting en meer handel',
+          'Godsdienstvrijheid voor iedereen',
+          'Alle Spaanse ambtenaren vertrokken'],
+    a:0, uitleg:'Economie onder Filips II: meer belasting, voedselprijzen stijgen + tekort, armoede. Politiek: strenger dan Karel V en Spaanse ambtenaren mee.' },
+  { type:'mc', onderwerp:'Troonafstand Karel V', bron:'dia 13', q:'Karel V deed afstand van de troon (abdicatie). Hoe werd zijn rijk verdeeld?',
+    opts:['Filips II kreeg de Nederlanden en Spanje; Ferdinand kreeg het Roomse Rijk',
+          'Ferdinand kreeg de Nederlanden en Spanje; Filips II kreeg het Roomse Rijk',
+          'Filips II kreeg alles',
+          'Willem van Oranje kreeg de Nederlanden; Filips II kreeg Spanje'],
+    a:0, uitleg:'Bij de troonafstand van Karel V kreeg Filips II de Nederlanden en Spanje en kreeg Ferdinand het Roomse Rijk.' },
+  { type:'mc', onderwerp:'Startsituatie: Willem van Oranje en Karel V', bron:'dia 9', q:'Wat klopt over het geloof van <b>Willem van Oranje</b>?',
+    opts:['Hij was protestants geboren, maar werd katholiek opgevoed aan het hof in Brussel',
+          'Hij was katholiek geboren, maar werd protestants opgevoed in Dillenburg',
+          'Hij was zijn hele leven katholiek',
+          'Hij was een monnik, net als Maarten Luther'],
+    a:0, uitleg:'Willem van Oranje, graaf van Nassau-Dillenburg (1533–1584): protestants geboren, katholiek opgevoed aan het hof in Brussel.' },
+  { type:'mc', onderwerp:'Propaganda', bron:'dia 25 (en dia 19)', q:'Op de propagandaprent in de les staan, naast de hertog van Alva en de duivel, <b>17 maagden</b>. Waar zijn die een symbool voor?',
+    opts:['De 17 gewesten','De 17 steden uit de stedenoorlog','De 17 edelen van het smeekschrift','De 17 regenten van de Staten-Generaal'],
+    a:0, uitleg:'De 17 maagden zijn een symbool voor de 17 gewesten. Ook op de prent van de Pacificatie van Gent (dia 19) staan 17 maagden voor de 17 gewesten.' }
+ ]},
+ { titel: 'B. Koppelen', vragen: [
+  { type:'match', onderwerp:'Politiek van Karel V', bron:'dia 11', q:'Karel V had drie regeringsraden (collaterale raden) die de landvoogd adviseerden. Koppel elke <b>raad</b> aan zijn taak.',
+    pairs:[['De Raad van State','Buitenlandse politiek en oorlog'],
+           ['De Geheime Raad','Juridisch advies'],
+           ['De Raad van Financiën','Economisch advies']],
+    uitleg:'Deze drie raden adviseren de landvoogd. Let op: de Raad van Beroerten (Bloedraad, dia 17) is geen collaterale raad; dat was de speciale rechtbank van Alva.' },
+  { type:'match', onderwerp:'Luther en Calvijn', bron:'dia 7', q:'Hoort de uitspraak bij <b>Luther</b> of bij <b>Calvijn</b>?',
+    two:['Luther','Calvijn'],
+    pairs:[['Geen scheiding van kerk en staat','Luther'],
+           ['Als de vorst zich als een tiran gedraagt, mag je die afzetten','Calvijn'],
+           ['Beeldende kunst toegelaten, maar niet aanbidden','Luther'],
+           ['Had meer invloed in Nederland','Calvijn']],
+    uitleg:'Luther (lutheranisme): geen scheiding van kerk en staat, de vorst is gekozen door God, beeldende kunst toegelaten maar niet aanbidden. Calvijn (calvinisme): wel scheiding van kerk en staat, een tiran mag je afzetten, sobere kerken zonder beeldende kunst. Calvijn had meer invloed in Nederland.' },
+  { type:'match', onderwerp:'Begrippen', bron:'dia 10, 18, 21 en 23', q:'Koppel elk <b>begrip</b> aan de juiste betekenis.',
+    pairs:[['Centralisatie','Eenheid en centraal gezag'],
+           ['Autonoom','Zelfstandig'],
+           ['Bestand','Wapenstilstand'],
+           ['Stedenoorlog','Belegeren, veroveren, verdedigen van steden']],
+    uitleg:'Centralisatie: eenheid en centraal gezag (dia 10). Autonoom: zelfstandig; alle gewesten van de Republiek waren autonoom (dia 23). Twaalfjarig Bestand: wapenstilstand (dia 21). Stedenoorlog: belegeren, veroveren, verdedigen, bijv. Naarden, Haarlem, Alkmaar, Leiden (dia 18).' },
+  { type:'match', onderwerp:'Personen', bron:'dia 5, 14, 15 en 20', q:'Koppel elke <b>persoon</b> aan de juiste beschrijving.',
+    pairs:[['Margaretha van Parma','Halfzus van Filips II en landvoogdes (1559–1567)'],
+           ['Kardinaal Granvelle','Raadsheer van Margaretha: "het zijn maar geuzen (bedelaars)"'],
+           ['Paus Leo X','Gaf Luther de kerkban (1521)'],
+           ['Balthasar Gerards','Vermoordde Willem van Oranje in Delft (1584)']],
+    uitleg:'Margaretha van Parma ontving in 1566 het smeekschrift van de edelen. Granvelle noemde de edelen "geuzen" (bedelaars). Paus Leo X gaf Luther in 1521 de kerkban. Balthasar Gerards vermoordde Willem van Oranje in 1584 in Delft.' }
+ ]},
+ { titel: 'C. Tijdlijn', vragen: [
+  { type:'order', pts:3, onderwerp:'Tijdlijn', bron:'dia 5, 16, 18, 20, 21 en 22', q:'Zet deze gebeurtenissen in de juiste volgorde (oudste bovenaan).',
+    items:[['Rijksdag van Worms: Luther moet zich verantwoorden','1521'],
+           ['Beeldenstorm','1566'],
+           ['Watergeuzen nemen Den Briel in','1572'],
+           ['Moord op Willem van Oranje in Delft','1584'],
+           ['Begin van het Twaalfjarig Bestand','1609'],
+           ['Vrede van Münster','1648']],
+    uitleg:'Je krijgt 1 punt per 2 gebeurtenissen op de goede plek. Ezelsbruggetje: Reformatie (1521) → onrust onder Filips II (1566) → oorlog (1572) → Willem vermoord (1584) → Bestand (1609) → einde (1648).' },
+  { type:'fill', num:true, onderwerp:'Tijdlijn', bron:'dia 19 (kaart)', q:'In welk <b>jaar</b> werden de Unie van Atrecht en de Unie van Utrecht gesloten?',
+    accept:['1579'],
+    uitleg:'1579 (Unie van Atrecht 6 januari 1579, Unie van Utrecht 23 januari 1579). Let op: in de tekst van dia 19 staat "(1597)", maar dat is een tikfout. De kaart op dezelfde dia zegt 1579, en dat is het juiste jaar. Gevolg: breuk tussen de zuidelijke en noordelijke gewesten.' }
+ ]},
+ { titel: 'D. Invullen', vragen: [
+  { type:'fill', onderwerp:'Vrede van Augsburg', bron:'dia 6', q:'Het Heilige Roomse Rijk bestond uit verschillende gebieden, elk met een eigen ... . (Sommigen van hen kozen voor Luther.)',
+    accept:['keurvorst','keurvorsten','een keurvorst'],
+    vaag:[{ k:['vorst','koning','heerser','leider'], msg:'In de goede richting, maar te vaag: noem het precieze begrip.' }],
+    uitleg:'Elk gebied had een eigen keurvorst. Sommige keurvorsten kozen voor Luther → godsdienstoorlog → Karel V tekende gedwongen de Vrede van Augsburg (1555).' },
+  { type:'fill', onderwerp:'Maurits, Oldenbarnevelt en het Twaalfjarig Bestand', bron:'dia 21', q:'Na de dood van Willem van Oranje werd Maurits van Oranje nieuwe stadhouder en ... .',
+    accept:['legeraanvoerder','leger aanvoerder','aanvoerder van het leger','legerleider','opperbevelhebber'],
+    vaag:[{ k:['leger','soldaat','generaal','bevel'], msg:'In de goede richting, maar noem het precieze woord uit de les.' }],
+    uitleg:'Maurits van Oranje: nieuwe stadhouder en legeraanvoerder. Militair succes: hij heroverde verschillende steden.' },
+  { type:'fill', onderwerp:'Einde van de oorlog: Vrede van Münster', bron:'dia 22', q:'Hoe heette de staat die met de Vrede van Münster (1648) onafhankelijk werd? Republiek der ...',
+    accept:['Zeven Verenigde Nederlanden','Republiek der Zeven Verenigde Nederlanden','7 Verenigde Nederlanden','Republiek der 7 Verenigde Nederlanden','Republiek van de Zeven Verenigde Nederlanden'],
+    vaag:[{ k:['nederland','republiek','verenigd'], msg:'In de goede richting, maar onvolledig: de volledige naam is nodig.' }],
+    uitleg:'Vrede van Münster (1648): officieel einde Nederlandse Opstand. De Republiek der Zeven Verenigde Nederlanden werd een onafhankelijke staat.' },
+  { type:'fill', onderwerp:'Bestuur van de Republiek', bron:'dia 23', q:'Alle gewesten van de Republiek waren autonoom en hadden een eigen bestuur. Hoe heette dat bestuur?',
+    accept:['Provinciale Staten','de provinciale staten'],
+    vaag:[{ k:['generaal'], msg:'De Staten-Generaal is de regering van de hele Republiek. Gevraagd werd het bestuur van één gewest.' },
+          { k:['staten','bestuur','regent'], msg:'In de goede richting, maar te vaag: noem de precieze naam.' }],
+    uitleg:'Elk gewest had een eigen bestuur: de Provinciale Staten. De regering van de hele Republiek was de Staten-Generaal.' },
+  { type:'fill', onderwerp:'Begin van de oorlog en stedenoorlog', bron:'dia 18', q:'Haarlem werd in 1572–1573 door de Spanjaarden belegerd. Welke vrouw staat in de les genoemd bij de rol van vrouwen in Haarlem?',
+    accept:['Kenau'],
+    vaag:[{ k:['vrouw','haarlem'], msg:'Gevraagd werd de naam van de vrouw.' }],
+    uitleg:'Spaans beleg van Haarlem (1572–1573): de aanvoer van voedsel werd afgesneden en Haarlem gaf zich over. Rol van vrouwen → Kenau.' }
+ ]},
+ { titel: 'E. Formuleren – open vragen', intro: SCHRIJFWIJZER, vragen: [
+  { type:'open', onderwerp:'Formuleren (open vragen)', bron:'dia 14, 15 en 16',
+    q:'Leg uit hoe het beleid van Filips II tegenover de protestanten uiteindelijk leidde tot de <b>Beeldenstorm</b> (1566). Gebruik in je antwoord het begrip <b>hagenpreken</b>.',
+    tip:'Dit is een oorzaak-gevolgketen. Schrijf hem stap voor stap op, elke stap in een eigen zin: Filips II → hagenpreken → na het smeekschrift → Beeldenstorm. Verbind de stappen met <i>daardoor</i>, <i>waardoor</i> of <i>doordat</i>.',
+    el:[{ t:'Onder Filips II werden de protestanten strenger vervolgd',
+          alt:[[['vervolg'],['streng','harder','erger','zwaar','meer']], [['vervolg'],['protestant','ketter']]] },
+        { t:'Gevolg: hagenpreken (protestantse bijeenkomsten in de buitenlucht)',
+          alt:[[['hagenpre','hagepre','hagenpreek','hagenpreek']]] },
+        { t:'Na het smeekschrift namen de hagenpreken toe en werden ze gewelddadig',
+          alt:[{ g:[['gewelddadig','geweld','agressief','grimmig','heftig']], neg:false },
+               [['namen toe','nemen toe','toenam','toenamen','toegenomen','steeds meer','groter','vaker']]] },
+        { t:'De Beeldenstorm: katholieke kerken werden vernield',
+          alt:[[['beeldenstorm','beeldenstormers'],['verniel','vernietig','kapot','sloop','sloopt','slopen','plunder','stuk']],
+               [['verniel','vernietig','kapot','sloop','sloopt','slopen','plunder','stuk'],['kerk','beeld']]] },
+        { t:'Oorzaak en gevolg verbonden met een signaalwoord (daardoor, waardoor, doordat …)', sig:SIGNAAL }],
+    model:'Filips II was strenger dan Karel V: de protestanten werden strenger vervolgd. Daardoor kwamen er hagenpreken: protestantse bijeenkomsten in de buitenlucht. Na het smeekschrift van de edelen (1566) stopten de kettervervolgingen tijdelijk, waardoor de hagenpreken toenamen en gewelddadig werden. Dat leidde tot de Beeldenstorm (1566): katholieke kerken werden vernield.' },
+  { type:'open', onderwerp:'Formuleren (open vragen)', bron:'dia 7 en 20',
+    q:'Leg uit wat de noordelijke gewesten deden met het <b>Plakkaat van Verlatinghe</b> (1581) en waarom dat past bij de ideeën van <b>Calvijn</b>. Leg daarna uit wat het <b>gevolg</b> was voor Willem van Oranje.',
+    tip:'Drie delen, dus drie zinnen: (1) "Met het Plakkaat van Verlatinghe …". (2) "Dit past bij Calvijn, omdat …". (3) "Daardoor …". Gebruik de begrippen uit de les: <i>tiran</i>, <i>hoogverraad</i>, <i>vogelvrij</i>.',
+    el:[{ t:'De noordelijke gewesten erkenden Filips II niet meer als koning',
+          alt:[{ g:[['erken','accepte','aanvaard'],['filips','koning','vorst']], neg:true },
+               [['afgezet','afzet','zetten','zette'],['filips','koning']],
+               { g:[['filips'],['koning','heer']], neg:true }] },
+        { t:'Calvijn: als een vorst zich als een tiran gedraagt, mag je hem afzetten',
+          alt:[[['tiran']], [['calvijn'],['afzet','afgezet','opstand','verzet']]],
+          fout:[{ g:[['calvijn'],['gekozen door god','door god gekozen','door god aangesteld']] }],
+          foutMsg:'Dat de vorst door God gekozen is en je niet in opstand mag komen, vond Luther. Calvijn vond dat je een tiran mag afzetten.' },
+        { t:'Volgens de Spanjaarden was dit hoogverraad',
+          alt:[[['hoogverraad','verraad']]] },
+        { t:'Willem van Oranje werd daardoor vogelvrij (en in 1584 vermoord)',
+          alt:[[['vogelvrij','vogel vrij']]] },
+        { t:'Gevolg verbonden met een signaalwoord (daardoor, omdat, want …)', sig:SIGNAAL }],
+    model:'Met het Plakkaat van Verlatinghe (1581) erkenden de noordelijke gewesten Filips II niet meer als koning. Dit past bij de ideeën van Calvijn, want volgens Calvijn mag je een vorst die zich als een tiran gedraagt afzetten. Volgens de Spanjaarden was dit hoogverraad. Daardoor werd Willem van Oranje vogelvrij verklaard, en in 1584 werd hij in Delft vermoord door Balthasar Gerards.' },
+  { type:'open', onderwerp:'Formuleren (open vragen)', bron:'dia 17',
+    q:'Toen de hertog van Alva in 1567 landvoogd werd, vertrok Willem van Oranje naar <b>Dillenburg</b>. Leg uit <b>waarom</b> hij vertrok (noem twee redenen) en wat hij vanuit Dillenburg deed.',
+    tip:'"Noem twee redenen": nummer ze (1… 2…) en begin elke reden met <i>omdat</i> of <i>want</i>. Sluit af met een zin over wat hij in Dillenburg deed.',
+    el:[{ t:'Reden 1: hij verloor het vertrouwen van Filips II (o.a. door zijn huwelijk met een protestantse vrouw)',
+          alt:[[['vertrouwen']], [['huwelijk','trouwde','getrouwd','vrouw']]],
+          richting:{ o:['vertrouwen','huwelijk','trouwde','getrouwd'], g:['dillenburg','vertrok','vertrek','vluchtte'] } },
+        { t:'Reden 2: hij verzette zich tegen de kettervervolgingen',
+          alt:[[['verzet','tegen','oneens','protest','afkeur'],['vervolg','ketter']]] },
+        { t:'Vanuit Dillenburg bereidde hij de opstand voor',
+          alt:[[['voorbereid','bereid','plande','plannen','organis','klaarmaak','klaar maken'],['opstand','aanval','oorlog','strijd','verzet']]] },
+        { t:'Redenen verbonden met een signaalwoord (omdat, want …)', sig:SIGNAAL }],
+    model:'Willem van Oranje vertrok naar Dillenburg om twee redenen. 1. Hij verloor het vertrouwen van Filips II, onder andere omdat hij met een protestantse vrouw getrouwd was. 2. Hij verzette zich tegen de kettervervolgingen, terwijl Alva juist beeldenstormers en edelen ging straffen. Vanuit Dillenburg bereidde hij de opstand voor; vanaf 1568 begon zijn aanval.' }
+ ]}
+];
+
+/* ---------- Hulpfuncties ---------- */
+// Vaste random-reeks (seed), zodat dezelfde toets na herladen in dezelfde volgorde terugkomt.
+var seed = 1;
+function rnd() { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+}
+function lev(a, b) {
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++) { d[i] = [i]; }
+  for (j = 0; j <= n; j++) { d[0][j] = j; }
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+// Tolerant: hoofdletters/accenten/leestekens/spaties negeren; kleine typfouten (1 bij >=5 tekens, 2 bij >=12) toegestaan.
+function fillOk(v, q) {
+  var x = norm(v);
+  if (!x) return false;
+  if (q.num) return x.replace(/\s/g, '') === q.accept[0];
+  return q.accept.some(function (acc) {
+    var y = norm(acc);
+    if (x === y || x.replace(/\s/g,'') === y.replace(/\s/g,'')) return true;
+    var tol = y.length >= 12 ? 2 : (y.length >= 5 ? 1 : 0);
+    return lev(x, y) <= tol;
+  });
+}
+// Geeft een melding als een fout invulantwoord wel in de goede richting zit, maar te vaag is.
+function vaagMelding(v, q) {
+  var x = norm(v);
+  if (!x) return '';
+  if (q.num) {
+    if (/eeuw/.test(x) || /^\d{1,3}$/.test(x.replace(/\s/g,'')) || /rond|ongeveer|circa/.test(x))
+      return 'Te vaag: geef het precieze jaartal (vier cijfers).';
+    return '';
+  }
+  var hit = (q.vaag || []).filter(function (v2) { return v2.k.some(function (k) { return x.indexOf(norm(k)) >= 0; }); })[0];
+  return hit ? hit.msg : '';
+}
+/* ---------- Nakijken open vragen ----------
+   Het antwoord wordt opgesplitst in zinnen → bijzinnen (bij , ; : en voegwoorden) → stukjes per persoon.
+   Trefwoorden tellen alleen aan het begin van een woord, en alle delen van een element moeten in
+   hetzelfde stukje staan. Zinnen zonder gewone zinsbouw of met vooral trefwoorden tellen niet mee.
+   Foutpatronen (bijv. de personen omgedraaid) en een omgedraaid oorzaak-gevolg kosten het punt. */
+var NEG = ['geen','niet','nooit','zonder'];
+var FUNC = ('de het een is was waren werd werden wil wilde wilden had hadden heeft hebben zijn dat die hij ze zij er kon konden kan ' +
+  'mocht mochten mag ging gingen gaat kwam kwamen komt moest moesten moet vond vonden vindt wordt worden kreeg kregen liet lieten ' +
+  'betekent betekende zou zouden met voor in op aan naar door').split(' ');
+var OORZ_W = ['doordat','omdat','want','vanwege'];
+var GEVOLG_W = ['daardoor','waardoor','hierdoor','dus','zodat','daarom','leidde tot','leidden tot','leidt tot','zorgde ervoor','zorgden ervoor','zorgde voor','als gevolg'];
+var SPLIT_W = OORZ_W.concat(GEVOLG_W, ['terwijl','maar']);
+var MIN_WOORDEN = 12;
+
+function hitsIn(w, kw) {   // posities waar trefwoord kw (evt. meerdere woorden) aan een woordbegin staat
+  var k = norm(kw), n = k.split(' ').length, r = [];
+  if (!k) return r;
+  for (var i = 0; i + n <= w.length; i++) if (w.slice(i, i + n).join(' ').indexOf(k) === 0) r.push(i);
+  return r;
+}
+function heeftWoord(w, lijst) {   // signaalwoorden: hele woorden
+  var s = ' ' + w.join(' ') + ' ';
+  return lijst.some(function (k) { return s.indexOf(' ' + norm(k) + ' ') >= 0; });
+}
+function isNeg(w, pos) {
+  if (!pos.length) return w.some(function (x) { return NEG.indexOf(x) >= 0; });
+  return pos.some(function (p) {
+    for (var i = Math.max(0, p - 3); i <= Math.min(w.length - 1, p + 2); i++) if (i !== p && NEG.indexOf(w[i]) >= 0) return true;
+    return false;
+  });
+}
+function altMatch(u, a) {
+  var o = Array.isArray(a) ? { g: a } : a, pos = [];
+  if (o.wie && u.actor !== o.wie) return false;
+  for (var gi = 0; gi < o.g.length; gi++) {
+    var h = [];
+    o.g[gi].forEach(function (k) { h = h.concat(hitsIn(u.w, k)); });
+    if (!h.length) return false;
+    pos = pos.concat(h);
+  }
+  if (o.neg !== undefined && isNeg(u.w, pos) !== o.neg) return false;
+  return true;
+}
+function lijstMatch(u, lijst) { return lijst.some(function (a) { return altMatch(u, a); }); }
+
+// Alle inhoudelijke trefwoorden van een vraag (om 'trefwoorden stapelen' te herkennen).
+function trefwoorden(q) {
+  var kws = [];
+  function lijst(l) { l.forEach(function (a) { (Array.isArray(a) ? a : a.g).forEach(function (g) { kws = kws.concat(g); }); }); }
+  q.el.forEach(function (e) {
+    if (e.alt) lijst(e.alt);
+    (e.alle || []).forEach(lijst);
+    (e.groups || []).forEach(function (gr) { (gr.alle || [gr.alt]).forEach(lijst); });
+  });
+  return kws;
+}
+
+function analyseer(tekst, q) {
+  var kws = trefwoorden(q), units = [], zinnen = [], genegeerd = 0, woorden = 0, actor = null;
+  String(tekst || '').split(/[.!?\n]+/).forEach(function (zin) {
+    var zw = norm(zin).split(' ').filter(Boolean);
+    if (!zw.length) return;
+    var hit = {};
+    kws.forEach(function (k) { hitsIn(zw, k).forEach(function (p) { hit[p] = 1; }); });
+    var ratio = Object.keys(hit).length / zw.length;
+    var ok = zw.length >= 3 && ratio <= 0.6 &&
+      (zw.some(function (x) { return FUNC.indexOf(x) >= 0; }) || SPLIT_W.indexOf(zw[0]) >= 0);
+    if (!ok) { genegeerd++; return; }
+    woorden += zw.length;
+    var si = zinnen.length, zinUnits = [];
+    zinnen.push({ w: zw, units: zinUnits });
+    zin.split(/[,;:()]+/).forEach(function (stuk) {
+      var w = norm(stuk).split(' ').filter(Boolean), cl = [], cur = [];
+      for (var i = 0; i < w.length; i++) {
+        var twee = w[i] + ' ' + (w[i + 1] || '');
+        var sp = SPLIT_W.some(function (x) { return x === w[i] || x === twee.trim() && x.indexOf(' ') > 0; });
+        if (sp && cur.length) { cl.push(cur); cur = []; }
+        cur.push(w[i]);
+      }
+      if (cur.length) cl.push(cur);
+      cl.forEach(function (c) {
+        var rol = null, s2 = c.slice(0, 2).join(' ');
+        if (OORZ_W.indexOf(c[0]) >= 0) rol = 'O';
+        else if (GEVOLG_W.some(function (x) { return x === c[0] || x === s2; })) rol = 'G';
+        // splitsen per persoon: elk stukje hoort bij de laatst genoemde persoon
+        var seg = [], start = 0, segActor = actor;
+        if (q.actors) {
+          var marks = [];
+          Object.keys(q.actors).forEach(function (key) {
+            q.actors[key].forEach(function (k) { hitsIn(c, k).forEach(function (p) { marks.push([p, key]); }); });
+          });
+          marks.sort(function (a, b) { return a[0] - b[0]; });
+          marks.forEach(function (m) {
+            if (m[1] === segActor) return;
+            if (m[0] > start) seg.push({ w: c.slice(start, m[0]), actor: segActor });
+            start = m[0]; segActor = m[1];
+          });
+          actor = segActor;
+        }
+        seg.push({ w: c.slice(start), actor: segActor });
+        seg.forEach(function (sg) { if (sg.w.length) { sg.rol = rol; sg.zin = si; units.push(sg); zinUnits.push(sg); } });
+      });
+    });
+    // ongemarkeerde bijzinnen krijgen de tegenovergestelde rol (oorzaak ↔ gevolg)
+    var heeftO = zinUnits.some(function (u) { return u.rol === 'O'; }), heeftG = zinUnits.some(function (u) { return u.rol === 'G'; });
+    if (heeftO !== heeftG) zinUnits.forEach(function (u) { if (!u.rol) u.rol = heeftO ? 'G' : 'O'; });
+  });
+  return { units: units, zinnen: zinnen, genegeerd: genegeerd, woorden: woorden };
+}
+
+function omgedraaid(an, r) {
+  return an.zinnen.some(function (z) {
+    var gInO = z.units.some(function (u) { return u.rol === 'O' && r.g.some(function (k) { return hitsIn(u.w, k).length; }); });
+    var oInG = z.units.some(function (u) { return u.rol === 'G' && r.o.some(function (k) { return hitsIn(u.w, k).length; }); });
+    return gInO && oInG;
+  });
+}
+
+// Geeft per element {pts, msg} terug, plus algemene opmerkingen.
+function nakijkenOpen(tekst, q) {
+  var an = analyseer(tekst, q), res = q.el.map(function () { return { pts: 0, msg: '' }; }), notes = [];
+  if (an.genegeerd) notes.push(an.genegeerd + ' zin(nen) telde(n) niet mee: losse woorden of vooral trefwoorden achter elkaar, zonder volledige zin.');
+  if (an.woorden < MIN_WOORDEN) {
+    notes.push('Je antwoord is te kort (minder dan ' + MIN_WOORDEN + ' woorden in volledige zinnen). Schrijf minstens twee volledige zinnen.');
+    return { res: res, notes: notes };
+  }
+  var cap = an.units.map(function () { return 2; }), gebruikt = an.units.map(function () { return false; });
+  // blokken: elk element (of elk verschil-groepje) met de onderdelen die er allemaal in moeten
+  var blokken = [];
+  q.el.forEach(function (e, ei) {
+    if (e.sig) return;
+    var gr = e.groups || [e];
+    gr.forEach(function (g) {
+      var needs = g.alle || [g.alt];
+      blokken.push({ ei: ei, g: g, e: e, needs: needs,
+        cand: needs.map(function (l) { return an.units.map(function (u, ui) { return lijstMatch(u, l) ? ui : -1; }).filter(function (x) { return x >= 0; }); }) });
+    });
+  });
+  blokken.sort(function (a, b) {
+    function n(bk) { return bk.cand.reduce(function (s, c) { return s + c.length; }, 0); }
+    return n(a) - n(b);
+  });
+  blokken.forEach(function (bk) {
+    var fout = (bk.g.fout || bk.e.fout || []);
+    var foutHit = an.units.some(function (u) { return lijstMatch(u, fout); });   // een fout wint altijd
+    var r = res[bk.ei];
+    if (foutHit) { r.msg = r.msg || (bk.g.foutMsg || bk.e.foutMsg); return; }
+    var richt = bk.g.richting || bk.e.richting;
+    if (richt && omgedraaid(an, richt)) { r.msg = r.msg || 'Oorzaak en gevolg staan omgedraaid in je zin.'; return; }
+    var gekozen = [];
+    var ok = bk.cand.every(function (c) {
+      var ui = c.filter(function (x) { return cap[x] > 0 && gekozen.indexOf(x) < 0; })[0];
+      if (ui === undefined) return false;
+      gekozen.push(ui); return true;
+    });
+    if (!ok) return;
+    gekozen.forEach(function (ui) { cap[ui]--; gebruikt[ui] = true; });
+    r.pts = Math.min(bk.e.p || 1, r.pts + (bk.e.groups ? 1 : (bk.e.p || 1)));
+  });
+  q.el.forEach(function (e, ei) {
+    if (!e.sig) return;
+    var ok = an.zinnen.some(function (z) {
+      return heeftWoord(z.w, e.sig) && z.units.some(function (u) { return gebruikt[an.units.indexOf(u)]; });
+    });
+    res[ei].pts = ok ? (e.p || 1) : 0;
+  });
+  return { res: res, notes: notes };
+}
+
+/* ---------- Opbouw ---------- */
+var ALLE = [];
+var quiz = document.getElementById('quiz');
+
+function build() {
+  var html = '', nr = 0;
+  SECTIES.forEach(function (sec) {
+    html += '<h2 class="section">' + sec.titel + '</h2>' + (sec.intro || '');
+    var vragen = sec.vragen[0].type === 'mc' ? shuffle(sec.vragen) : sec.vragen;
+    vragen.forEach(function (q) {
+      var id = 'q' + nr; q.id = id; q.nr = ++nr; ALLE.push(q);
+      if (q.type === 'open') q.max = q.el.reduce(function (s, e) { return s + (e.p || 1); }, 0);
+      else q.max = q.type === 'mc' || q.type === 'fill' ? 1 : (q.type === 'match' ? q.pairs.length : q.pts);
+      html += '<div class="card q" id="' + id + '"><h3><span>' + q.nr + '. ' + q.q + '</span><span class="pts">' + q.max + ' pt</span></h3>';
+      if (q.type === 'mc') {
+        shuffle(q.opts.map(function (_, i) { return i; })).forEach(function (oi) {
+          html += '<label class="opt"><input type="radio" name="' + id + '" value="' + oi + '"> ' + esc(q.opts[oi]) + '</label>';
+        });
+      } else if (q.type === 'match') {
+        var choices = q.two ? q.two : shuffle(q.pairs.map(function (p) { return p[1]; }));
+        var rows = shuffle(q.pairs.map(function (_, i) { return i; }));
+        html += '<table class="match">';
+        rows.forEach(function (pi) {
+          html += '<tr><td>' + esc(q.pairs[pi][0]) + '</td><td><select data-pair="' + pi + '"><option value="">– kies –</option>' +
+            choices.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') + '</select></td></tr>';
+        });
+        html += '</table>';
+      } else if (q.type === 'order') {
+        var idx = q.items.map(function (_, i) { return i; }), sh;
+        do { sh = shuffle(idx); } while (sh.some(function (v, i) { return v === i; }));
+        html += '<p class="hint">Gebruik ▲ en ▼ om een gebeurtenis te verplaatsen.</p><ol class="order">';
+        sh.forEach(function (ii) {
+          html += '<li data-item="' + ii + '"><span class="nr"></span><span class="lbl">' + esc(q.items[ii][0]) +
+            '</span><button type="button" class="up" title="Omhoog">▲</button><button type="button" class="down" title="Omlaag">▼</button></li>';
+        });
+        html += '</ol>';
+      } else if (q.type === 'fill') {
+        html += '<input type="text" name="' + id + '" placeholder="Typ je antwoord"' + (q.num ? ' inputmode="numeric"' : '') + '>';
+      } else if (q.type === 'open') {
+        html += '<p class="tip">💡 <b>Formuleertip:</b> ' + q.tip + '</p><textarea name="' + id + '" placeholder="Schrijf je antwoord in volledige zinnen."></textarea>';
+      }
+      html += '<div class="fb"></div></div>';
+    });
+  });
+  quiz.innerHTML = html;
+  Array.prototype.forEach.call(quiz.querySelectorAll('ol.order'), renumber);
+}
+
+function renumber(ol) {
+  var lis = ol.querySelectorAll('li');
+  for (var i = 0; i < lis.length; i++) {
+    lis[i].querySelector('.nr').textContent = (i + 1) + '.';
+    lis[i].querySelector('.up').disabled = i === 0;
+    lis[i].querySelector('.down').disabled = i === lis.length - 1;
+  }
+}
+
+quiz.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b || klaar) return;
+  var li = b.closest('li'), ol = li.parentNode;
+  if (b.classList.contains('up') && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+  if (b.classList.contains('down') && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+  renumber(ol);
+  bewaar();
+});
+quiz.addEventListener('submit', function (e) { e.preventDefault(); });
+quiz.addEventListener('input', function () { bewaar(); });
+
+/* ---------- Bewaren bij herladen (sessionStorage) ---------- */
+var SK = 'toets-sessie:' + location.pathname, seed0 = 0;
+function bewaar() {
+  if (klaar || !eindTijd) return;
+  try { sessionStorage.setItem(SK, JSON.stringify({ seed: seed0, start: startTijd, eind: eindTijd, ans: huidigeAns() })); } catch (e) {}
+}
+function huidigeAns() {
+  var ans = {};
+  ALLE.forEach(function (q) {
+    var el = document.getElementById(q.id);
+    if (q.type === 'mc') { var c = el.querySelector('input:checked'); ans[q.id] = c ? c.value : null; }
+    else if (q.type === 'match') ans[q.id] = Array.prototype.map.call(el.querySelectorAll('select'), function (s) { return s.value; });
+    else if (q.type === 'fill') ans[q.id] = el.querySelector('input').value;
+    else if (q.type === 'open') ans[q.id] = el.querySelector('textarea').value;
+    else if (q.type === 'order') ans[q.id] = Array.prototype.map.call(el.querySelectorAll('li'), function (li) { return li.dataset.item; });
+  });
+  return ans;
+}
+function herstel(st) {
+  ALLE.forEach(function (q) {
+    var el = document.getElementById(q.id), v = st.ans[q.id];
+    if (v === undefined || v === null) return;
+    if (q.type === 'mc') { var r = el.querySelector('input[value="' + v + '"]'); if (r) r.checked = true; }
+    else if (q.type === 'match') Array.prototype.forEach.call(el.querySelectorAll('select'), function (s, i) { s.value = v[i] || ''; });
+    else if (q.type === 'fill') el.querySelector('input').value = v;
+    else if (q.type === 'open') el.querySelector('textarea').value = v;
+    else if (q.type === 'order') {
+      var ol = el.querySelector('ol');
+      v.forEach(function (it) { var li = ol.querySelector('li[data-item="' + it + '"]'); if (li) ol.appendChild(li); });
+      renumber(ol);
+    }
+  });
+}
+window.addEventListener('beforeunload', function (e) {
+  if (eindTijd && !klaar) { bewaar(); e.preventDefault(); e.returnValue = ''; return ''; }
+});
+
+/* ---------- Nakijken ---------- */
+function grade(q) {
+  var el = document.getElementById(q.id), pts = 0, fb = '', extra = '';
+  if (q.type === 'mc') {
+    var c = el.querySelector('input:checked'), v = c ? +c.value : -1;
+    pts = v === q.a ? 1 : 0;
+    fb = pts ? '<span class="ok">✔ Goed!</span>' :
+      '<span class="nok">✘ Fout.</span> ' + (v < 0 ? 'Je hebt niets ingevuld. ' : 'Jij koos: <i>' + esc(q.opts[v]) + '</i>. ') +
+      '<br>Juiste antwoord: <b>' + esc(q.opts[q.a]) + '</b>';
+  } else if (q.type === 'match') {
+    var lines = [];
+    Array.prototype.forEach.call(el.querySelectorAll('select'), function (s) {
+      var p = q.pairs[+s.dataset.pair], ok = s.value === p[1];
+      if (ok) pts++;
+      lines.push((ok ? '<span class="ok">✔</span> ' : '<span class="nok">✘</span> ') + esc(p[0]) + ' → <b>' + esc(p[1]) + '</b>' +
+        (ok ? '' : ' (jij: ' + (s.value ? esc(s.value) : 'niets') + ')'));
+    });
+    fb = '<br>' + lines.join('<br>');
+  } else if (q.type === 'order') {
+    var lis = el.querySelectorAll('li'), goed = 0;
+    for (var i = 0; i < lis.length; i++) if (+lis[i].dataset.item === i) goed++;
+    pts = Math.floor(goed * q.pts / q.items.length);
+    fb = goed + ' van de ' + q.items.length + ' op de goede plek.<br>Juiste volgorde:<br>' +
+      q.items.map(function (it, k) { return (k + 1) + '. <b>' + it[1] + '</b> – ' + esc(it[0]); }).join('<br>');
+  } else if (q.type === 'fill') {
+    var val = el.querySelector('input').value;
+    pts = fillOk(val, q) ? 1 : 0;
+    var vg = pts ? '' : vaagMelding(val, q);
+    fb = (pts ? '<span class="ok">✔ Goed!</span> ' : '<span class="nok">✘ Fout.</span> Jij: <i>' + (val.trim() ? esc(val) : 'niets') + '</i>. ') +
+      'Juiste antwoord: <b>' + esc(q.accept[0]) + '</b>' + (vg ? '<span class="vaag">⚠️ ' + vg + '</span>' : '');
+  } else if (q.type === 'open') {
+    var nk = nakijkenOpen(el.querySelector('textarea').value, q);
+    q.base = nk.res.map(function (r) { return r.pts; });
+    q.self = q.el.map(function () { return false; });
+    pts = q.base.reduce(function (s, n) { return s + n; }, 0);
+    fb = (nk.notes.length ? '<span class="vaag">⚠️ ' + nk.notes.join('<br>⚠️ ') + '</span>' : '') +
+      'Wat moest er in je antwoord staan?<ul class="elems">' + q.el.map(function (e, k) {
+      var p = e.p || 1, got = q.base[k];
+      return '<li>' + (got >= p ? '<span class="ok">✔</span> ' : (got > 0 ? '<span class="nok">½</span> ' : '<span class="nok">✘</span> ')) +
+        esc(e.t) + ' <span class="hint">(' + got + '/' + p + ')</span>' +
+        (nk.res[k].msg ? '<span class="vaag">⚠️ ' + esc(nk.res[k].msg) + '</span>' : '') +
+        (got < p ? '<label class="self"><input type="checkbox" class="selfcheck" data-q="' + q.nr + '" data-e="' + k + '"> dit stond er wel in, maar anders gezegd</label>' : '') +
+        '</li>';
+    }).join('') + '</ul><div class="model"><b>Modelantwoord:</b> ' + esc(q.model) + '</div>';
+    extra = '<span class="hint">Vergelijk je antwoord zin voor zin met het modelantwoord. Vink alleen af wat er echt in stond. De computer herkent niet elke formulering.</span><br>';
+  }
+  q.score = pts;
+  var cls = pts === q.max ? 'good' : (pts > 0 ? 'half' : 'bad');
+  el.querySelector('.fb').innerHTML = '<div class="feedback ' + cls + '"><b class="ptsTxt">' + pts + '/' + q.max + ' pt</b> – ' + fb +
+    (q.uitleg ? '<br><span class="hint">Uitleg: ' + q.uitleg + '</span>' : '') + '<br>' + extra +
+    '<span class="bron">📖 Bron: ' + q.bron + '</span></div>';
+  return pts;
+}
+
+/* ---------- Timer & inleveren ---------- */
+var startTijd = 0, eindTijd = 0, tik = null, klaar = false, opgeslagen = null;
+var timerEl = document.getElementById('timer');
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function tick() {
+  var rest = (eindTijd - Date.now()) / 1000;
+  timerEl.textContent = fmt(rest);
+  timerEl.className = rest <= 60 ? 'danger' : (rest <= 300 ? 'warn' : '');
+  if (rest <= 0) inleveren(true);
+}
+function berekenCijfer(score, max) { return Math.max(1, Math.round((1 + 9 * score / max) * 10) / 10); }
+
+// Score en max per onderwerp (namen = kopjes in stoflijst.md), in volgorde van eerste voorkomen.
+function perOnderwerp() {
+  var lijst = [], idx = {};
+  ALLE.forEach(function (q) {
+    if (!(q.onderwerp in idx)) { idx[q.onderwerp] = lijst.length; lijst.push({ onderwerp: q.onderwerp, score: 0, max: 0 }); }
+    var o = lijst[idx[q.onderwerp]]; o.score += q.score || 0; o.max += q.max;
+  });
+  return lijst;
+}
+
+function saveResult(score, max, cijfer, duurSec) {
+  try {
+    var K = 'julian-toetsen-resultaten';
+    var arr = JSON.parse(localStorage.getItem(K) || '[]');
+    if (!Array.isArray(arr)) arr = [];
+    opgeslagen = { vak: VAK, toets: decodeURIComponent(location.pathname.split('/').pop()), titel: document.title,
+      score: score, max: max, cijfer: cijfer, duurSec: duurSec, datum: new Date().toISOString(), onderwerpen: perOnderwerp(), seed: seed0 };
+    arr.push(opgeslagen);
+    localStorage.setItem(K, JSON.stringify(arr));
+  } catch (e) {}
+}
+// Na zelf afvinken: hetzelfde opgeslagen resultaat bijwerken (er komt geen tweede item bij).
+function updateResult(score, cijfer) {
+  if (!opgeslagen) return;
+  try {
+    var K = 'julian-toetsen-resultaten';
+    var arr = JSON.parse(localStorage.getItem(K) || '[]');
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] && arr[i].datum === opgeslagen.datum && arr[i].toets === opgeslagen.toets) {
+        arr[i].score = score; arr[i].cijfer = cijfer; arr[i].onderwerpen = perOnderwerp(); break;
+      }
+    }
+    localStorage.setItem(K, JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function toonScore(score, max, cijfer) {
+  document.getElementById('scoreTxt').textContent = score + ' / ' + max;
+  var c = document.getElementById('cijferTxt');
+  c.textContent = cijfer.toFixed(1).replace('.', ',');
+  c.style.color = cijfer >= 5.5 ? 'var(--green)' : 'var(--red)';
+}
+
+var totaalMax = 0;
+function totaalScore() { return ALLE.reduce(function (s, q) { return s + q.score; }, 0); }
+
+function inleveren(auto) {
+  if (klaar) return;
+  klaar = true;
+  clearInterval(tik);
+  try { sessionStorage.removeItem(SK); } catch (e) {}
+  var duurSec = Math.min(DUUR, Math.round((Date.now() - startTijd) / 1000));
+  var score = 0, max = 0;
+  ALLE.forEach(function (q) { score += grade(q); max += q.max; });
+  totaalMax = max;
+  var cijfer = berekenCijfer(score, max);
+  saveResult(score, max, cijfer, duurSec);
+  if (auto) timerEl.textContent = '0:00';
+  quiz.classList.add('locked');
+  document.getElementById('submitCard').classList.add('hidden');
+  var r = document.getElementById('result');
+  r.innerHTML = '<h2>' + (auto ? '⏰ De tijd is om – je toets is automatisch ingeleverd' : 'Toets ingeleverd') + '</h2>' +
+    '<p>Score: <b id="scoreTxt"></b> punten &nbsp;·&nbsp; Gebruikte tijd: ' + fmt(duurSec) + ' min</p>' +
+    '<p>Cijfer: <span class="big" id="cijferTxt"></span></p>' +
+    '<p class="hint">Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de dia waar het staat. ' +
+    'Bij de open vragen (E) kun je zelf afvinken wat er wel stond, maar anders geformuleerd was. Je score wordt dan bijgewerkt. Je resultaat is opgeslagen op de overzichtspagina.</p>' +
+    '<a href="../../index.html">← Terug naar het overzicht</a>';
+  toonScore(score, max, cijfer);
+  r.classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+quiz.addEventListener('change', function (e) {
+  var cb = e.target;
+  if (!klaar || !cb.classList || !cb.classList.contains('selfcheck')) return;
+  var q = ALLE[+cb.dataset.q - 1], k = +cb.dataset.e;
+  q.self[k] = cb.checked;
+  q.score = q.el.reduce(function (s, el2, i) { return s + (q.self[i] ? (el2.p || 1) : q.base[i]); }, 0);
+  var fbEl = document.getElementById(q.id).querySelector('.feedback');
+  fbEl.querySelector('.ptsTxt').textContent = q.score + '/' + q.max + ' pt';
+  fbEl.className = 'feedback ' + (q.score === q.max ? 'good' : (q.score > 0 ? 'half' : 'bad'));
+  var score = totaalScore(), cijfer = berekenCijfer(score, totaalMax);
+  toonScore(score, totaalMax, cijfer);
+  updateResult(score, cijfer);
+});
+
+function begin(st) {
+  seed0 = st ? st.seed : (Math.floor(Math.random() * 2147483647) || 1);
+  seed = seed0;
+  build();
+  document.getElementById('start').classList.add('hidden');
+  quiz.classList.remove('hidden');
+  document.getElementById('submitCard').classList.remove('hidden');
+  if (st) { startTijd = st.start; eindTijd = st.eind; herstel(st); }
+  else { startTijd = Date.now(); eindTijd = startTijd + DUUR * 1000; }
+  bewaar();
+  tick(); if (!klaar) tik = setInterval(tick, 250);
+}
+document.getElementById('startBtn').addEventListener('click', function () { begin(null); });
+(function () {   // na herladen: verder waar Julian was (de klok loopt gewoon door)
+  var st = null;
+  try { st = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
+  if (st && st.seed && st.eind && st.ans) begin(st);
+})();
+document.getElementById('submitBtn').addEventListener('click', function () {
+  var leeg = ALLE.filter(function (q) {
+    var el = document.getElementById(q.id);
+    if (q.type === 'mc') return !el.querySelector('input:checked');
+    if (q.type === 'fill') return !el.querySelector('input').value.trim();
+    if (q.type === 'open') return !el.querySelector('textarea').value.trim();
+    if (q.type === 'match') return Array.prototype.some.call(el.querySelectorAll('select'), function (s) { return !s.value; });
+    return false;
+  }).length;
+  if (leeg && !confirm('Je hebt nog ' + leeg + ' vraag/vragen (deels) niet beantwoord. Toch inleveren?')) return;
+  inleveren(false);
+});
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+// De vragen worden met de opgeslagen seed exact opnieuw opgebouwd.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: function () { return !!eindTijd && !klaar; },
+  staat: function () { return { seed: seed0, ans: huidigeAns() }; },
+  bekijk: function (st, rec) {
+    var s = (st && st.seed) || (rec && rec.seed);
+    if (!s) return false;
+    begin({ seed: s, start: Date.now(), eind: Date.now() + DUUR * 1000, ans: (st && st.seed === s && st.ans) || {} });
+    inleveren(false);
+    opgeslagen = null;   // zelf afvinken in de terugblik verandert het opgeslagen resultaat niet
+    ['result', 'timer'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    return true;
+  }
+};
+})();
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>
