@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T20:22:45";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T20:43:30";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -60,7 +60,14 @@ window.VAKKEN = [
         "vak":  "Latijn",
         "lesstof":  16,
         "focus":  [
-
+                      "Lees de Latijnse tekst rustig en vraag je af: wie doet wat, en waarom (quod, nam, enim, itaque, ergo)?",
+                      "Cap. XI: waarom denkt Syra dat Quintus dood is (male audit, spirare non audit)?",
+                      "Cap. XII: waarom draagt een pedes een kort en licht zwaard, en waarom zijn Romeinse pila beter?",
+                      "Castra: fossa en vallum, 4 portae, 6000 milites, waarom de Germanen het kamp niet kunnen innemen",
+                      "Acc. + inf. vertalen met \u0027dat\u0027: Medicus linguam eius rubram esse videt",
+                      "Legioen: 10 cohorten \u2013 cohort 480 man (6 centuri\u00ebn) \u2013 centurie 80 man \u2013 contubernium 8 man",
+                      "Rangen en wapens: centurio, optio, signifer \u2013 gladius, pilum, scutum, galea",
+                      "Punische oorlogen (Rome\u2013Carthago, Hannibal, Cannae 216 v.Chr.) en Teutoburgerwoud (9 n.Chr.)"
                   ]
     },
     {
@@ -134,6 +141,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets Geschiedenis \u2013 Reformatie \u0026 Nederlandse Opstand (variant 2)",
         "pad":  "Geschiedenis/Oefentoets/Oefentoets_Geschiedenis_Reformatie-Opstand_2.html",
         "aangemaakt":  "2026-12-07T09:14:29"
+    },
+    {
+        "vak":  "Latijn",
+        "titel":  "Oefentoets Latijn \u2013 Cap. XI en XII + het Romeinse leger",
+        "pad":  "Latijn/Oefentoets/Oefentoets_Latijn_Cap11-12-Leger.html",
+        "aangemaakt":  "2026-12-07T20:29:53"
     },
     {
         "vak":  "Natuurkunde",

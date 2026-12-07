@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets Latijn – Cap. XI en XII + het Romeinse leger</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; background:#f6f0ea; margin:0; color:#222; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; background:#8a1c1c; color:#fff; padding:8px 16px; display:flex; gap:10px; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+  header h1 { font-size:1.1em; margin:0; flex:1; min-width:0; }
+  #timer { font-size:1.6em; font-weight:bold; font-variant-numeric:tabular-nums; background:#fff; color:#8a1c1c; padding:2px 12px; border-radius:6px; }
+  #timer.warn { color:#e07000; }
+  #timer.crit { color:#fff; background:#c00; }
+  main { max-width:820px; margin:20px auto; padding:0 12px 60px; }
+  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 18px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  h2 { color:#8a1c1c; border-bottom:2px solid #8a1c1c; padding-bottom:4px; }
+  .q .nr { font-weight:bold; color:#8a1c1c; }
+  .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
+  .q .zin { display:block; margin:8px 0 4px; font-size:1.05em; }
+  .tekst { margin:10px 0 6px; padding:10px 12px; background:#fbf7ef; border-left:4px solid #c9a227; border-radius:4px; font-family: Georgia, "Times New Roman", serif; font-size:1.05em; line-height:1.5; }
+  .tekst .reg { display:block; font-family: Segoe UI, Arial, sans-serif; font-size:.8em; color:#777; margin-bottom:4px; }
+  .q label { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label input { flex:none; margin:0; }
+  .q label:hover { background:#f3e8e0; }
+  .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:520px; border:1px solid #aaa; border-radius:4px; min-height:40px; }
+  .txtrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
+  table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.match td { padding:4px 6px; vertical-align:middle; }
+  table.match td:first-child { width:45%; }
+  table.match td.mfb { width:25%; }
+  table.match select { width:100%; max-width:100%; }
+  select { padding:6px; font-size:.95em; min-height:40px; }
+  .q.good { border-left:6px solid #2a9d2a; }
+  .q.bad { border-left:6px solid #d33; }
+  .q.part { border-left:6px solid #e0a000; }
+  .fb { margin-top:8px; font-size:.95em; }
+  .fb .ok { color:#2a7d2a; font-weight:bold; }
+  .fb .no { color:#c00; font-weight:bold; }
+  .fb .uitleg { margin-top:4px; }
+  .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
+  .correct-opt { background:#dff3df; }
+  .wrong-opt { background:#f8dada; }
+  button { background:#8a1c1c; color:#fff; border:none; padding:12px 22px; font-size:1em; border-radius:6px; cursor:pointer; min-height:44px; }
+  button:disabled { background:#999; cursor:default; }
+  #result { display:none; font-size:1.1em; }
+  #result .big { font-size:1.8em; font-weight:bold; color:#8a1c1c; }
+  .lockmsg { background:#f3e8e0; border:1px solid #8a1c1c; border-radius:6px; padding:8px 12px; }
+  .hidden { display:none; }
+  @media (max-width:600px) {
+    header { padding:6px 10px; }
+    header h1 { font-size:.95em; }
+    header h1 .lang { display:none; }
+    #timer { font-size:1.3em; padding:2px 8px; }
+    .intro, .q, #result { padding:12px 12px; }
+    table.match, table.match tbody, table.match tr, table.match td { display:block; width:100% !important; }
+    table.match tr { padding:6px 0; border-bottom:1px solid #eee; }
+    #result .big { font-size:1.4em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Latijn<span class="lang"> – Cap. XI–XII + leger</span></h1>
+  <div id="timer">30:00</div>
+</header>
+<main>
+  <div class="intro">
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> Lingua Latina Cap. XI <i>Corpus hūmānum</i> en Cap. XII <i>Mīles Rōmānus</i>, en de presentatie over het Romeinse leger.</p>
+    <p>De meeste vragen gaan over een <b>stukje Latijnse tekst</b> uit het boek. Lees het stukje goed: het antwoord staat (of volgt) uit de tekst. Daarna volgen vragen over woorden en grammatica in de tekst en over de cultuur (legioen, legerkamp, oorlogen).</p>
+    <p>Bij de vertaalvraag maken hoofdletters, leestekens en woordvolgorde niet uit; een goede vertaling met andere woorden telt ook.</p>
+    <p>De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in het boek.</p>
+    <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
+    <p id="startWrap"><button id="startBtn" type="button">Start de toets</button></p>
+  </div>
+  <div id="result"></div>
+  <form id="quiz" class="hidden" onsubmit="return false;"></form>
+  <p id="submitWrap" class="hidden"><button id="submitBtn" type="button">Inleveren</button></p>
+</main>
+
+<script>
+const B77 = "Cap. XI blz. 77", B78 = "Cap. XI blz. 78", B80 = "Cap. XI blz. 80", B81 = "Cap. XI blz. 81", B82 = "Cap. XI blz. 82";
+const F77 = " (foto 19.43.29)", F78 = " (foto 19.43.29 (1))", F80 = " (foto 19.43.29 (2))", F81 = " (foto 19.43.29 (3))", F82 = " (foto 19.43.29 (4))";
+const B85 = "Cap. XII blz. 85 (foto 19.45.19)", B86 = "Cap. XII blz. 86 (foto 19.45.19 (1))", B87 = "Cap. XII blz. 87 (foto 19.45.19 (2))",
+      B88 = "Cap. XII blz. 88 (foto 19.45.19 (3))", B89 = "Cap. XII blz. 89 (foto 19.45.19 (4))", B90 = "Cap. XII blz. 90 (foto 19.45.19 (5))";
+const PPT = "ppt Romeinse leger, ";
+
+const O_XI  = "Lezen Cap. XI – Corpus humanum en de medicus";
+const O_FAM = "Lezen Cap. XII – Familie, namen en Aemilius";
+const O_MIL = "Lezen Cap. XII – Miles, arma en exercitus";
+const O_GER = "Lezen Cap. XII – Germania en castra";
+const O_WG  = "Woorden en grammatica in de tekst";
+const O_LEG = "Cultuur – Het Romeinse legioen";
+const O_CAS = "Cultuur – Castra (legerkamp)";
+const O_OOR = "Cultuur – Punische oorlogen en Teutoburgerwoud";
+
+const QUESTIONS = [
+  { section: "A. Lezen – Cap. XI Corpus hūmānum en de medicus" },
+  { type:"mc", reg:"r. 13–17", tekst:"Hominēs oculīs vident et auribus audiunt. Homō quī oculōs bonōs habet bene videt, quī oculōs malōs habet male videt. Quī aurēs bonās habet bene audit, quī aurēs malās habet male audit. Syra male audit, ea enim aurēs malās habet.",
+    q:"Welke conclusie over Syra volgt uit deze tekst?", onderwerp:O_XI, src:B77+", r. 13–17"+F77,
+    options:["Syra hoort slecht, omdat ze slechte oren heeft.","Syra ziet slecht, omdat ze slechte ogen heeft.","Syra hoort goed, omdat ze goede oren heeft.","Syra hoort slecht, omdat ze een klein cerebrum heeft."], answer:0,
+    uitleg:"“Syra male audit, ea enim aurēs malās habet.” enim = want: Syra hoort slecht (male audit), want ze heeft slechte oren." },
+  { type:"mc", reg:"r. 35–37", tekst:"Aemilia puerō aegrō mālum rubrum dat, neque is mālum ēsse potest. Māter eī pōculum aquae dat. Aemilia: “Bibe aquam modo!”",
+    q:"Waarom geeft Aemilia Quintus een beker water?", onderwerp:O_XI, src:B78+", r. 35–37"+F78,
+    options:["Quintus kan de appel niet eten.","Quintus heeft de appel al opgegeten.","De dokter heeft gezegd dat hij moet drinken.","Quintus houdt niet van rode appels."], answer:0,
+    uitleg:"“neque is mālum ēsse potest” = en hij kan de appel niet eten (ēsse = eten, cibum sūmere). Daarom geeft zijn moeder hem water: “Bibe aquam modo!” = Drink alleen maar water!" },
+  { type:"mc", reg:"r. 76–81", tekst:"Medicus etiam dentēs Quīntī spectat et inter dentēs albōs ūnum nigrum videt. Nōn sānus est dēns quī colōrem nigrum habet. Medicus: “Puer dentem aegrum habet.” Quīntus: “Sed dēns nōn dolet; ergō dēns aeger nōn est. Pēs dolet — et caput.”",
+    q:"De arts en Quintus zijn het niet eens. Welke bewering klopt?", onderwerp:O_XI, src:B80+", r. 76–81"+F80,
+    options:["De arts denkt dat de zwarte tand ziek is; Quintus vindt van niet, omdat de tand geen pijn doet.","De arts denkt dat de voet ziek is; Quintus zegt dat zijn tand pijn doet.","Quintus heeft een witte tand tussen zwarte tanden.","Quintus zegt dat zijn tand en zijn hoofd pijn doen."], answer:0,
+    uitleg:"De arts ziet één zwarte tand en zegt: “Puer dentem aegrum habet.” Quintus redeneert: de tand doet geen pijn, dus (ergō) is hij niet ziek; zijn voet en hoofd doen pijn." },
+  { type:"mc", reg:"r. 92–95", tekst:"Medicus (ad Quīntum): “Claude oculōs, puer!” Medicus Quīntum oculōs claudere iubet, quod puer cultrum medicī timet.",
+    q:"Waarom laat de arts Quintus zijn ogen dichtdoen?", onderwerp:O_XI, src:B81+", r. 92–95"+F81,
+    options:["Omdat Quintus bang is voor het mes van de arts.","Omdat Quintus moet gaan slapen.","Omdat het licht pijn doet aan zijn ogen.","Omdat Syra hem niet mag zien."], answer:0,
+    uitleg:"“quod puer cultrum medicī timet” = omdat de jongen bang is voor het mes (culter) van de arts." },
+  { type:"mc", reg:"r. 96–101", tekst:"Medicus vēnam aperit. Ruber sanguis dē bracchiō in pōculum fluit. Quīntus sanguinem dē bracchiō fluere sentit atque horret. Frōns et genae albae sunt ut līlia…",
+    q:"Wat kun je uit de laatste zin afleiden?", onderwerp:O_XI, src:B81+", r. 96–101"+F81,
+    options:["Quintus is lijkbleek geworden van schrik en bloedverlies.","Quintus heeft een rood hoofd van boosheid.","Quintus heeft bloemen in zijn haar.","Het bloed van Quintus is wit."], answer:0,
+    uitleg:"“Frōns et genae albae sunt ut līlia” = zijn voorhoofd en wangen zijn wit als lelies: Quintus is doodsbleek (hij horret = is doodsbang, en hij verliest bloed)." },
+  { type:"mc", reg:"r. 105–109", tekst:"Syra: “Cūr Quīntus oculōs nōn aperit? — Ō deī bonī! Puer mortuus est!” Quīntus autem spīrat, ergō mortuus nōn est. Sed Syra eum mortuum esse putat, quod eum spīrāre nōn audit.",
+    q:"Waarom denkt Syra dat Quintus dood is?", onderwerp:O_XI, src:B81+", r. 105–109"+F81,
+    options:["Ze hoort hem niet ademen.","De arts zegt dat hij dood is.","Hij ademt echt niet meer.","Zijn hart klopt niet meer."], answer:0,
+    uitleg:"“Syra eum mortuum esse putat, quod eum spīrāre nōn audit” = Syra denkt dat hij dood is, omdat ze hem niet hoort ademen. Maar Quintus ademt wel (spīrat), dus hij is niet dood." },
+  { type:"mc", q:"Syra vergist zich (vorige vraag). Welke zin van blz. 77 verklaart het best waaróm Syra zich vergist?", onderwerp:O_XI, src:B77+", r. 16–17"+F77+" + "+B81+", r. 107–109",
+    options:["Syra male audit, ea enim aurēs malās habet.","Quī cerebrum parvum habet stultus est.","Hominēs oculīs vident.","Capillus virōrum nōn tam longus est quam fēminārum."], answer:0,
+    uitleg:"Syra hoort slecht (male audit). Daarom hoort ze Quintus niet ademen en denkt ze ten onrechte dat hij dood is. Je moet hier twee stukken tekst met elkaar verbinden." },
+  { type:"mc", reg:"r. 131–140", tekst:"Iūlius: “Iam fīlius noster nōn modo pede, sed etiam bracchiō aeger est.” Aemilia: “Ille medicus crassus fīlium nostrum sānāre nōn potest.” … Syra: “Stultus est medicus! Neque cor neque cerebrum habet!” Syra ‘medicum stultum esse’ dīcit. Iūlius et Aemilia eum stultum esse putant, nōn dīcunt.",
+    q:"Welke conclusie past het best bij dit stuk?", onderwerp:O_XI, src:B82+", r. 131–140"+F82,
+    options:["Iedereen vindt de arts dom, maar alleen Syra zegt het hardop.","Iulius en Aemilia zijn blij met de arts, alleen Syra niet.","Quintus is nu beter: zijn voet en arm zijn genezen.","Syra denkt dat de arts dom is, maar zegt het niet."], answer:0,
+    uitleg:"Na de behandeling is Quintus ook aan zijn arm ziek (nōn modo pede, sed etiam bracchiō aeger). Syra zegt dat de arts dom is; Iulius en Aemilia denken het ook (putant), maar zeggen het niet (nōn dīcunt)." },
+
+  { section: "B. Lezen – Cap. XII Familie, namen en Aemilius" },
+  { type:"mc", reg:"r. 6–8", tekst:"Mārcō ūna soror est. Iūliae duo frātrēs sunt. Nōmina frātrum sunt ‘Mārcus’ et ‘Quīntus’. Patrī et mātrī ūna fīlia et duo fīliī sunt.",
+    q:"Wat betekent ‘Mārcō ūna soror est’?", onderwerp:O_FAM, src:B85+", r. 6–8 + kantlijn",
+    options:["Marcus heeft één zus.","Marcus is de enige zoon.","Marcus is de broer van één zus en één broer.","Marcus geeft zijn zus iets."], answer:0,
+    uitleg:"Kantlijn: “Mārcō (dat) ūna soror est = Mārcus ūnam sorōrem habet.” Een datief bij esse geeft aan wie iets heeft." },
+  { type:"match", reg:"r. 9–12", tekst:"Mātrī ‘Aemilia’ nōmen est. Quod nōmen est patrī? Eī nōmen est ‘Lūcius Iūlius Balbus’. Virō Rōmānō tria nōmina sunt. ‘Lūcius’ est praenōmen, id est nōmen prīmum; ‘Balbus’ cognōmen est.",
+    q:"Een Romeinse man heeft drie namen. Wat is elk deel van ‘Lūcius Iūlius Balbus’?", onderwerp:O_FAM, src:B85+", r. 9–12",
+    options:["praenōmen","nōmen","cognōmen"],
+    pairs:[["Lūcius","praenōmen"],["Iūlius","nōmen"],["Balbus","cognōmen"]],
+    uitleg:"Virō Rōmānō tria nōmina sunt: praenōmen (Lūcius, de ‘voornaam’), nōmen (Iūlius, de familienaam) en cognōmen (Balbus)." },
+  { type:"mc", reg:"r. 17–27", tekst:"Aemiliae est ūnus frāter, cui ‘Aemilius’ nōmen est (…). Frāter Aemiliae est avunculus līberōrum. Aemilius autem procul ā sorōre suā abest. Itaque trīstis est Aemilia, quae frātrem suum amat. … Iūlius: “Māter vestra trīstis est, quod Aemilius procul ab eā abest. … Māter trīstis est, quod frātrem suum vidēre nōn potest.”",
+    q:"Welke bewering klopt volgens de tekst?", onderwerp:O_FAM, src:B86+", r. 17–27",
+    options:["Aemilius is de oom van de kinderen; Aemilia is verdrietig omdat ze haar broer niet kan zien.","Aemilius is de vader van Aemilia; ze is boos omdat hij weg is.","Aemilius is de broer van Iulius; de kinderen zijn verdrietig.","Aemilia is verdrietig omdat Aemilius ziek is."], answer:0,
+    uitleg:"Avunculus = frāter mātris (oom van moederskant). “Itaque trīstis est Aemilia” – en Iulius legt uit: ze is verdrietig, omdat ze haar broer, die ver weg is (in Germānia), niet kan zien." },
+
+  { section: "C. Lezen – Cap. XII Mīles, arma en exercitus" },
+  { type:"mc", reg:"r. 41–45", tekst:"Mārcus: “Num Aemilius et hastam et pīlum fert?” Iūlius: “Aemilius pīlum tantum fert, is enim pedes est, nōn eques. Eques est mīles quī ex equō pugnat; quī pedibus pugnat pedes est. Equitēs hastās, peditēs pīla ferunt.”",
+    q:"Waarom draagt Aemilius alleen een pīlum en geen hasta?", onderwerp:O_MIL, src:B87+", r. 41–45",
+    options:["Hij is een voetsoldaat (pedes); ruiters dragen een hasta.","Hij is een ruiter (eques); ruiters dragen alleen een pīlum.","Een hasta is te zwaar voor hem.","Hij heeft zijn hasta in Germānia verloren."], answer:0,
+    uitleg:"“is enim pedes est, nōn eques” = want hij is voetsoldaat, geen ruiter. “Equitēs hastās, peditēs pīla ferunt.”" },
+  { type:"mc", reg:"r. 52–57", tekst:"Iūlius: “Quod gladius brevis nōn tam gravis est quam gladius longus. Gladius equitis longior et gravior est quam peditis. Pedes, quī pedibus it multaque alia arma fert, gladium longum et gravem ferre nōn potest; itaque gladius eius brevis et levis est.”",
+    q:"Waarom heeft een voetsoldaat een kort zwaard?", onderwerp:O_MIL, src:B87+", r. 50–57",
+    options:["Hij loopt en draagt veel andere wapens, dus een lang en zwaar zwaard kan hij niet dragen.","Een kort zwaard is langer dan dat van de Germanen.","Een kort zwaard kan verder gegooid worden.","Ruiters hebben de lange zwaarden nodig, omdat er te weinig zijn."], answer:0,
+    uitleg:"“Pedes, quī pedibus it multaque alia arma fert, gladium longum et gravem ferre nōn potest; itaque gladius eius brevis et levis est.” itaque = daarom." },
+  { type:"mc", reg:"r. 80–82", tekst:"Quī exercitum dūcit dux exercitūs est. Dux exercituī imperat, exercitus ducī suō pāret, nam dux ab exercitū metuitur.",
+    q:"Waarom gehoorzaamt het leger aan zijn aanvoerder?", onderwerp:O_MIL, src:B88+", r. 80–82",
+    options:["Omdat het leger bang is voor de aanvoerder.","Omdat de aanvoerder bang is voor het leger.","Omdat de aanvoerder het leger betaalt.","Omdat het leger de aanvoerder zelf kiest."], answer:0,
+    uitleg:"“nam dux ab exercitū metuitur” = want de aanvoerder wordt door het leger gevreesd (metuere = timēre)." },
+
+  { section: "D. Lezen – Cap. XII Germānia en castra" },
+  { type:"match", reg:"r. 96–112", tekst:"“In castrīs Aemiliī sex mīlia mīlitum habitant. Nūllae fēminae aut puerī illīc habitant, nec enim fēminae puerīque mīlitāre possunt. Circum castra fossa et vāllum … est.” … “Quattuor portae per vāllum in castra dūcunt.” … “Hostēs castra nostra expugnāre nōn possunt.”",
+    q:"Juist of onjuist volgens de tekst?", onderwerp:O_GER, src:B89+", r. 96–112",
+    options:["juist","onjuist"],
+    pairs:[["In het kamp van Aemilius wonen zesduizend soldaten.","juist"],["Ook vrouwen en kinderen wonen in het kamp.","onjuist"],["Er gaan vier poorten door de wal het kamp in.","juist"],["De Germanen kunnen het kamp makkelijk innemen.","onjuist"]],
+    uitleg:"sex mīlia mīlitum = 6000 soldaten; nūllae fēminae aut puerī; quattuor portae; hostēs castra expugnāre nōn possunt." },
+  { type:"mc", reg:"r. 109–112", tekst:"Illī autem nec pīla in castra iacere possunt, quod fossa nimis lāta et vāllum nimis altum est, nec vāllum ascendere, quod Rōmānī pīlīs et gladiīs vāllum dēfendunt.",
+    q:"Waarom kunnen de Germanen geen speren het kamp in gooien?", onderwerp:O_GER, src:B89+", r. 109–112",
+    options:["De gracht is te breed en de wal te hoog.","De Romeinen hebben hun speren afgepakt.","De poorten staan open.","Hun speren zijn te kort en te licht."], answer:0,
+    uitleg:"“quod fossa nimis lāta et vāllum nimis altum est” = omdat de gracht te breed en de wal te hoog is." },
+  { type:"mc", reg:"r. 125–127", tekst:"Mārcus: “Etiam Germānī suam patriam dēfendunt.” Iūlius: “Sed patria nostra pulchrior est quam illōrum! Atque Germānī hominēs barbarī sunt.”",
+    q:"Wat bedoelt Marcus met zijn opmerking?", onderwerp:O_GER, src:B90+", r. 125–127",
+    options:["De Germanen doen hetzelfde als de Romeinen: ook zij verdedigen hun eigen vaderland.","De Germanen verdedigen het vaderland van de Romeinen.","De Germanen zijn barbaren en verdedigen niets.","Het vaderland van de Germanen is mooier dan dat van de Romeinen."], answer:0,
+    uitleg:"etiam = ook. Marcus merkt op dat de Germanen óók hun vaderland verdedigen, net als de Romeinen. Iulius reageert dat het Romeinse vaderland mooier is (pulchrior)." },
+  { type:"mc", reg:"r. 129–135", tekst:"Iūlius: “Fortēs sunt illī, sed Rōmānī fortiōrēs sunt, nec arma Germānōrum tam bona sunt quam nostra. Scūtum eōrum nimis parvum est, pīlum nimis longum et grave; nec enim pīlum tam grave procul iacī potest. Itaque pīlum nostrum breve et leve est … Mīlitēs Rōmānī bene pugnant, quod pīla eōrum brevia et levia sunt.”",
+    q:"Waarom zijn de Romeinse pīla volgens Iulius beter dan die van de Germanen?", onderwerp:O_GER, src:B90+", r. 129–137",
+    options:["Ze zijn korter en lichter, dus ze kunnen ver gegooid worden.","Ze zijn langer en zwaarder, dus ze doen meer schade.","Ze zijn van ijzer, die van de Germanen van hout.","De Germanen hebben helemaal geen pīla."], answer:0,
+    uitleg:"Het pīlum van de Germanen is nimis longum et grave en kan niet ver (procul) gegooid worden. Het Romeinse pīlum is brevius et levius, daarom vechten de Romeinen goed." },
+  { type:"mc", reg:"r. 138–141", tekst:"Mārcus: “Cūr Rōmānī Germāniam nōn expugnant?” Iūlius: “Germānia nōn sōlum armīs dēfenditur, sed etiam altīs montibus, magnīs silvīs atque lātīs et altīs flūminibus.”",
+    q:"Waarom veroveren de Romeinen Germānia niet?", onderwerp:O_GER, src:B90+", r. 138–141",
+    options:["Germānia wordt ook beschermd door hoge bergen, grote bossen en brede, diepe rivieren.","De Germanen zijn sterker dan de Romeinen.","De Romeinen willen Germānia niet hebben, het is te lelijk.","Germānia is al een Romeinse provincie."], answer:0,
+    uitleg:"“nōn sōlum armīs, sed etiam altīs montibus, magnīs silvīs atque lātīs et altīs flūminibus” = niet alleen door wapens, maar ook door de natuur." },
+
+  { section: "E. Woorden en grammatica in de tekst" },
+  { type:"match", q:"Kies de juiste betekenis van deze woorden uit de tekst.", onderwerp:O_WG, src:"Vocābula nova Cap. XI (foto 19.43.29 (5), (6)) en Cap. XII (foto 19.45.19 (6), (7)), met de plaatjes in de kantlijn",
+    options:["hoofd","hart","bloed","schild","vijand","legerkamp"],
+    pairs:[["caput","hoofd"],["cor","hart"],["sanguis","bloed"],["scūtum","schild"],["hostis","vijand"],["castra","legerkamp"]],
+    uitleg:"caput = hoofd, cor = hart, sanguis = bloed, scūtum = schild, hostis = vijand (↔ amīcus), castra = legerkamp (mīlitum oppidum)." },
+  { type:"mc", reg:"r. 72–73", tekst:"Medicus linguam eius rubram esse videt.",
+    q:"Wat is de beste vertaling?", onderwerp:O_WG, src:B80+", r. 72–75"+F80,
+    options:["De arts ziet dat zijn tong rood is.","De arts ziet zijn rode tong en is blij.","Zijn tong ziet de rode arts.","De arts laat zien dat zijn tong rood is."], answer:0,
+    uitleg:"Accusativus cum infinitivo: linguam (acc.) … rubram esse (inf.) na videt → vertaal met ‘dat’: De arts ziet dát zijn tong rood is." },
+  { type:"txt", reg:"r. 87–88", tekst:"Medicus pedem Quīntī spectat.",
+    q:"Vertaal deze zin in het Nederlands.", onderwerp:O_WG, src:B80+", r. 87–88 (spectāre = aspicere)"+F80,
+    keys:[["arts","dokter","geneesheer","medicus"],["voet"],["quintus"],["bekijkt","kijkt","bekeek","keek","bestudeert","onderzoekt","ziet","zag","spectat"]],
+    show:"De arts bekijkt de voet van Quintus.",
+    uitleg:"medicus = arts (onderwerp), pedem = voet (lijdend voorwerp), Quīntī = van Quintus (genitivus), spectat = bekijkt/kijkt naar." },
+  { type:"mc", q:"Bij ‘castra’ staat in de kantlijn: vocābulum plūrāle tantum. Wat betekent dat?", onderwerp:O_WG, src:B88+", kantlijn bij r. 93–94",
+    options:["Het woord komt alleen in het meervoud voor, maar betekent één legerkamp.","Het woord betekent altijd ‘veel legerkampen’.","Het woord heeft geen meervoud.","Het woord is onzijdig enkelvoud."], answer:0,
+    uitleg:"castra -ōrum n pl: alleen meervoudsvormen, maar het betekent één kamp. Daarom: “Castra sunt mīlitum oppidum.”" },
+
+  { section: "F. Cultuur – Het Romeinse legioen" },
+  { type:"match", q:"Hoe is het Romeinse leger opgebouwd (1e eeuw n.Chr.)? Kies wat bij elk onderdeel hoort.", onderwerp:O_LEG, src:PPT+"dia 15–16 (Het Romeinse legioen / Roman army)",
+    options:["10 cohorten + 120 ruiters","6 centuriën (480 man)","10 contubernia (80 man)","8 man"],
+    pairs:[["een legioen","10 cohorten + 120 ruiters"],["een cohort","6 centuriën (480 man)"],["een centurie","10 contubernia (80 man)"],["een contubernium","8 man"]],
+    uitleg:"Legioen = 10 cohorten + 120 ruiters (ca. 5240 man); cohort = 480 man = 6 centuriën; centurie = 80 man = 10 contubernia; contubernium = 8 man." },
+  { type:"match", q:"Rangen in het leger: wat hoort bij elke rang?", onderwerp:O_LEG, src:PPT+"dia 16 (Roman army ranks)",
+    options:["leider van een centurie (ca. 80 soldaten)","tweede man van de centurie; nam het bevel over als de centurio er niet was","droeg het signum, het veldteken van de eenheid"],
+    pairs:[["centurio","leider van een centurie (ca. 80 soldaten)"],["optio","tweede man van de centurie; nam het bevel over als de centurio er niet was"],["signifer","droeg het signum, het veldteken van de eenheid"]],
+    uitleg:"Centurio = leider van een centurie (ca. 80 man), de ruggengraat van het leger. Optio = zijn tweede man/plaatsvervanger. Signifer = droeg het signum (veldteken). Boven hen: de legatus (bevelhebber van een legioen) en de tribuni militum." },
+  { type:"match", q:"Wapens en uitrusting van de legionair: wat is wat?", onderwerp:O_LEG, src:PPT+"dia 16 (Roman weapons)",
+    options:["kort zwaard voor gevechten van dichtbij","zware werpspeer, gegooid naar de vijand","groot gebogen schild","helm"],
+    pairs:[["gladius","kort zwaard voor gevechten van dichtbij"],["pīlum","zware werpspeer, gegooid naar de vijand"],["scūtum","groot gebogen schild"],["galea","helm"]],
+    uitleg:"Gladius = kort zwaard (gevecht van dichtbij); pīlum = zware werpspeer om vijandelijke formaties en schilden te breken; scūtum = groot gebogen schild; galea = helm. Ook genoemd: pugiō (dolk), hasta (lange speer), lōrīca hamāta (maliënkolder)." },
+
+  { section: "G. Cultuur – Castra (legerkamp)" },
+  { type:"mc", q:"Waar bouwden de Romeinen hun legerkampen vooral?", onderwerp:O_CAS, src:PPT+"dia 1 (notitie)",
+    options:["Langs de grenzen van het rijk","Midden in de stad Rome","Alleen in Italië","Alleen op eilanden"], answer:0,
+    uitleg:"De castra lagen vooral langs de grenzen van het rijk (vergelijk Aemilius: mīlle passūs ā fīne imperiī)." },
+  { type:"mc", q:"Wat werd bij een nieuw legerkamp het eerst aangelegd, en hoe veranderde zo’n kamp later?", onderwerp:O_CAS, src:PPT+"dia 3–8 (plattegrond castra, notities)",
+    options:["Eerst gracht en wal (fossa en vāllum); eerst houten muren en tenten, later steen en vaste gebouwen.","Eerst het praetorium; eerst stenen gebouwen, later tenten.","Eerst de tenten; het kamp bleef altijd van hout.","Eerst de poorten; later werd het kamp afgebroken."], answer:0,
+    uitleg:"Eerst fossa en vāllum. Een kamp was eerst tijdelijk met houten muren en tenten; later werd het van steen met permanente gebouwen/barakken." },
+  { type:"mc", q:"Welke stad dankt haar naam aan het Latijnse woord legio?", onderwerp:O_CAS, src:PPT+"dia 9",
+    options:["León (Spanje)","Turijn (Italië)","Barcelona (Spanje)","Leiden (Nederland)"], answer:0,
+    uitleg:"León komt van legio (legioen). Het was echt een legerkamp; er staan nog Romeinse muren." },
+
+  { section: "H. Cultuur – Punische oorlogen en Teutoburgerwoud" },
+  { type:"mc", q:"Tussen wie werden de Punische oorlogen uitgevochten?", onderwerp:O_OOR, src:PPT+"dia 18",
+    options:["Rome en Carthago","Rome en de Germanen","Rome en Griekenland","Carthago en Egypte"], answer:0,
+    uitleg:"De Punische oorlogen (3 oorlogen, 264–146 v.Chr.) waren tussen Carthago en Rome. Carthago had invloed op de noordkust van Afrika, in Hispania en macht op zee." },
+  { type:"mc", q:"Wat was nieuw voor de Romeinen in de Eerste Punische Oorlog?", onderwerp:O_OOR, src:PPT+"dia 18–19",
+    options:["Ze moesten op zee vechten en daarvoor een vloot bouwen.","Ze moesten over de Alpen trekken.","Ze vochten voor het eerst tegen Germanen.","Ze moesten in Carthago zelf vechten."], answer:0,
+    uitleg:"De 1e oorlog werd op zee bij Sicilië gevochten; dat was nieuw voor de Romeinen, dus moesten ze een vloot bouwen (ontwikkeling van scheepsbouw)." },
+  { type:"mc", q:"Hoe versloeg Hannibal de Romeinen bij Cannae?", onderwerp:O_OOR, src:PPT+"dia 20",
+    options:["Hij maakte zijn midden opzettelijk zwak, waarna zijn flanken de Romeinen insloten.","Hij viel aan met een grote vloot.","Hij belegerde Rome tot de stad zich overgaf.","Hij lokte de Romeinen in een groot bos."], answer:0,
+    uitleg:"Tactiek van Hannibal: een opzettelijk zwak midden; de flanken sloten de Romeinen in. Volgens Livius vielen ca. 48.000 Romeinse doden. Bij Zama wonnen de Romeinen later." },
+  { type:"mc", q:"Welke bewering over de slag in het Teutoburgerwoud klopt?", onderwerp:O_OOR, src:PPT+"dia 21",
+    options:["Arminius werkte eerst samen met Varus, maar organiseerde een opstand; daarna kwam de Limes tot stand.","Varus was een Germaan die de Romeinen versloeg.","De Romeinen wonnen en veroverden heel Germānia.","Het was een zeeslag tegen Carthago."], answer:0,
+    uitleg:"Clades Variana (clades = ramp): Varus (Romein) en Arminius (Germaan) werkten eerst samen; Arminius organiseerde een opstand; 15.000–20.000 Romeinen kwamen om. Na de oorlog ontstond de Limes." },
+  { type:"match", q:"Kies het juiste jaartal.", onderwerp:O_OOR, src:PPT+"dia 18, 20 en 21",
+    options:["264–146 v.Chr.","216 v.Chr.","9 n.Chr."],
+    pairs:[["de drie Punische oorlogen","264–146 v.Chr."],["de slag bij Cannae","216 v.Chr."],["de slag in het Teutoburgerwoud","9 n.Chr."]],
+    uitleg:"Punische oorlogen 264–146 v.Chr.; Cannae 216 v.Chr.; Teutoburgerwoud 9 n.Chr." }
+];
+
+const VAK = "Latijn";
+const TOETS = decodeURIComponent(location.pathname.split("/").pop());
+const RES_KEY = "julian-toetsen-resultaten";
+const TIME_LIMIT = 30 * 60;
+const STATE_KEY = "toetsstate:" + location.pathname;
+let submitted = false, started = false, eind = 0, timerId = null, timeLeft = TIME_LIMIT;
+
+function pointsOf(q){ return q.type==="match" ? q.pairs.length : 1; }
+function perOnderwerp(){
+  const m = new Map();
+  QUESTIONS.forEach(q=>{ if(q.section) return;
+    const o = m.get(q.onderwerp) || {onderwerp:q.onderwerp, score:0, max:0};
+    o.score += q.got||0; o.max += pointsOf(q); m.set(q.onderwerp, o); });
+  return [...m.values()];
+}
+function saveResult(score, max, cijfer, duurSec){
+  try {
+    const arr = JSON.parse(localStorage.getItem(RES_KEY) || "[]");
+    arr.push({ vak:VAK, toets:TOETS, titel:document.title,
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen:perOnderwerp() });
+    localStorage.setItem(RES_KEY, JSON.stringify(arr));
+  } catch(e) {}
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function mmss(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+// Tolerant voor hoofdletters, spaties, leestekens en lengtetekens (ā, ē …).
+function norm(s){
+  return " " + String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/[^a-z0-9]+/g," ").trim() + " ";
+}
+// Vertaalvraag: elk betekenisdeel (groep) moet met één van de toegestane woorden in het antwoord staan.
+function txtOk(raw, q){
+  const v = norm(raw);
+  if(v.trim()==="") return false;
+  if(q.keys) return q.keys.every(g => g.some(w => v.includes(" " + norm(w).trim())));
+  return q.answers.some(a => norm(a) === v);
+}
+
+function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch(e){ return null; } }
+function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
+function collectState(){
+  const st = { eind, orders:{}, answers:{} };
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    st.orders[i] = { order:q.order, rows:q.rows };
+    if(q.type==="mc"){ const sel = form.querySelector(`input[name=q${i}]:checked`); if(sel) st.answers[i] = +sel.value; }
+    else if(q.type==="txt"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
+    else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
+  });
+  return st;
+}
+function saveState(){
+  if(!started || submitted) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(collectState())); } catch(e){}
+}
+
+const form = document.getElementById("quiz");
+function render(saved){
+  let n = 0, html = "";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
+    n++; q.nr = n; q.points = pointsOf(q);
+    const so = saved && saved.orders && saved.orders[i];
+    html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span>`;
+    if(q.tekst) html += `<div class="tekst"><span class="reg">Tekst${q.reg ? " (" + esc(q.reg) + ")" : ""}</span><span lang="la">${esc(q.tekst)}</span></div>`;
+    html += ` ${esc(q.q)}`;
+    if(q.zin) html += `<span class="zin" lang="la"><b>${esc(q.zin)}</b></span>`;
+    html += `<div class="body">`;
+    if(q.type==="mc"){
+      q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
+      q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
+    } else if(q.type==="txt"){
+      html += `<div class="txtrow"><input type="text" id="q${i}t" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="antwoord vraag ${n}"></div>`;
+    } else if(q.type==="match"){
+      q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
+      html += `<table class="match">`;
+      q.rows.forEach(k=>{
+        html += `<tr><td><b>${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}" aria-label="${esc(q.pairs[k][0])}"><option value="">– kies –</option>${q.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+      });
+      html += `</table>`;
+    }
+    html += `</div><div class="fb" id="q${i}fb"></div></div>`;
+  });
+  form.innerHTML = html;
+  if(saved && saved.answers){
+    Object.entries(saved.answers).forEach(([i,v])=>{
+      const q = QUESTIONS[i];
+      if(!q || q.section) return;
+      if(q.type==="mc"){ const r = form.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked = true; }
+      else if(q.type==="txt"){ document.getElementById(`q${i}t`).value = v; }
+      else if(q.type==="match" && Array.isArray(v)){ v.forEach((val,k)=>{ const s = document.getElementById(`q${i}m${k}`); if(s) s.value = val; }); }
+    });
+  }
+}
+
+// Kijkt alle vragen na en toont per vraag goed/fout, juiste antwoord, uitleg en bron.
+function markAll(){
+  let score=0, max=0;
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    max += q.points;
+    const box = document.getElementById("q"+i), fb = document.getElementById("q"+i+"fb");
+    let got = 0;
+    if(q.type==="mc"){
+      const sel = form.querySelector(`input[name=q${i}]:checked`);
+      const v = sel ? +sel.value : -1;
+      document.getElementById(`q${i}o${q.answer}`).classList.add("correct-opt");
+      if(v===q.answer){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else { if(v>=0) document.getElementById(`q${i}o${v}`).classList.add("wrong-opt");
+        fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.options[q.answer])}</b>`; }
+    } else if(q.type==="txt"){
+      if(txtOk(document.getElementById(`q${i}t`).value, q)){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.show || q.answers[0])}</b>`;
+    } else if(q.type==="match"){
+      q.pairs.forEach((p,k)=>{
+        const v = document.getElementById(`q${i}m${k}`).value, f = document.getElementById(`q${i}f${k}`);
+        if(v===p[1]){ got++; f.innerHTML=`<span class="ok">✔</span>`; }
+        else f.innerHTML=`<span class="no">✘</span> → ${esc(p[1])}`;
+      });
+      fb.innerHTML = `${got} van ${q.points} goed`;
+    }
+    if(q.uitleg) fb.innerHTML += `<div class="uitleg">💡 ${esc(q.uitleg)}</div>`;
+    if(q.src) fb.innerHTML += `<div class="src">Bron: ${esc(q.src)}</div>`;
+    q.got = got;
+    score += got;
+    box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
+  });
+  form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  return {score, max};
+}
+
+function grade(){
+  if(submitted || !started) return;
+  submitted = true;
+  clearInterval(timerId);
+  const {score, max} = markAll();
+  document.getElementById("submitBtn").disabled = true;
+  const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  const duurSec = Math.max(0, Math.min(TIME_LIMIT, Math.round((Date.now() - (eind - TIME_LIMIT*1000))/1000)));
+  saveResult(score, max, cijfer, duurSec);
+  clearState();
+  document.getElementById("submitWrap").classList.add("hidden");
+  const r = document.getElementById("result");
+  r.style.display="block";
+  r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
+    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de bron.</p>
+    <p class="lockmsg">🔒 Deze toets is nu vergrendeld. Je kunt je uitslag en de uitleg altijd terugzien, maar niet opnieuw maken. Een nieuwe toets verschijnt vanzelf in het overzicht.</p>
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(timeLeft<=0) setTimeout(()=>alert("De tijd is op. De toets is automatisch ingeleverd."), 50);
+}
+
+const timerEl = document.getElementById("timer");
+function tick(){
+  if(!started || submitted) return;
+  timeLeft = Math.max(0, Math.ceil((eind - Date.now())/1000));
+  timerEl.textContent = mmss(timeLeft);
+  timerEl.classList.toggle("warn", timeLeft<=300 && timeLeft>60);
+  timerEl.classList.toggle("crit", timeLeft<=60);
+  if(timeLeft<=0) grade();
+}
+
+function start(saved){
+  started = true;
+  eind = saved && saved.eind ? saved.eind : Date.now() + TIME_LIMIT*1000;
+  render(saved);
+  document.getElementById("startWrap").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("submitWrap").classList.remove("hidden");
+  saveState();
+  timerId = setInterval(tick, 1000);
+  tick();
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start(null));
+document.getElementById("submitBtn").addEventListener("click",()=>{
+  if(confirm("Weet je zeker dat je wilt inleveren? Daarna is de toets vergrendeld.")) grade();
+});
+form.addEventListener("keydown",e=>{ if(e.key==="Enter") e.preventDefault(); });
+form.addEventListener("input", saveState);
+form.addEventListener("change", saveState);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+window.addEventListener("beforeunload", e=>{
+  if(started && !submitted){ saveState(); e.preventDefault(); e.returnValue = ""; }
+});
+
+const savedState = loadState();
+if(savedState && savedState.eind) start(savedState);
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: () => started && !submitted,
+  staat: () => collectState(),
+  bekijk: (st) => {
+    start(Object.assign({}, st || {}, { eind: Date.now() + TIME_LIMIT*1000 }));
+    grade();
+    ["result","timer","submitWrap","startWrap"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>

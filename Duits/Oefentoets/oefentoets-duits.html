@@ -162,7 +162,7 @@ const hoofd = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 function norm(s) {
   return s.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
-          .replace(/[.,!?;:"']/g, " ").replace(/-/g, "").replace(/\s+/g, " ").trim()
+          .replace(/[.,!?;:"'\/]/g, " ").replace(/-/g, "").replace(/\s+/g, " ").trim()
           .replace(/^es ist /, "");
 }
 function lev(a, b) {
@@ -212,13 +212,13 @@ function sectieGroot() {
     ["Ich freue mich auf die Party.", "Ich freue mich auf die party.", "Ich Freue mich auf die Party."],
     ["Der Kuchen ist lecker.", "Der kuchen ist lecker.", "Der Kuchen ist Lecker."],
     ["Ich fahre mit dem Fahrrad zur Schule.", "Ich fahre mit dem fahrrad zur schule.", "ich fahre mit dem Fahrrad zur Schule."],
-    ["Morgen schreiben wir eine Klassenarbeit.", "Morgen schreiben wir eine klassenarbeit.", "morgen schreiben wir eine Klassenarbeit."]
+    ["Morgen haben wir eine Klassenarbeit.", "Morgen haben wir eine klassenarbeit.", "morgen haben wir eine Klassenarbeit."]
   ];
   return trek(bank, 3).map(opts => mc("Welke zin is <b>goed</b> geschreven?", opts[0], opts));
 }
 
 const VERB_HSW = {
-  sein:   { vormen: ["bin","bist","ist","sind","seid","sind"],          rest: ["in der Schule", "sehr nett", "fröhlich", "heute glücklich", "zu Hause"] },
+  sein:   { vormen: ["bin","bist","ist","sind","seid","sind"],          rest: ["in Berlin", "nett", "fröhlich", "heute glücklich", "zu Hause"] },
   haben:  { vormen: ["habe","hast","hat","haben","habt","haben"],        rest: ["heute Deutsch", "bald Geburtstag", "morgen frei", "eine Klassenarbeit"] },
   werden: { vormen: ["werde","wirst","wird","werden","werdet","werden"], rest: ["bald vierzehn", "fröhlich", "glücklich"] }
 };
@@ -235,10 +235,10 @@ function sectieHSW() {
 
 // alleen werkwoorden uit het boek: blz. 92 (zwakke ww.) en blz. 161 (s-klank, -d/-t, -m/-n)
 const ZWAK = [
-  ["wohnen","in Berlin"], ["lernen","Deutsch"], ["spielen","Fußball"], ["kaufen","ein Geschenk"], ["kochen","gern"],
-  ["hören","Musik"], ["lachen","viel"], ["besuchen","die Lehrerin"], ["suchen","das Heft"], ["machen","viel"],
+  ["wohnen","in Berlin"], ["lernen","Deutsch"], ["spielen","zusammen"], ["kaufen","ein Geschenk"], ["kochen","gern"],
+  ["hören","gut"], ["lachen","viel"], ["besuchen","die Lehrerin"], ["suchen","das Heft"], ["machen","viel"],
   ["heißen","Anna"], ["reisen","nach Berlin"], ["tanzen","gern"],
-  ["arbeiten","viel"], ["warten","auf den Bus"], ["antworten","schnell"], ["reden","viel"], ["finden","das Heft"],
+  ["arbeiten","viel"], ["warten","auf den Bus"], ["antworten","nett"], ["reden","viel"], ["finden","das Heft"],
   ["öffnen","das Geschenk"], ["rechnen","gut"], ["zeichnen","gern"]
 ];
 function vervoegZwak(inf, i) {
@@ -317,12 +317,12 @@ function sectieTijd() {
 
 // [zelfstandig naamwoord, geslacht, Akkusativ-zin] – alle woorden uit Wörterliste 2
 const ZN = [
-  ["Kuchen","m","Ich backe ____ Kuchen."], ["Lehrer","m","Wir besuchen ____ Lehrer."], ["Bus","m","Ich nehme ____ Bus."],
-  ["Zug","m","Wir nehmen ____ Zug."], ["Geburtstag","m","Wir feiern ____ Geburtstag."],
+  ["Kuchen","m","Ich backe ____ Kuchen."], ["Lehrer","m","Wir besuchen ____ Lehrer."], ["Feiertag","m","Wir feiern ____ Feiertag."],
+  ["Klassenlehrer","m","Wir besuchen ____ Klassenlehrer."], ["Geburtstag","m","Wir feiern ____ Geburtstag."],
   ["Party","f","Wir feiern ____ Party."], ["Einladung","f","Ich bekomme ____ Einladung."], ["Kerze","f","Ich puste ____ Kerze aus."],
   ["Klassenarbeit","f","Wir haben ____ Klassenarbeit."], ["Note","f","Ich bekomme ____ Note."], ["Lehrerin","f","Wir besuchen ____ Lehrerin."],
   ["Buch","n","Ich wünsche mir ____ Buch."], ["Geschenk","n","Ich packe ____ Geschenk ein."], ["Heft","n","Ich nehme ____ Heft."],
-  ["Fest","n","Wir feiern ____ Fest."], ["Zeugnis","n","Ich bekomme ____ Zeugnis."], ["Fahrrad","n","Ich nehme ____ Fahrrad."]
+  ["Fest","n","Wir feiern ____ Fest."], ["Zeugnis","n","Ich bekomme ____ Zeugnis."], ["Gymnasium","n","Ich besuche ____ Gymnasium."]
 ];
 const LIDW = {
   der:  { nom: { m: "der", f: "die", n: "das" },  akk: { m: "den",    f: "die",   n: "das" } },
@@ -343,7 +343,7 @@ function sectieNomAkk() {
     .concat([]);
   // zorg dat er ook een mannelijke Nominativ in zit
   items[items.findIndex(x => x[0][1] === "m")][1] = "nom";
-  const nomZin = ["____ {N} ist hier.", "Hier ist ____ {N}.", "Da ist ____ {N}.", "____ {N} ist toll."];
+  const nomZin = ["____ {N} ist toll.", "Das ist ____ {N}.", "____ {N} ist gut."];
   items.forEach(([[zn, g, akkZin], nv]) => {
     const soort = kies(["der", "ein"]);
     const zin = nv === "nom" ? kies(nomZin).replace("{N}", zn) : akkZin;
@@ -369,7 +369,7 @@ function sectieBezit() {
   const bez = trek(BEZIT, 6);
   return schud(keuze).map(([n, g, akkZin], k) => {
     const nv = nvs[k], b = bez[k];
-    let z = nv === "nom" ? kies(["Das ist ____ {N}.", "Wo ist ____ {N}?", "Hier ist ____ {N}."]).replace("{N}", n) : akkZin;
+    let z = nv === "nom" ? kies(["Das ist ____ {N}.", "____ {N} ist toll.", "____ {N} ist gut."]).replace("{N}", n) : akkZin;
     if (g === "p") z = z.replace("ist", "sind");
     return tekst(`${z} <i>(${b.nl})</i>`, [bezitVorm(b.stam, nv, g)]);
   });
@@ -400,7 +400,7 @@ function bouwToets() {
     ["D", "Schwache Verben", "Vul de juiste vorm van het werkwoord in (presens). Let op stammen op -s/-ß/-z (blz. 161), op -d/-t en op -m/-n (zoals öffnen)!", sectieZwak(), "blz. 92 (zwakke werkwoorden) & 161 (s-klank, -d/-t)"],
     ["E", "Zahlen & Ordinalzahlen", "Schrijf de getallen voluit (aan elkaar!).", sectieGetallen(), "blz. 87 (getallen t/m 50) & 155 (rangtelwoorden)"],
     ["F", "Zeitangaben", "Schrijf de tijd in het Duits, en kies het juiste voorzetsel.", sectieTijd(), "blz. 224 (Uhrzeiten) & 225 (im, am, um)"],
-    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk(), "blz. 93 & 233 (der/ein, Nominativ & Akkusativ)"],
+    ["G", "Nominativ & Akkusativ", "Bepaal de naamval of vul het juiste lidwoord in (tussen haakjes staat welk soort).", sectieNomAkk(), "blz. 93 & 233 (der/ein, Nominativ & Akkusativ); einen = blz. 234"],
     ["H", "Possessivpronomen", "Vul het juiste bezittelijk voornaamwoord in, met de goede uitgang.", sectieBezit(), "blz. 94 (Possessivpronomen) + 233/234"]
   ].filter(d => d[3]);
 
@@ -446,6 +446,9 @@ function kijkNa(q) {
     const beleefd = q.antwoorden.find(a => /^Ihr/.test(a));
     if (beleefd && !/^____/.test(q.prompt) && !/^Ihr/.test(invoer.trim()))
       return { goed: false, juist: beleefd, hint: "Beleefdheidsvorm (u): Ihr met hoofdletter." };
+    const klein = q.antwoorden.find(a => /^ihr/.test(a));
+    if (klein && !/^____/.test(q.prompt) && /^Ihr/.test(invoer.trim()))
+      return { goed: false, juist: klein, hint: "ihr/ihre (haar/hun) met kleine letter; alleen Ihr/Ihre (u) met hoofdletter." };
     return { goed: true };
   }
   let hint = "";
