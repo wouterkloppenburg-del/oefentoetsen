@@ -1,15 +1,15 @@
 /* Service worker: maakt de site offline bruikbaar (bijv. op de waterbus).
- * - HTML-pagina's en toetsen.js: eerst netwerk (max 4 s), anders uit de cache.
+ * - HTML-pagina's, toetsen.js, rooster.js en sync.js: eerst netwerk (max 4 s), anders uit de cache.
  * - Overige bestanden: uit de cache, op de achtergrond ververst (stale-while-revalidate).
  * - Bij installeren worden index, toetsen.js, sync.js en alle toetsen uit toetsen.js vooraf gecachet.
  * Wijzigt toetsen.js (nieuwe toets), dan ziet de browser dat via importScripts en installeert hij opnieuw.
  */
-var CACHE = "toetsweek-v3";
+var CACHE = "toetsweek-v4";
 self.window = self;
 try { importScripts("toetsen.js"); } catch (e) {}
 
 function kernUrls() {
-  var l = ["./", "index.html", "toetsen.js", "sync.js", "manifest.webmanifest", "favicon.ico",
+  var l = ["./", "index.html", "toetsen.js", "rooster.js", "sync.js", "manifest.webmanifest", "favicon.ico",
     "icons/icon.svg", "icons/favicon-32.png", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png"];
   (self.TOETSEN || []).forEach(function (t) { l.push(encodeURI(t.pad)); });
   return l.map(function (u) { return new URL(u, self.registration.scope).href; });
@@ -46,7 +46,7 @@ function uitCache(req) { return caches.match(req, { ignoreSearch: true }); }
 self.addEventListener("fetch", function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;   // GitHub-API e.d. niet aanraken
-  var netwerkEerst = req.mode === "navigate" || /\/(toetsen|sync)\.js$/.test(url.pathname);
+  var netwerkEerst = req.mode === "navigate" || /\/(toetsen|rooster|sync)\.js$/.test(url.pathname);
   if (netwerkEerst) {
     e.respondWith(new Promise(function (klaar) {
       var gedaan = false;

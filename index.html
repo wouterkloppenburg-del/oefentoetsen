@@ -88,6 +88,27 @@
   #sync summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
   .syncstatus { margin:0; font-size:.92rem; }
   .syncstatus.fout { color:var(--rood); }
+  #vandaag { border:3px solid #4a2f73; margin-bottom:18px; }
+  #vandaag h2 { margin-top:0; }
+  #vandaag .week { margin:-6px 0 10px; color:#666; font-size:.9rem; }
+  .dagvak { border:1px solid #e2dbef; border-radius:12px; padding:10px 12px; margin:10px 0; background:#faf8fd; }
+  .dagvak.toetsdag { border:2px solid var(--rood); background:#fff3f1; }
+  .dagvak .kop { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-weight:700; font-size:1.05rem; }
+  .dagvak .soort { font-size:.75rem; font-weight:700; padding:3px 8px; border-radius:999px; background:#efe9f8; color:#4a2f73; }
+  .dagvak.toetsdag .soort { background:var(--rood); color:#fff; }
+  .dagvak .status { font-size:.88rem; font-weight:600; }
+  .dagvak .status.gedaan { color:#2e8b57; }
+  .dagvak .status.open { color:#b36b00; }
+  .dagvak a.start { display:flex; align-items:center; min-height:44px; margin-top:8px; padding:8px 12px; border-radius:10px; background:#4a2f73; color:#fff; text-decoration:none; font-weight:600; overflow-wrap:anywhere; }
+  .dagvak .leeg { margin:6px 0 0; }
+  .morgen { margin:12px 0 0; font-size:.95rem; }
+  #vandaag details summary { cursor:pointer; min-height:40px; line-height:40px; color:#4a2f73; font-weight:600; }
+  table.rooster { width:100%; border-collapse:collapse; font-size:.88rem; }
+  table.rooster td { padding:6px 4px; border-bottom:1px solid #eee; vertical-align:top; }
+  table.rooster td:first-child { white-space:nowrap; width:1%; padding-right:10px; }
+  table.rooster tr.nu td { background:#efe9f8; font-weight:700; }
+  table.rooster tr.weekkop td { font-weight:700; color:#4a2f73; padding-top:12px; border-bottom:2px solid #d8cdea; }
+  table.rooster .t { color:var(--rood); font-weight:700; }
   #ntfy .knoppen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
   #ntfy button { min-height:40px; }
   #ntfy button.licht { background:#efe9f8; color:#4a2f73; border:1px solid #d8cdea; }
@@ -123,6 +144,7 @@
     <div class="knoppen"><button type="button" id="safariKopieer">Kopieer code</button>
       <button type="button" id="safariSluit" class="licht">Sluiten</button></div>
   </section>
+  <section class="card" id="vandaag" hidden></section>
   <section class="card" id="algemeen"></section>
   <div class="grid" id="vakken"></div>
   <section class="card" id="sync" style="margin-top:18px">
@@ -191,6 +213,7 @@
 <div id="melding" role="status"></div>
 
 <script src="toetsen.js" charset="utf-8"></script>
+<script src="rooster.js" charset="utf-8"></script>
 <script src="sync.js" charset="utf-8"></script>
 <script>
 const RES_KEY = "julian-toetsen-resultaten";
@@ -256,6 +279,68 @@ function duurTekst(vak){
 }
 function zwakTekst(lijst){ return lijst.length ? lijst.map(o => `${o.onderwerp} (${o.pct}%)`).join(", ") : "-"; }
 
+// ---- Leerplanning (rooster.js): blok "Vandaag" ----
+function dagKey(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function fmtDag(key, lang){
+  const [j, m, d] = key.split("-").map(Number);
+  return new Date(j, m-1, d).toLocaleDateString("nl-NL", lang ? { weekday:"long", day:"numeric", month:"long" } : { weekday:"short", day:"numeric", month:"short" });
+}
+function dagOnderdelen(dag){
+  return [].concat((dag.toets || []).map(v => ({ vak:v, soort:"toets" })),
+                   (dag.leren || []).map(v => ({ vak:v, soort:"leren" })),
+                   (dag.herhalen || []).map(v => ({ vak:v, soort:"herhalen" })));
+}
+function dagTekst(dag){
+  const delen = [];
+  if (dag.toets && dag.toets.length) delen.push(`<span class="t">TOETS ${esc(dag.toets.join(" + "))}</span>`);
+  if (dag.leren && dag.leren.length) delen.push(esc(dag.leren.join(" + ")));
+  if (dag.herhalen && dag.herhalen.length) delen.push(esc(dag.herhalen.join(" + ")) + " herhalen");
+  return delen.join(" · ") + (dag.notitie ? ` <i>(${esc(dag.notitie)})</i>` : "");
+}
+function renderVandaag(resultaten, vakNamen){
+  const el = document.getElementById("vandaag"), R = window.ROOSTER;
+  const dagen = (R && Array.isArray(R.dagen)) ? R.dagen.slice().sort((a,b) => a.datum.localeCompare(b.datum)) : [];
+  const nu = new Date(), vandaag = dagKey(nu), morgen = dagKey(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + 1));
+  if (!dagen.length || vandaag < dagen[0].datum || vandaag > dagen[dagen.length-1].datum) { el.hidden = true; el.innerHTML = ""; return; }
+  const echteNaam = v => vakNamen.find(n => n.toLowerCase() === String(v).trim().toLowerCase()) || String(v).trim();
+  const dag = dagen.find(d => d.datum === vandaag), mdag = dagen.find(d => d.datum === morgen);
+  const week = (R.weken || []).find(w => vandaag >= w.van && vandaag <= w.tot);
+  const SOORT = { toets:"📝 TOETS vandaag", leren:"📖 leren", herhalen:"🔁 herhalen" };
+  const blok = o => {
+    const vak = echteNaam(o.vak), key = vak.toLowerCase();
+    const toetsen = TOETSEN.filter(t => String(t.vak).toLowerCase() === key);
+    const vandaagRs = resultaten.filter(r => String(r.vak).toLowerCase() === key && !isNaN(new Date(r.datum)) && dagKey(new Date(r.datum)) === vandaag);
+    const laatst = vandaagRs[vandaagRs.length-1];
+    const status = !toetsen.length ? ""
+      : laatst ? `<span class="status gedaan">✅ vandaag ${vandaagRs.length}× geoefend (laatste: ${fmtCijfer(+laatst.cijfer)})</span>`
+      : `<span class="status open">⏳ vandaag nog niet geoefend</span>`;
+    return `<div class="dagvak${o.soort === "toets" ? " toetsdag" : ""}">
+      <div class="kop"><span>${EMOJI[key] || "📘"} ${esc(vak)}</span><span class="soort">${SOORT[o.soort]}</span>${status}</div>
+      ${o.soort === "toets" ? `<p class="leeg" style="font-style:normal">Succes vandaag! 🍀${toetsen.length ? " Nog even snel oefenen kan hieronder." : ""}</p>` : ""}
+      ${toetsen.length ? toetsen.map(t => `<a class="start" href="${esc(encodeURI(t.pad))}">▶ ${esc(t.titel)}</a>`).join("")
+        : `<p class="leeg">Nog geen oefentoets voor ${esc(vak)}.</p>`}
+    </div>`;
+  };
+  let rij = "", vorigeWeek = null;
+  dagen.forEach(d => {
+    const w = (R.weken || []).find(w => d.datum >= w.van && d.datum <= w.tot);
+    if (w && w !== vorigeWeek) { rij += `<tr class="weekkop"><td colspan="2">${esc(w.titel)}</td></tr>`; vorigeWeek = w; }
+    rij += `<tr${d.datum === vandaag ? ' class="nu"' : ""}><td>${esc(fmtDag(d.datum))}</td><td>${dagTekst(d)}</td></tr>`;
+  });
+  el.innerHTML = `<h2>📅 Vandaag – ${esc(fmtDag(vandaag, true))}</h2>
+    ${week ? `<p class="week">${esc(week.titel)}</p>` : ""}
+    ${dag ? dagOnderdelen(dag).map(blok).join("") + (dag.notitie ? `<p class="morgen">💡 ${esc(dag.notitie)}</p>` : "")
+          : `<p class="leeg">Vandaag staat er niets in de planning – vrij, of kies zelf een toets hieronder.</p>`}
+    <p class="morgen"><b>Morgen:</b> ${mdag ? dagTekst(mdag) : "niets gepland 🎉"}</p>
+    <details><summary>📋 Hele planning bekijken</summary><table class="rooster">${rij}</table></details>`;
+  el.hidden = false;
+}
+// Nieuwe dag (app lang open of uit de achtergrond): planning bijwerken.
+let renderDag = dagKey(new Date());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && dagKey(new Date()) !== renderDag) { renderDag = dagKey(new Date()); render(); }
+});
+
 function render(){
   const resultaten = leesJson(RES_KEY).filter(r => r && r.vak)
     .sort((a,b) => new Date(a.datum) - new Date(b.datum));
@@ -271,6 +356,7 @@ function render(){
 
   document.getElementById("geenManifest").style.display = window.TOETSEN ? "none" : "block";
   document.getElementById("bijgewerkt").textContent = window.MANIFEST_BIJGEWERKT ? fmtDatum(window.MANIFEST_BIJGEWERKT) : "onbekend";
+  renderVandaag(resultaten, vakNamen);
 
   // ---- Algemeen overzicht ----
   const perVak = vakNamen.map(vak => {
