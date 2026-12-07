@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-07T17:20:37";
+window.MANIFEST_BIJGEWERKT = "2026-12-07T17:23:59";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -30,7 +30,7 @@ window.VAKKEN = [
     },
     {
         "vak":  "Frans",
-        "lesstof":  0,
+        "lesstof":  3,
         "focus":  [
 
                   ]
@@ -78,7 +78,7 @@ window.VAKKEN = [
     },
     {
         "vak":  "Wiskunde",
-        "lesstof":  9,
+        "lesstof":  10,
         "focus":  [
                       "inhoud van prisma, cilinder, piramide, kegel en bol (\u00a72.2)",
                       "oppervlakte cilinder en bol via de uitslag (\u00a72.5)",
@@ -88,7 +88,8 @@ window.VAKKEN = [
                       "snijpunten met de assen van een parabool (\u00a73.2)",
                       "y = a(x - p)\u00b2 + q en y = a(x - m)(x - n) (\u00a73.3)",
                       "asymptoten en omgekeerd evenredig (\u00a73.4)",
-                      "randpunt van een wortelverband (\u00a73.5)"
+                      "randpunt van een wortelverband (\u00a73.5)",
+                      "richtingsco\u00ebffici\u00ebnt, startgetal en recht evenredig met verhoudingstabellen (\u00a73.1)"
                   ]
     }
 ];

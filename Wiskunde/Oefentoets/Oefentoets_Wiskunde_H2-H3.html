@@ -71,7 +71,7 @@
 </header>
 <main>
   <div class="intro">
-    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> §2.1, §2.2, §2.3, §2.5, §3.2, §3.3, §3.4 en §3.5</p>
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> §2.1, §2.2, §2.3, §2.5, §3.1, §3.2, §3.3, §3.4 en §3.5</p>
     <p>Gebruik pen, kladpapier en een rekenmachine. Vul bij rekenvragen alleen het getal in; een komma of punt als decimaalteken mag allebei, en een eenheid (zoals cm³) mag je weglaten. Een antwoord met π (bijvoorbeeld <i>90π</i>) wordt ook goed gerekend. Rond af zoals in de vraag staat.</p>
     <p>De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in het boek.</p>
     <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
@@ -87,6 +87,7 @@ const S21 = "§2.1 Ruimtefiguren, blz. 40 (foto 16.47.12)";
 const S22 = "§2.2 Inhoud ruimtefiguren, blz. 44 (foto 16.47.12 (1))";
 const S23 = "§2.3 Punten, lijnen en vlakken in de ruimte (foto 17.01.33)";
 const S25 = "§2.5 Uitslagen en oppervlakte, blz. 56 (foto 16.47.12 (2))";
+const S31 = "§3.1 Lineaire verbanden, blz. 68 (foto 16.47.12 (3))";
 const S32 = "§3.2 Kwadratische verbanden (foto 16.47.12 (4))";
 const S33 = "§3.3 Kwadratische vormen, blz. 76 (foto 16.47.12 (5))";
 const S34 = "§3.4 Hyperbolische verbanden, blz. 80 (foto 16.47.12 (6))";
@@ -134,26 +135,17 @@ const QUESTIONS = [
   { type:"num", q:"Een cilinder heeft een straal van 3 cm en een hoogte van 10 cm. Bereken de inhoud in cm³. Rond af op één decimaal.", onderwerp:"Inhoud ruimtefiguren", src:S22,
     answer:90*Math.PI, tol:0.25, show:"90π ≈ 282,7 cm³",
     uitleg:"inhoud cilinder = πr²h = π · 3² · 10 = 90π ≈ 282,7 cm³." },
-  { type:"num", q:"Een piramide heeft een vierkant grondvlak van 6 cm bij 6 cm en een hoogte van 5 cm. Bereken de inhoud in cm³.", onderwerp:"Inhoud ruimtefiguren", src:S22,
-    answer:60, tol:0.05, show:"60 cm³",
-    uitleg:"G = 6 · 6 = 36. inhoud piramide = ⅓ · G · h = ⅓ · 36 · 5 = 60 cm³." },
   { type:"num", q:"Een kegel heeft een straal van 3 cm en een hoogte van 4 cm. Bereken de inhoud in cm³. Rond af op één decimaal.", onderwerp:"Inhoud ruimtefiguren", src:S22,
     answer:12*Math.PI, tol:0.15, show:"12π ≈ 37,7 cm³",
     uitleg:"inhoud kegel = ⅓πr²h = ⅓ · π · 3² · 4 = 12π ≈ 37,7 cm³." },
   { type:"num", q:"Een bol heeft een straal van 3 cm. Bereken de inhoud in cm³. Rond af op één decimaal.", onderwerp:"Inhoud ruimtefiguren", src:S22,
     answer:36*Math.PI, tol:0.2, show:"36π ≈ 113,1 cm³",
     uitleg:"inhoud bol = 4/3 · πr³ = 4/3 · π · 3³ = 4/3 · π · 27 = 36π ≈ 113,1 cm³." },
-  { type:"mc", q:"Geldt de formule inhoud = G · h ook voor een scheef prisma?", onderwerp:"Inhoud ruimtefiguren", src:S22,
-    options:["Ja, met h de afstand tussen het grondvlak en het bovenvlak","Nee, voor een scheef prisma geldt ⅓ · G · h","Nee, je moet dan de lengte van de schuine ribbe gebruiken","Alleen als het grondvlak een cirkel is"], answer:0,
-    uitleg:"“Deze formules gelden ook voor scheve prisma's en scheve cilinders.” De hoogte is de afstand tussen het grondvlak en het bovenvlak." },
 
   { section: "B. Uitslagen en oppervlakte (H2)" },
   { type:"mc", q:"Van welke ruimtefiguur kun je geen uitslag tekenen?", onderwerp:"Uitslagen en oppervlakte", src:S25,
     options:["Bol","Kubus","Cilinder","Piramide"], answer:0,
     uitleg:"“Zo kun je van een bol geen uitslag tekenen, omdat deze figuur uit één gebogen grensvlak bestaat.”" },
-  { type:"num", q:"Een kubus heeft ribben van 4 cm. Bereken de oppervlakte van de kubus in cm².", onderwerp:"Uitslagen en oppervlakte", src:S25,
-    answer:96, tol:0.05, show:"96 cm²",
-    uitleg:"De oppervlakte is de som van de oppervlaktes van de grensvlakken. Een kubus heeft 6 vierkanten van 4 · 4 = 16 cm², dus 6 · 16 = 96 cm²." },
   { type:"mc", q:"De uitslag van een cilinder bestaat uit twee cirkels en een rechthoek. Waaraan is de lengte van die rechthoek gelijk?", onderwerp:"Uitslagen en oppervlakte", src:S25,
     options:["Aan de omtrek van een cirkel","Aan de hoogte van de cilinder","Aan de straal van een cirkel","Aan de oppervlakte van een cirkel"], answer:0,
     uitleg:"“De lengte is gelijk aan de omtrek van een cirkel.” De breedte van de rechthoek is gelijk aan de hoogte van de cilinder." },
@@ -164,7 +156,19 @@ const QUESTIONS = [
     answer:100*Math.PI, tol:0.25, show:"100π ≈ 314,2 cm²",
     uitleg:"oppervlakte bol = 4πr² = 4 · π · 5² = 100π ≈ 314,2 cm²." },
 
-  { section: "C. Kwadratische verbanden en vormen (H3)" },
+  { section: "C. Lineaire en kwadratische verbanden (H3)" },
+  { type:"nums", q:"Gegeven is de lineaire formule y = −2x + 5. Wat zijn de richtingscoëfficiënt en het startgetal?", onderwerp:"Lineaire verbanden", src:S31,
+    fields:[{lbl:"richtingscoëfficiënt a =", answer:-2, show:"−2"},{lbl:"startgetal b =", answer:5, show:"5"}],
+    uitleg:"Een lineaire formule heeft de algemene vorm y = ax + b. Hier is a = −2 (a < 0, dus de lijn loopt omlaag) en b = 5: de grafiek snijdt de y-as in (0, 5)." },
+  { type:"mc", q:"Bij welke formule is er sprake van een recht evenredig verband?", onderwerp:"Lineaire verbanden", src:S31,
+    options:["y = 4x","y = 4x + 1","y = 4/x","y = x² + 4"], answer:0,
+    uitleg:"Een recht evenredig verband heeft de vorm y = cx: een lineair verband met startgetal 0, dus een lijn door de oorsprong. y = 4x + 1 is lineair maar heeft startgetal 1." },
+  { type:"num", q:"Bij een recht evenredig verband hoort de tabel x: 2, 5, 8 en y: 14, 35, 56. Wat is de evenredigheidsconstante?", onderwerp:"Lineaire verbanden", src:S31,
+    answer:7, tol:0.001, show:"7",
+    uitleg:"De verhouding y/x is altijd gelijk aan de evenredigheidsconstante c: 14/2 = 35/5 = 56/8 = 7. De formule is dus y = 7x." },
+  { type:"num", q:"Een trein rijdt met een constante snelheid. De afgelegde afstand is recht evenredig met de tijd. Na 6 uur heeft de trein 540 km afgelegd. Hoeveel km heeft de trein afgelegd na 10 uur?", onderwerp:"Lineaire verbanden", src:S31,
+    answer:900, tol:0.05, show:"900 km",
+    uitleg:"Verhoudingstabel: tijd 6 → 1 → 10 en afstand 540 → 90 → 900 (eerst : 6, dan × 10). In een kolom mag je vermenigvuldigen of delen door hetzelfde getal. (Zoals het vliegtuig in het boek: 8 uur → 720 km, 12 uur → 1080 km.)" },
   { type:"mc", q:"Welke grafiek hoort bij y = −2x² + 3x + 1?", onderwerp:"Kwadratische verbanden", src:S32,
     options:["Een bergparabool","Een dalparabool","Een hyperbool","Een rechte lijn"], answer:0,
     uitleg:"a = −2, dus a < 0: de grafiek is een bergparabool. Bij a > 0 is het een dalparabool." },
@@ -174,9 +178,6 @@ const QUESTIONS = [
   { type:"num", q:"Geef de vergelijking van de symmetrieas van de parabool y = x² + 6x − 1. Vul het getal in: x = …", onderwerp:"Kwadratische verbanden", src:S32,
     answer:-3, tol:0.001, show:"x = −3",
     uitleg:"a = 1 en b = 6, dus x_top = −6/(2 · 1) = −3. De symmetrieas is de verticale lijn door de top: x = −3." },
-  { type:"num", q:"Wat is de y-coördinaat van het snijpunt van de grafiek van y = 3x² − 5x + 7 met de y-as?", onderwerp:"Kwadratische verbanden", src:S32,
-    answer:7, tol:0.001, show:"7, dus het snijpunt is (0, 7)",
-    uitleg:"Substitueer x = 0: y = 3 · 0² − 5 · 0 + 7 = 7." },
   { type:"mc", q:"Een dalparabool heeft zijn top in het punt (3, 2). Hoeveel snijpunten met de x-as heeft deze parabool?", onderwerp:"Kwadratische verbanden", src:S32,
     options:["0","1","2","Dat kun je niet weten"], answer:0,
     uitleg:"Een dalparabool (a > 0) met y_top > 0: de top ligt boven de x-as en de grafiek gaat vanaf daar omhoog. Er zijn dus geen snijpunten met de x-as." },
