@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-12T10:23:16";
+window.MANIFEST_BIJGEWERKT = "2026-12-12T10:25:52";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -135,6 +135,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets Frans \u2013 Th\u00e8me 2 Grammaire variant 2 (-ir, pass\u00e9 compos\u00e9, dire, kloktijden)",
         "pad":  "Frans/Oefentoets/Oefentoets_Frans_Theme2-Grammaire_2.html",
         "aangemaakt":  "2026-12-07T20:46:37"
+    },
+    {
+        "vak":  "Frans",
+        "titel":  "Oefentoets Frans \u2013 Th\u00e8me 2 Grammaire variant 3 (pass\u00e9 compos\u00e9, dire, -ir, kloktijden)",
+        "pad":  "Frans/Oefentoets/Oefentoets_Frans_Theme2-Grammaire_3.html",
+        "aangemaakt":  "2026-12-12T10:21:50"
     },
     {
         "vak":  "Geschiedenis",
