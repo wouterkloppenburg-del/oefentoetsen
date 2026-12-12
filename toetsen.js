@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-12T10:25:52";
+window.MANIFEST_BIJGEWERKT = "2026-12-12T10:27:21";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -117,6 +117,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets Beeldende vorming \u2013 variant 2 \u2013 Materialen \u0026 Compositie",
         "pad":  "Beeldende vorming/Oefentoets/Oefentoets_Beeldende-vorming_2.html",
         "aangemaakt":  "2026-12-07T09:08:08"
+    },
+    {
+        "vak":  "Beeldende vorming",
+        "titel":  "Oefentoets Beeldende vorming \u2013 variant 3 \u2013 Materialen \u0026 Compositie",
+        "pad":  "Beeldende vorming/Oefentoets/Oefentoets_Beeldende-vorming_3.html",
+        "aangemaakt":  "2026-12-12T10:22:37"
     },
     {
         "vak":  "Duits",
