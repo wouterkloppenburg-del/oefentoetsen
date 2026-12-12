@@ -83,7 +83,7 @@ const QUESTIONS = [
     options:["Huizen, kleding of 3d kunstwerken","Alleen tekeningen","Alleen boeken en kranten","Potloodstiften"], answer:0,
     uitleg:"“Een natuurlijk matriaal waar je veel mee kan maken, zoals huizen kleding of 3d kunstwerken.”" },
   { type:"fill", q:"Vul aan: papier is een … materiaal. (één woord)", onderwerp:"Papier", src:"Papier",
-    accept:["natuurlijk","natuurlijke","natuurlijk materiaal"], show:"natuurlijk",
+    accept:["natuurlijk","natuurlijke","natuurlijk materiaal","natuurlijke materiaal","natuurlijk matriaal","natuurlijke matriaal"], show:"natuurlijk",
     uitleg:"“Een natuurlijk matriaal waar je veel mee kan maken …”" },
   { type:"match", q:"Klopt dit volgens de theorie over papier?", onderwerp:"Papier", src:"Papier", options:JN,
     pairs:[
@@ -94,7 +94,7 @@ const QUESTIONS = [
     uitleg:"“Je kunt papier ook snijden, kleuren of plakken.”" },
   { type:"mc", q:"Waaruit bestaat de stift van een potlood?", onderwerp:"Potlood", src:"Potlood",
     options:["Uit klei en grafiet","Uit verbrand hout","Uit verfolie","Uit papier"], answer:0,
-    uitleg:"“De stift van een potlood bestaat uit klei en grafiet.”" },
+    uitleg:"“De stift is gemaakt van klei en grafiet.”" },
   { type:"mc", q:"Wat voor lijn geeft een H-potlood?", onderwerp:"Potlood", src:"Potlood",
     options:["Een hardere en lichtere lijn","Een zachtere en donkerdere lijn","Een dekkende lijn","Een lijn die je niet kunt uitgummen"], answer:0,
     uitleg:"“Meer klei(H) geeft een hardere en lichtere lijn.”" },
@@ -108,7 +108,7 @@ const QUESTIONS = [
     options:["Van verbrand hout","Van klei en grafiet","Van papier","Van verfolie"], answer:0,
     uitleg:"Houtskool is gemaakt van verbrand hout." },
   { type:"fill", q:"Een houtskooltekening is kwetsbaar. Wat moet je er aan het eind mee doen? (één woord)", onderwerp:"Houtskool", src:"Houtskool",
-    accept:["fixeren","fixeer","gefixeerd","fixeert","hem fixeren","het fixeren"], show:"fixeren",
+    accept:["fixeren","fixeer","gefixeerd","fixeert","hem fixeren","het fixeren","gefixeerd worden","fikseren"], show:"fixeren",
     uitleg:"Een houtskooltekening is kwetsbaar en moet aan het eind gefixeerd worden." },
   { type:"match", q:"Klopt dit volgens de theorie over houtskool?", onderwerp:"Houtskool", src:"Houtskool", options:JN,
     pairs:[
@@ -148,14 +148,14 @@ const QUESTIONS = [
   { type:"mc", q:"Wat is verfolie volgens de theorie?", onderwerp:"Verf", src:"Verf",
     options:["Een voorbeeld van pigment","Een soort potlood","Een soort papier","Een soort houtskool"], answer:0,
     uitleg:"“Verf is een oplossing van kleurstof (pigment zoals verfolie of een kleurstof).”" },
-  { type:"match", q:"Is dit volgens de theorie een oplossing van kleurstof?", onderwerp:"Verf", src:"Verf en Inkt", options:["Ja","Nee"],
+  { type:"match", q:"Is dit volgens de theorie een oplossing van kleurstof?", onderwerp:"Verf", src:"Verf", options:["Ja","Nee"],
     pairs:[
       ["Verf","Ja"],
-      ["Inkt","Ja"],
+      ["Papier","Nee"],
       ["Houtskool","Nee"],
       ["De stift van een potlood","Nee"]
     ],
-    uitleg:"Verf en inkt zijn allebei een oplossing van kleurstof. Houtskool is verbrand hout; een potloodstift is klei en grafiet." },
+    uitleg:"Verf is een oplossing van kleurstof. Papier is een natuurlijk materiaal, houtskool is verbrand hout en een potloodstift is klei en grafiet." },
   { type:"match", q:"Klopt dit volgens de theorie over verf?", onderwerp:"Verf", src:"Verf", options:JN,
     pairs:[
       ["Verf is hetzelfde als houtskool.","Onjuist"],
@@ -165,7 +165,7 @@ const QUESTIONS = [
 
   { section: "C. Compositie en grondvormen" },
   { type:"mc", q:"Wat is compositie?", onderwerp:"Compositie", src:"Compositie",
-    options:["De manier waarop vormen en figuren georganiseerd worden in een ruimte","Het soort verf dat je gebruikt","Het herhalen van tegels op een muur","Het snijden van papier"], answer:0,
+    options:["De manier waarop vormen en figuren georganiseerd worden in een ruimte","Het soort verf dat je gebruikt","Het uitwrijven van houtskool","Het snijden van papier"], answer:0,
     uitleg:"Compositie is “de manier waarop vormen en figuren georganiseerd worden in een ruimte.”" },
   { type:"fill", q:"Welk ander woord gebruik je ook voor compositie? (één woord)", onderwerp:"Compositie", src:"Compositie",
     accept:["ordening","de ordening"], show:"ordening",
@@ -183,8 +183,8 @@ const QUESTIONS = [
     options:["Diagonale compositie","Horizontale compositie","Overall compositie","Cirkelcompositie"], answer:0,
     uitleg:"Een diagonale compositie heeft schuine lijnen en geeft beweging." },
   { type:"fill", q:"Hoe wordt een driehoekcompositie ook wel genoemd? (… compositie)", onderwerp:"Compositie grondvormen", src:"Driehoekcompositie",
-    accept:["piramidaal","piramidale","piramidale compositie","piramidaal compositie","piramide","piramidecompositie","pyramidaal","pyramidale","pyramidale compositie"], show:"piramidale compositie",
-    uitleg:"Een driehoekcompositie wordt ook wel piramidaal genoemd." },
+    accept:["piramidaal","piramidale","piramidale compositie","piramidaal compositie","piramide","piramidecompositie","pyramidaal","pyramidale","pyramidale compositie","pyramide","pyramidecompositie"], show:"piramidale compositie",
+    uitleg:"Een driehoekcompositie noem je ook wel piramidale compositie." },
   { type:"mc", q:"Bij welke compositie zijn alle vormen gelijkmatig over het vlak verdeeld en is er geen bepaalde richting?", onderwerp:"Compositie grondvormen", src:"Overall compositie",
     options:["Overall compositie","Centrale compositie","Verticale compositie","Driehoekcompositie"], answer:0,
     uitleg:"In een overall compositie zijn alle onderdelen gelijkwaardig en gelijkmatig verdeeld, zonder bepaalde richting." },
@@ -227,9 +227,9 @@ const QUESTIONS = [
   { type:"mc", q:"Op een grijze foto is alleen één jas fel rood. Daar kijk je meteen naar. Waardoor word je hier geleid?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
     options:["Kleur","Lichtval","Blikrichting","Uitsnede"], answer:0,
     uitleg:"Het opvallende rood (kleur) leidt de kijker naar die plek." },
-  { type:"mc", q:"Wie wordt er volgens de theorie naar het aandachtspunt geleid?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
-    options:["De kijker","De kunstenaar","De lijstenmaker","Niemand"], answer:0,
-    uitleg:"Het aandachtspunt is de plek waar een kijker naartoe wordt geleid." },
+  { type:"mc", q:"Op een schilderij wijzen alle vormen en lijnen naar één figuur in het midden. Waardoor word je hier naar het aandachtspunt geleid?", onderwerp:"Aandachtspunt", src:"Aandachtspunt",
+    options:["Compositie","Lichtval","Kleur","Herhaling"], answer:0,
+    uitleg:"De opbouw van het werk (compositie) leidt de kijker naar die plek; ook lichtval, kleur en blikrichting kunnen dat doen." },
 
   { section: "E. Symmetrie, statisch en dynamisch" },
   { type:"mc", q:"Wanneer is een compositie symmetrisch?", onderwerp:"Symmetrie en asymmetrie", src:"Symmetrische compositie",
@@ -239,7 +239,7 @@ const QUESTIONS = [
     pairs:[
       ["Een asymmetrische compositie heeft in spiegelbeeld ongeveer niet twee gelijke delen.","Juist"],
       ["Een asymmetrische compositie is onrustig en bewegelijk.","Juist"],
-      ["Een asymmetrische compositie heeft in spiegelbeeld twee gelijke delen.","Onjuist"]
+      ["Een symmetrische compositie geeft een onrustig karakter.","Onjuist"]
     ],
     uitleg:"Symmetrisch: twee gelijke delen. Asymmetrisch: niet twee gelijke delen, onrustig en bewegelijk." },
   { type:"mc", q:"Wat betekent statisch?", onderwerp:"Statische en dynamische compositie", src:"Statische compositie",
@@ -261,14 +261,14 @@ const QUESTIONS = [
   { section: "F. Herhaling en ritme" },
   { type:"match", q:"Hoort dit bij herhaling of bij ritme?", onderwerp:"Herhaling en ritme", src:"Herhaling en Ritme", options:["Herhaling","Ritme"],
     pairs:[
-      ["Steeds dezelfde vorm komt terug.","Herhaling"],
+      ["Gaat volgens de theorie alleen over steeds dezelfde vorm.","Herhaling"],
       ["Je vindt het bijvoorbeeld in tegelwanden.","Herhaling"],
       ["Kan een dynamisch effect geven aan een kunstwerk.","Ritme"]
     ],
     uitleg:"Herhaling: steeds dezelfde vorm, bijv. in tegelwanden of behang. Ritme: steeds dezelfde vormen, kleuren of lijnen; kan een dynamisch effect geven." },
-  { type:"mc", q:"In een schilderij komt op veel plekken steeds dezelfde gele kleur terug. Welk begrip past hier het best bij?", onderwerp:"Herhaling en ritme", src:"Ritme",
-    options:["Ritme","Herhaling","Uitsnede","Overall compositie"], answer:0,
-    uitleg:"Bij ritme komen steeds dezelfde vormen, kleuren of lijnen terug. Herhaling gaat over steeds dezelfde vorm." },
+  { type:"mc", q:"In een tekening komen op veel plekken steeds dezelfde golvende lijnen terug. Welk begrip past hier het best bij?", onderwerp:"Herhaling en ritme", src:"Ritme",
+    options:["Ritme","Uitsnede","Centrale compositie","Lichtval"], answer:0,
+    uitleg:"Bij ritme komen steeds dezelfde vormen, kleuren of lijnen terug." },
   { type:"mc", q:"Een behang heeft over het hele vel steeds hetzelfde bloemetje. Welk begrip noemt de theorie hierbij?", onderwerp:"Herhaling en ritme", src:"Herhaling",
     options:["Herhaling","Uitsnede","Asymmetrie","Lichtval"], answer:0,
     uitleg:"Herhaling: steeds dezelfde vorm. “Je vindt bijv. in tegelwanden of behang.”" },
@@ -280,7 +280,7 @@ const QUESTIONS = [
       ["Herhaling betekent dat een kunstwerk in spiegelbeeld twee gelijke delen heeft.","Onjuist"],
       ["Herhaling en ritme gaan over het materiaal van een kunstwerk.","Onjuist"]
     ],
-    uitleg:"Herhaling en ritme gaan over vormen, kleuren of lijnen die terugkomen in een compositie, niet over spiegelbeeld of materiaal." }
+    uitleg:"Herhaling gaat over steeds dezelfde vorm, ritme over steeds dezelfde vormen, kleuren of lijnen. Het gaat niet over spiegelbeeld of materiaal." }
 ];
 
 const VAK = "Beeldende vorming";
