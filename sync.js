@@ -143,7 +143,7 @@
     var T = window.JT_TOETS;
     if (!IS_TOETS || !T || typeof T.bekijk !== "function" || vergrendeld || hierIngeleverd) return;
     try { if (T.bezig()) return; } catch (e) { return; }
-    var lijst = (leesRes() || []).filter(isDeze);
+    var lijst = (leesRes() || []).filter(function (r) { return r && !r.verborgen && isDeze(r); });   // verborgen = telt niet mee
     if (!lijst.length) return;
     lijst.sort(function (a, b) { return (Date.parse(a.datum) || 0) - (Date.parse(b.datum) || 0); });
     var antw = leesJson(ANTW_KEY), rec = null, staat = null;

@@ -258,7 +258,7 @@ function nieuwsteEerst(a, b){ return (new Date(b.aangemaakt).getTime() || 0) - (
 // Zwak = gewogen percentage < 70%; max. 3, zwakste eerst.
 function zwakkeOnderwerpen(vak){
   const metOnderwerpen = leesJson(RES_KEY)
-    .filter(r => r && r.vak === vak && Array.isArray(r.onderwerpen) && r.onderwerpen.length)
+    .filter(r => r && !r.verborgen && r.vak === vak && Array.isArray(r.onderwerpen) && r.onderwerpen.length)
     .sort((a,b) => new Date(a.datum) - new Date(b.datum))
     .slice(-3).reverse();
   const tot = {};
@@ -349,7 +349,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function render(){
-  const resultaten = leesJson(RES_KEY).filter(r => r && r.vak)
+  const resultaten = leesJson(RES_KEY).filter(r => r && r.vak && !r.verborgen)   // verborgen (bv. niet af kunnen maken): telt nergens mee
     .sort((a,b) => new Date(a.datum) - new Date(b.datum));
 
   // Vakkenlijst: manifest + vakken met toetsen + vakken met resultaten
