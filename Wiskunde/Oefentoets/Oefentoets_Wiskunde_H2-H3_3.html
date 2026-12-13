@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets Wiskunde – H2 Ruimtemeetkunde &amp; H3 Verbanden (variant 3)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family: Segoe UI, Arial, sans-serif; background:#eef3f8; margin:0; color:#222; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; background:#1d5c8f; color:#fff; padding:8px 16px; display:flex; gap:10px; justify-content:space-between; align-items:center; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header a { color:#fff; text-decoration:none; font-weight:bold; white-space:nowrap; display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+  header h1 { font-size:1.1em; margin:0; flex:1; min-width:0; }
+  #timer { font-size:1.6em; font-weight:bold; font-variant-numeric:tabular-nums; background:#fff; color:#1d5c8f; padding:2px 12px; border-radius:6px; }
+  #timer.warn { color:#e07000; }
+  #timer.crit { color:#fff; background:#c00; }
+  main { max-width:820px; margin:20px auto; padding:0 12px 60px; }
+  .intro, .q, #result { background:#fff; border-radius:8px; padding:15px 18px; margin-bottom:15px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  h2 { color:#1d5c8f; border-bottom:2px solid #1d5c8f; padding-bottom:4px; }
+  .q .nr { font-weight:bold; color:#1d5c8f; }
+  .q .pts { float:right; font-size:.85em; color:#777; margin-left:8px; }
+  .q .f { font-family: Cambria, "Times New Roman", serif; font-style:italic; white-space:nowrap; }
+  .q label { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 6px; margin:2px 0; border-radius:4px; cursor:pointer; }
+  .q label input { flex:none; margin:0; }
+  .q label:hover { background:#e6eef7; }
+  .q input[type=text] { padding:8px; font-size:1em; width:100%; max-width:220px; border:1px solid #aaa; border-radius:4px; min-height:40px; }
+  .numrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
+  .numrow .lbl { min-width:0; }
+  .numrow .mark { font-weight:bold; }
+  .fig { margin:8px 0; max-width:100%; }
+  .fig svg { max-width:220px; width:100%; height:auto; }
+  table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
+  table.match td { padding:4px 6px; vertical-align:middle; }
+  table.match td:first-child { width:45%; }
+  table.match td.mfb { width:25%; }
+  table.match select { width:100%; max-width:100%; }
+  select { padding:6px; font-size:.95em; min-height:40px; }
+  .q.good { border-left:6px solid #2a9d2a; }
+  .q.bad { border-left:6px solid #d33; }
+  .q.part { border-left:6px solid #e0a000; }
+  .fb { margin-top:8px; font-size:.95em; }
+  .fb .ok, .mark.ok { color:#2a7d2a; font-weight:bold; }
+  .fb .no, .mark.no { color:#c00; font-weight:bold; }
+  .fb .uitleg { margin-top:4px; white-space:pre-line; }
+  .fb .src { margin-top:4px; font-size:.85em; color:#666; font-style:italic; }
+  .correct-opt { background:#dff3df; }
+  .wrong-opt { background:#f8dada; }
+  button { background:#1d5c8f; color:#fff; border:none; padding:12px 22px; font-size:1em; border-radius:6px; cursor:pointer; min-height:44px; }
+  button:disabled { background:#999; cursor:default; }
+  #result { display:none; font-size:1.1em; }
+  #result .big { font-size:1.8em; font-weight:bold; color:#1d5c8f; }
+  .lockmsg { background:#e6eef7; border:1px solid #1d5c8f; border-radius:6px; padding:8px 12px; }
+  .hidden { display:none; }
+  @media (max-width:600px) {
+    header { padding:6px 10px; }
+    header h1 { font-size:.95em; }
+    header h1 .lang { display:none; }
+    #timer { font-size:1.3em; padding:2px 8px; }
+    table.match, table.match tbody, table.match tr, table.match td { display:block; width:100% !important; }
+    table.match tr { padding:6px 0; border-bottom:1px solid #eee; }
+    #result .big { font-size:1.4em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html">← Overzicht</a>
+  <h1>Oefentoets Wiskunde<span class="lang"> – klas 2 – H2 Ruimtemeetkunde &amp; H3 Verbanden – variant 3</span></h1>
+  <div id="timer">30:00</div>
+</header>
+<main>
+  <div class="intro">
+    <p><b>Tijd:</b> 30 minuten &nbsp;|&nbsp; <b>Stof:</b> §2.1, §2.2, §2.3, §2.5, §3.1, §3.2, §3.3, §3.4 en §3.5</p>
+    <p>Gebruik pen, kladpapier en een rekenmachine. Vul bij rekenvragen alleen het getal in; een komma of punt als decimaalteken mag allebei, en een eenheid (zoals cm³) mag je weglaten. Een antwoord met π (bijvoorbeeld <i>90π</i>) wordt ook goed gerekend. Rond af zoals in de vraag staat.</p>
+    <p>De tijd loopt door, ook als je het scherm uitzet of een ander tabblad opent. Als de tijd op is, wordt de toets automatisch ingeleverd. Daarna zie je je score, de juiste antwoorden, uitleg en de bron in het boek.</p>
+    <p><b>Let op:</b> je kunt deze toets maar één keer maken. Na het inleveren wordt hij vergrendeld; daarna kun je alleen je uitslag en de uitleg bekijken.</p>
+    <p id="startWrap"><button id="startBtn" type="button">Start de toets</button></p>
+  </div>
+  <div id="result"></div>
+  <form id="quiz" class="hidden" onsubmit="return false;"></form>
+  <p id="submitWrap" class="hidden"><button id="submitBtn" type="button">Inleveren</button></p>
+</main>
+
+<script>
+const S21 = "§2.1 Ruimtefiguren, blz. 40 (foto 16.47.12)";
+const S22 = "§2.2 Inhoud ruimtefiguren, blz. 44 (foto 16.47.12 (1))";
+const S23 = "§2.3 Punten, lijnen en vlakken in de ruimte (foto 17.01.33)";
+const S25 = "§2.5 Uitslagen en oppervlakte, blz. 56 (foto 16.47.12 (2))";
+const S31 = "§3.1 Lineaire verbanden, blz. 68 (foto 16.47.12 (3))";
+const S32 = "§3.2 Kwadratische verbanden (foto 16.47.12 (4))";
+const S33 = "§3.3 Kwadratische vormen, blz. 76 (foto 16.47.12 (5))";
+const S34 = "§3.4 Hyperbolische verbanden, blz. 80 (foto 16.47.12 (6))";
+const S35 = "§3.5 Wortelverbanden, blz. 84 (foto 16.47.12 (7))";
+const KUBUS = `<svg viewBox="0 0 190 160" role="img" aria-label="kubus ABCD.EFGH">
+  <g fill="none" stroke="#1d5c8f" stroke-width="2">
+    <path d="M20 145 H120 V45 H20 Z M120 145 L165 115 V15 L120 45 M20 45 L65 15 H165"/>
+    <path d="M20 145 L65 115 H165 M65 115 V15" stroke-dasharray="5 4"/>
+  </g>
+  <g font-size="14" font-family="Arial" fill="#222">
+    <text x="6" y="157">A</text><text x="122" y="157">B</text><text x="170" y="120">C</text><text x="52" y="112">D</text>
+    <text x="6" y="45">E</text><text x="108" y="60">F</text><text x="170" y="18">G</text><text x="52" y="13">H</text>
+  </g></svg>`;
+
+const QUESTIONS = [
+  { section: "A. Ruimtefiguren, lijnen en vlakken (H2)" },
+  { type:"mc", q:"Hoeveel hoekpunten heeft een balk?", onderwerp:"Ruimtefiguren", src:S21,
+    options:["8","6","12","4"], answer:0,
+    uitleg:"Een balk heeft zes rechthoekige grensvlakken en acht hoekpunten (A t/m H bij balk ABCD.EFGH)." },
+  { type:"mc", q:"Hoe teken je ribben van een ruimtefiguur die je niet kunt zien?", onderwerp:"Ruimtefiguren", src:S21,
+    options:["Met een stippellijn","Met een dikke lijn","Je tekent ze niet","Met een rode lijn"], answer:0,
+    uitleg:"Ribben die je niet kunt zien, teken je met een stippellijn. Kijk maar naar de kubus bij de volgende vragen." },
+  { type:"mc", q:"Twee lijnen liggen niet in eenzelfde vlak. Wat weet je dan?", onderwerp:"Punten, lijnen en vlakken", src:S23,
+    options:["Ze kruisen elkaar","Ze snijden elkaar","Ze zijn evenwijdig","Ze vallen samen"], answer:0,
+    uitleg:"Liggen twee lijnen in eenzelfde vlak, dan snijden ze elkaar of zijn ze evenwijdig. Liggen ze NIET in eenzelfde vlak, dan kruisen ze elkaar: ze snijden elkaar niet en zijn ook niet evenwijdig." },
+  { type:"mc", q:"Hiernaast zie je kubus ABCD.EFGH. Wat geldt voor de lijnen AB en HG?", fig:KUBUS, onderwerp:"Punten, lijnen en vlakken", src:S23,
+    options:["Ze zijn evenwijdig","Ze snijden elkaar","Ze kruisen elkaar"], answer:0,
+    uitleg:"AB, DC en HG lopen allemaal dezelfde kant op. AB en HG liggen samen in vlak ABGH (schuin door de kubus) en snijden elkaar nooit: ze zijn evenwijdig." },
+  { type:"mc", q:"Twee evenwijdige vlakken worden gesneden door een derde vlak. Wat geldt voor de twee snijlijnen?", onderwerp:"Punten, lijnen en vlakken", src:S23,
+    options:["Ze zijn evenwijdig","Ze kruisen elkaar","Ze snijden elkaar loodrecht","Ze vallen samen"], answer:0,
+    uitleg:"“Als twee evenwijdige vlakken gesneden worden door een derde vlak, zijn de snijlijnen evenwijdig.” Dit gebruik je bij het tekenen van doorsnedes, zoals LM // KH in het voorbeeld." },
+  { section: "B. Inhoud, uitslagen en oppervlakte (H2)" },
+  { type:"mc", q:"Met welke formule bereken je de inhoud van een kegel (en van een piramide)?", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    options:["⅓ · G · h","G · h","4/3 · π · r³","4π · r²"], answer:0,
+    uitleg:"inhoud piramide = ⅓ · G · h en inhoud kegel = ⅓ · G · h = ⅓πr²h.\nG · h is voor prisma, cilinder en balk. 4/3 · π · r³ is de inhoud van een bol. 4πr² is de oppervlakte van een bol." },
+  { type:"mc", q:"Met welke formule bereken je de inhoud van een bol?", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    options:["4/3 · π · r³","4π · r²","π · r² · h","⅓ · π · r² · h"], answer:0,
+    uitleg:"inhoud bol = 4/3 · π · r³ (met r³ = r · r · r).\n4πr² is de oppervlakte van een bol; πr²h is de inhoud van een cilinder; ⅓πr²h die van een kegel." },
+  { type:"num", q:"Een kubus heeft ribben van 5 cm. Bereken de inhoud in cm³.", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    answer:125, tol:0.05, show:"125 cm³",
+    uitleg:"inhoud kubus = zijde³ = 5 · 5 · 5 = 125 cm³." },
+  { type:"num", q:"Een prisma heeft een grondvlak met een oppervlakte van 12 cm² en een hoogte van 7 cm. Bereken de inhoud in cm³.", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    answer:84, tol:0.05, show:"84 cm³",
+    uitleg:"inhoud prisma = G · h = 12 · 7 = 84 cm³." },
+  { type:"num", q:"Een piramide heeft een grondvlak met een oppervlakte van 30 cm² en een hoogte van 5 cm. Bereken de inhoud in cm³.", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    answer:50, tol:0.05, show:"50 cm³",
+    uitleg:"Uitwerking:\n1. inhoud piramide = ⅓ · G · h.\n2. ⅓ · 30 · 5 = 10 · 5 = 50 cm³.\nVergeet de ⅓ niet (zonder ⅓ krijg je 150)." },
+  { type:"num", q:"Een cilinder heeft een straal van 2 cm en een hoogte van 10 cm. Bereken de inhoud in cm³. Rond af op één decimaal.", onderwerp:"Inhoud ruimtefiguren", src:S22,
+    answer:40*Math.PI, tol:0.7, show:"40π ≈ 125,7 cm³",
+    uitleg:"Uitwerking:\n1. Grondvlak G = πr² = π · 2² = π · 4 = 4π.\n2. inhoud cilinder = G · h = 4π · 10 = 40π.\n3. 40π ≈ 125,7 cm³." },
+  { type:"mc", q:"Met welke formule bereken je de oppervlakte van een bol?", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    options:["4π · r²","4/3 · π · r³","π · r²","2π · r"], answer:0,
+    uitleg:"oppervlakte bol = 4π · straal² = 4πr². (4/3 · π · r³ is de inhoud; πr² is de oppervlakte van één cirkel; 2πr is de omtrek van een cirkel.)" },
+  { type:"mc", q:"Waaruit bestaat de uitslag van een cilinder?", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    options:["Twee cirkels en een rechthoek","Eén cirkel en een rechthoek","Twee cirkels en een driehoek","Alleen een rechthoek"], answer:0,
+    uitleg:"Een cilinder heeft drie grensvlakken: grondvlak, bovenvlak (twee cirkels) en het gebogen vlak. Als je dat gebogen vlak openvouwt, krijg je een rechthoek." },
+  { type:"mc", q:"In de uitslag van een cilinder zit een rechthoek. Waaraan is de breedte van die rechthoek gelijk?", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    options:["Aan de hoogte van de cilinder","Aan de straal","Aan de omtrek van de cirkel","Aan de diameter"], answer:0,
+    uitleg:"De breedte van de rechthoek is de hoogte van de cilinder. De lengte van de rechthoek is gelijk aan de omtrek van de cirkel (2π · straal)." },
+  { type:"num", q:"Een kubus heeft ribben van 3 cm. Bereken de oppervlakte in cm².", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    answer:54, tol:0.05, show:"54 cm²",
+    uitleg:"Uitwerking:\n1. Oppervlakte = som van de oppervlaktes van alle grensvlakken.\n2. Een kubus heeft 6 grensvlakken van 3 · 3 = 9 cm².\n3. 6 · 9 = 54 cm²." },
+  { type:"num", q:"Een balk is 5 cm lang, 4 cm breed en 2 cm hoog. Bereken de oppervlakte in cm².", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    answer:76, tol:0.05, show:"76 cm²",
+    uitleg:"Uitwerking: een balk heeft 6 grensvlakken, steeds twee dezelfde.\n1. onder + boven: 2 · (5 · 4) = 40.\n2. voor + achter: 2 · (5 · 2) = 20.\n3. links + rechts: 2 · (4 · 2) = 16.\n4. Totaal 40 + 20 + 16 = 76 cm²." },
+  { type:"num", q:"Een bol heeft een straal van 2 cm. Bereken de oppervlakte in cm². Rond af op één decimaal.", onderwerp:"Uitslagen en oppervlakte", src:S25,
+    answer:16*Math.PI, tol:0.3, show:"16π ≈ 50,3 cm²",
+    uitleg:"Uitwerking:\n1. oppervlakte bol = 4πr².\n2. r² = 2 · 2 = 4.\n3. 4π · 4 = 16π ≈ 50,3 cm²." },
+  { section: "C. Lineaire en kwadratische verbanden (H3)" },
+  { type:"mc", q:"Wat is het startgetal van de lineaire formule y = 4x + 7?", onderwerp:"Lineaire verbanden", src:S31,
+    options:["7","4","11","0"], answer:0,
+    uitleg:"In y = ax + b is a de richtingscoëfficiënt (hier 4) en b het startgetal (hier 7). De grafiek snijdt de y-as in (0, 7)." },
+  { type:"num", q:"Een fietser rijdt met een constante snelheid. Na 2 uur heeft hij 30 km afgelegd. Hoeveel km heeft hij afgelegd na 6 uur?", onderwerp:"Lineaire verbanden", src:S31,
+    answer:90, tol:0.05, show:"90 km",
+    uitleg:"Verhoudingstabel: tijd 2 → 6 en afstand 30 → 90 (beide getallen × 3)." },
+  { type:"mc", q:"Is de grafiek van y = −x² + 2x + 3 een dalparabool of een bergparabool?", onderwerp:"Kwadratische verbanden", src:S32,
+    options:["Bergparabool, want a < 0","Dalparabool, want a < 0","Dalparabool, want c > 0","Bergparabool, want b > 0"], answer:0,
+    uitleg:"Kijk naar a, het getal voor x². Hier staat −x², dus a = −1 < 0: een bergparabool. Bij a > 0 is het een dalparabool." },
+  { type:"mc", q:"Met welke formule bereken je de x-coördinaat van de top van y = ax² + bx + c?", onderwerp:"Kwadratische verbanden", src:S32,
+    options:["x_top = −b / 2a","x_top = b / 2a","x_top = −a / 2b","x_top = c"], answer:0,
+    uitleg:"x_top = −b / 2a. Daarna vind je y_top door x_top te substitueren in de formule." },
+  { type:"num", q:"Bereken de x-coördinaat van de top van de parabool y = x² + 8x + 5.", onderwerp:"Kwadratische verbanden", src:S32,
+    answer:-4, tol:0.001, show:"−4",
+    uitleg:"Uitwerking:\n1. a = 1 en b = 8.\n2. x_top = −b / 2a = −8 / (2 · 1) = −8 / 2 = −4." },
+  { type:"mc", q:"Wat is de top van de parabool y = (x − 2)² + 1?", onderwerp:"Kwadratische vormen", src:S33,
+    options:["(2, 1)","(−2, 1)","(1, 2)","(2, −1)"], answer:0,
+    uitleg:"Bij y = a(x − p)² + q is de top (p, q). Hier p = 2 en q = 1: top (2, 1)." },
+  { type:"mc", q:"Wat is de top van de parabool y = 3(x + 4)² − 2?", onderwerp:"Kwadratische vormen", src:S33,
+    options:["(−4, −2)","(4, −2)","(−4, 2)","(3, −2)"], answer:0,
+    uitleg:"x + 4 = x − (−4), dus p = −4. En q = −2. Top (−4, −2).\nTruc: x_top is het getal waarvoor het stuk tussen haakjes 0 wordt: x + 4 = 0 → x = −4." },
+  { type:"mc", q:"Is de grafiek van y = −2(x − 1)² + 5 een dalparabool of een bergparabool?", onderwerp:"Kwadratische vormen", src:S33,
+    options:["Bergparabool","Dalparabool"], answer:0,
+    uitleg:"Ook in deze vorm geeft a aan of het een dal- of bergparabool is. a = −2 < 0, dus een bergparabool (met top (1, 5) als hoogste punt)." },
+  { type:"mc", q:"Wat zijn de snijpunten met de x-as van de grafiek van y = (x − 3)(x + 6)?", onderwerp:"Kwadratische vormen", src:S33,
+    options:["(3, 0) en (−6, 0)","(−3, 0) en (6, 0)","(3, 0) en (6, 0)","(0, 3) en (0, −6)"], answer:0,
+    uitleg:"Bij y = a(x − m)(x − n) zijn de snijpunten (m, 0) en (n, 0).\nx − 3 = 0 → x = 3; x + 6 = 0 → x = −6. Snijpunten (3, 0) en (−6, 0)." },
+  { type:"nums", q:"Bereken de coördinaten van de top van de parabool y = 2(x − 2)(x − 8).", onderwerp:"Kwadratische vormen", src:S33,
+    fields:[{lbl:"x<sub>top</sub> =", answer:5, show:"5"},{lbl:"y<sub>top</sub> =", answer:-18, show:"−18"}],
+    uitleg:"Uitwerking:\n1. Snijpunten met de x-as: (2, 0) en (8, 0).\n2. x_top ligt in het midden: (2 + 8) / 2 = 5.\n3. y_top: substitueer x = 5: y = 2 · (5 − 2) · (5 − 8) = 2 · 3 · −3 = −18.\nTop (5, −18)." },
+  { section: "D. Hyperbolische verbanden en wortelverbanden (H3)" },
+  { type:"mc", q:"Welke formule is een gebroken formule (hyperbolisch verband)?", onderwerp:"Hyperbolische verbanden", src:S34,
+    options:["y = 6/(x + 1)","y = 6x + 1","y = x² + 6","y = √(x + 6)"], answer:0,
+    uitleg:"Bij een gebroken formule staat de variabele x in de noemer van een breuk. Dat is alleen zo bij y = 6/(x + 1). De grafiek is een hyperbool." },
+  { type:"mc", q:"Voor welke waarde van x is er geen uitkomst bij y = 2/(x − 5) + 1?", onderwerp:"Hyperbolische verbanden", src:S34,
+    options:["x = 5","x = −5","x = 1","x = 2"], answer:0,
+    uitleg:"Je mag niet delen door 0. De noemer x − 5 is 0 bij x = 5. Daar ligt dus de verticale asymptoot x = 5." },
+  { type:"nums", q:"Geef de asymptoten van de grafiek van y = 7/(x − 1) + 4.", onderwerp:"Hyperbolische verbanden", src:S34,
+    fields:[{lbl:"verticale asymptoot: x =", answer:1, show:"1"},{lbl:"horizontale asymptoot: y =", answer:4, show:"4"}],
+    uitleg:"Uitwerking:\n1. Verticaal: noemer 0 → x − 1 = 0 → x = 1.\n2. Horizontaal: het getal dat erbij opgeteld wordt: y = 4 (de breuk komt dicht bij 0).\nAsymptoten x = 1 en y = 4 (zoals y = 3/(x − 4) + 1 → x = 4 en y = 1)." },
+  { type:"num", q:"Bij een omgekeerd evenredig verband y = c/x hoort bij x = 3 de waarde y = 10. Bereken c.", onderwerp:"Hyperbolische verbanden", src:S34,
+    answer:30, tol:0.001, show:"30",
+    uitleg:"Bij een omgekeerd evenredig verband is het product x · y altijd gelijk aan c. c = 3 · 10 = 30, dus y = 30/x." },
+  { type:"mc", q:"Welke grafiek heeft het randpunt (2, 1)?", onderwerp:"Wortelverbanden", src:S35,
+    options:["y = √(x − 2) + 1","y = √(x + 2) + 1","y = √(x − 1) + 2","y = √(x + 2) − 1"], answer:0,
+    uitleg:"Randpunt: onder het wortelteken 0. Bij √(x − 2) is dat x = 2; dan y = √0 + 1 = 1. Randpunt (2, 1).\nBij √(x + 2) zou x = −2 zijn." },
+  { type:"mc", q:"Voor welke waarden van x kun je y = √(x + 5) berekenen?", onderwerp:"Wortelverbanden", src:S35,
+    options:["x ≥ −5","x ≥ 5","x ≥ 0","alle x"], answer:0,
+    uitleg:"Geen wortel uit een negatief getal: x + 5 moet 0 of meer zijn, dus x ≥ −5." },
+  { type:"num", q:"Bereken y bij x = 16 voor de formule y = √x + 3.", onderwerp:"Wortelverbanden", src:S35,
+    answer:7, tol:0.001, show:"7",
+    uitleg:"Substitueer x = 16: y = √16 + 3 = 4 + 3 = 7." },
+  { type:"num", q:"Bereken y bij x = 8 voor de formule y = 3√(x − 4) − 2.", onderwerp:"Wortelverbanden", src:S35,
+    answer:4, tol:0.001, show:"4",
+    uitleg:"Uitwerking:\n1. Onder de wortel: 8 − 4 = 4.\n2. √4 = 2.\n3. 3 · 2 − 2 = 6 − 2 = 4." },
+  { type:"nums", q:"Bereken de coördinaten van het randpunt van de grafiek van y = √(x + 1) − 6.", onderwerp:"Wortelverbanden", src:S35,
+    fields:[{lbl:"x =", answer:-1, show:"−1"},{lbl:"y =", answer:-6, show:"−6"}],
+    uitleg:"Uitwerking:\n1. Onder het wortelteken 0: x + 1 = 0 → x = −1.\n2. Substitueer x = −1: y = √0 − 6 = −6.\nRandpunt (−1, −6)." }
+];
+
+const VAK = "Wiskunde";
+const TOETS = decodeURIComponent(location.pathname.split("/").pop());
+const RES_KEY = "julian-toetsen-resultaten";
+const TIME_LIMIT = 30 * 60;
+const STATE_KEY = "toetsstate:" + location.pathname;
+let submitted = false, started = false, eind = 0, timerId = null, timeLeft = TIME_LIMIT;
+
+function pointsOf(q){ return q.type==="match" ? q.pairs.length : q.type==="nums" ? q.fields.length : 1; }
+function perOnderwerp(){
+  const m = new Map();
+  QUESTIONS.forEach(q=>{ if(q.section) return;
+    const o = m.get(q.onderwerp) || {onderwerp:q.onderwerp, score:0, max:0};
+    o.score += q.got||0; o.max += pointsOf(q); m.set(q.onderwerp, o); });
+  return [...m.values()];
+}
+function saveResult(score, max, cijfer, duurSec){
+  try {
+    const arr = JSON.parse(localStorage.getItem(RES_KEY) || "[]");
+    arr.push({ vak:VAK, toets:TOETS, titel:document.title,
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen:perOnderwerp() });
+    localStorage.setItem(RES_KEY, JSON.stringify(arr));
+  } catch(e) {}
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function mmss(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+// Leest een getal tolerant: komma of punt, eenheden/“x =” optioneel, “90π” en breuken als 3/2.
+function parseNum(raw){
+  let s = String(raw||"").toLowerCase().replace(/[\u2212\u2013\u2014]/g,"-").replace(/\s+/g," ").trim();
+  if(!s) return NaN;
+  if(/\d.*\b(of|en)\b.*\d/.test(s)) return NaN;
+  s = s.replace(/(mm|cm|dm|m)\s*(\^\s*[23]|[23²³])?\b/g," ").replace(/[²³]/g," ");
+  s = s.replace(/^[a-z]\s*(_?\s*top)?\s*=/,"").replace(/[≈~=]/g," ").trim();
+  const hasPi = /π|pi/.test(s);
+  s = s.replace(/π|pi/g," ").replace(/[()]/g," ").trim();
+  const fr = s.match(/^(-?\s*\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/);
+  let v;
+  if(fr){ v = toNum(fr[1].replace(/\s/g,"")) / toNum(fr[2]); }
+  else {
+    const m = s.match(/-?\s*\d[\d.,]*/);
+    if(!m){ v = hasPi ? 1 : NaN; if(hasPi && /^-/.test(s)) v = -1; }
+    else v = toNum(m[0].replace(/\s/g,""));
+  }
+  return hasPi ? v*Math.PI : v;
+}
+function toNum(t){
+  t = t.replace(/[.,]$/,"");
+  if(t.includes(",")) return parseFloat(t.replace(/\./g,"").replace(",","."));
+  if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) return parseFloat(t.replace(/\./g,""));
+  return parseFloat(t);
+}
+function numOk(raw, answer, tol){ const v = parseNum(raw); return isFinite(v) && Math.abs(v-answer) <= (tol||0.001); }
+
+function loadState(){ try { return JSON.parse(sessionStorage.getItem(STATE_KEY) || "null"); } catch(e){ return null; } }
+function clearState(){ try { sessionStorage.removeItem(STATE_KEY); } catch(e){} }
+function collectState(){
+  const st = { eind, orders:{}, answers:{} };
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    st.orders[i] = { order:q.order, rows:q.rows, opts:q.opts };
+    if(q.type==="mc"){ const sel = form.querySelector(`input[name=q${i}]:checked`); if(sel) st.answers[i] = +sel.value; }
+    else if(q.type==="num"){ const v = document.getElementById(`q${i}t`).value; if(v) st.answers[i] = v; }
+    else if(q.type==="nums"){ st.answers[i] = q.fields.map((_,k)=>document.getElementById(`q${i}n${k}`).value); }
+    else if(q.type==="match"){ st.answers[i] = q.pairs.map((_,k)=>document.getElementById(`q${i}m${k}`).value); }
+  });
+  return st;
+}
+function saveState(){
+  if(!started || submitted) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(collectState())); } catch(e){}
+}
+
+const form = document.getElementById("quiz");
+function render(saved){
+  let n = 0, html = "";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section){ html += `<h2>${esc(q.section)}</h2>`; return; }
+    n++; q.nr = n; q.points = pointsOf(q);
+    const so = saved && saved.orders && saved.orders[i];
+    html += `<div class="q" id="q${i}"><span class="pts">${q.points} pt</span><span class="nr">Vraag ${n}.</span> ${esc(q.q)}`;
+    if(q.fig) html += `<div class="fig">${q.fig}</div>`;
+    html += `<div class="body">`;
+    if(q.type==="mc"){
+      q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
+      q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
+    } else if(q.type==="num"){
+      html += `<div class="numrow"><input type="text" id="q${i}t" autocomplete="off" spellcheck="false" aria-label="antwoord vraag ${n}"></div>`;
+    } else if(q.type==="nums"){
+      q.fields.forEach((f,k)=>{ html += `<div class="numrow"><span class="lbl">${f.lbl}</span><input type="text" id="q${i}n${k}" autocomplete="off" spellcheck="false"><span class="mark" id="q${i}k${k}"></span></div>`; });
+    } else if(q.type==="match"){
+      q.opts = so && so.opts ? so.opts : q.options;
+      q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
+      html += `<table class="match">`;
+      q.rows.forEach(k=>{
+        html += `<tr><td><b>${esc(q.pairs[k][0])}</b></td><td><select id="q${i}m${k}"><option value="">– kies –</option>${q.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select></td><td class="mfb" id="q${i}f${k}"></td></tr>`;
+      });
+      html += `</table>`;
+    }
+    html += `</div><div class="fb" id="q${i}fb"></div></div>`;
+  });
+  form.innerHTML = html;
+  if(saved && saved.answers){
+    Object.entries(saved.answers).forEach(([i,v])=>{
+      const q = QUESTIONS[i];
+      if(!q || q.section) return;
+      if(q.type==="mc"){ const r = form.querySelector(`input[name=q${i}][value="${v}"]`); if(r) r.checked = true; }
+      else if(q.type==="num"){ document.getElementById(`q${i}t`).value = v; }
+      else if(q.type==="nums" && Array.isArray(v)){ v.forEach((val,k)=>{ const e = document.getElementById(`q${i}n${k}`); if(e) e.value = val; }); }
+      else if(q.type==="match" && Array.isArray(v)){ v.forEach((val,k)=>{ const s = document.getElementById(`q${i}m${k}`); if(s) s.value = val; }); }
+    });
+  }
+}
+
+// Kijkt alle vragen na en toont per vraag goed/fout, juiste antwoord, uitleg en bron.
+function markAll(){
+  let score=0, max=0;
+  QUESTIONS.forEach((q,i)=>{
+    if(q.section) return;
+    max += q.points;
+    const box = document.getElementById("q"+i), fb = document.getElementById("q"+i+"fb");
+    let got = 0;
+    if(q.type==="mc"){
+      const sel = form.querySelector(`input[name=q${i}]:checked`);
+      const v = sel ? +sel.value : -1;
+      document.getElementById(`q${i}o${q.answer}`).classList.add("correct-opt");
+      if(v===q.answer){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else { if(v>=0) document.getElementById(`q${i}o${v}`).classList.add("wrong-opt");
+        fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.options[q.answer])}</b>`; }
+    } else if(q.type==="num"){
+      if(numOk(document.getElementById(`q${i}t`).value, q.answer, q.tol)){ got=1; fb.innerHTML=`<span class="ok">✔ Goed</span>`; }
+      else fb.innerHTML=`<span class="no">✘ Fout</span> – juiste antwoord: <b>${esc(q.show)}</b>`;
+    } else if(q.type==="nums"){
+      q.fields.forEach((f,k)=>{
+        const mk = document.getElementById(`q${i}k${k}`);
+        if(numOk(document.getElementById(`q${i}n${k}`).value, f.answer, f.tol)){ got++; mk.className="mark ok"; mk.textContent="✔"; }
+        else { mk.className="mark no"; mk.textContent="✘ → "+f.show; }
+      });
+      fb.innerHTML = `${got} van ${q.points} goed`;
+    } else if(q.type==="match"){
+      q.pairs.forEach((p,k)=>{
+        const v = document.getElementById(`q${i}m${k}`).value, f = document.getElementById(`q${i}f${k}`);
+        if(v===p[1]){ got++; f.innerHTML=`<span class="ok">✔</span>`; }
+        else f.innerHTML=`<span class="no">✘</span> → ${esc(p[1])}`;
+      });
+      fb.innerHTML = `${got} van ${q.points} goed`;
+    }
+    if(q.uitleg) fb.innerHTML += `<div class="uitleg">💡 ${esc(q.uitleg)}</div>`;
+    if(q.src) fb.innerHTML += `<div class="src">Bron: ${esc(q.src)}</div>`;
+    q.got = got;
+    score += got;
+    box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
+  });
+  form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  return {score, max};
+}
+
+function grade(){
+  if(submitted || !started) return;
+  submitted = true;
+  clearInterval(timerId);
+  const {score, max} = markAll();
+  document.getElementById("submitBtn").disabled = true;
+  const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  const duurSec = Math.max(0, Math.min(TIME_LIMIT, Math.round((Date.now() - (eind - TIME_LIMIT*1000))/1000)));
+  saveResult(score, max, cijfer, duurSec);
+  clearState();
+  document.getElementById("submitWrap").classList.add("hidden");
+  const r = document.getElementById("result");
+  r.style.display="block";
+  r.innerHTML = `<div class="big">Score: ${score} / ${max} &nbsp;–&nbsp; cijfer ${cijfer.toFixed(1).replace(".",",")}</div>
+    <p>${timeLeft<=0 ? "⏰ De tijd was op; de toets is automatisch ingeleverd. " : ""}Hieronder zie je per vraag wat goed en fout was, met het juiste antwoord, uitleg en de bron.</p>
+    <p class="lockmsg">🔒 Deze toets is nu vergrendeld. Je kunt je uitslag en de uitleg altijd terugzien, maar niet opnieuw maken. Een nieuwe toets verschijnt vanzelf in het overzicht.</p>
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(timeLeft<=0) setTimeout(()=>alert("De tijd is op. De toets is automatisch ingeleverd."), 50);
+}
+
+const timerEl = document.getElementById("timer");
+function tick(){
+  if(!started || submitted) return;
+  timeLeft = Math.max(0, Math.ceil((eind - Date.now())/1000));
+  timerEl.textContent = mmss(timeLeft);
+  timerEl.classList.toggle("warn", timeLeft<=300 && timeLeft>60);
+  timerEl.classList.toggle("crit", timeLeft<=60);
+  if(timeLeft<=0) grade();
+}
+
+function start(saved){
+  started = true;
+  eind = saved && saved.eind ? saved.eind : Date.now() + TIME_LIMIT*1000;
+  render(saved);
+  document.getElementById("startWrap").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("submitWrap").classList.remove("hidden");
+  saveState();
+  timerId = setInterval(tick, 1000);
+  tick();
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>start(null));
+document.getElementById("submitBtn").addEventListener("click",()=>{
+  if(confirm("Weet je zeker dat je wilt inleveren? Daarna is de toets vergrendeld.")) grade();
+});
+form.addEventListener("keydown",e=>{ if(e.key==="Enter") e.preventDefault(); });
+form.addEventListener("input", saveState);
+form.addEventListener("change", saveState);
+document.addEventListener("visibilitychange", tick);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+window.addEventListener("beforeunload", e=>{
+  if(started && !submitted){ saveState(); e.preventDefault(); e.returnValue = ""; }
+});
+
+const savedState = loadState();
+if(savedState && savedState.eind) start(savedState);
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: VAK,
+  bezig: () => started && !submitted,
+  staat: () => collectState(),
+  bekijk: (st) => {
+    start(Object.assign({}, st || {}, { eind: Date.now() + TIME_LIMIT*1000 }));
+    grade();
+    ["result","timer","submitWrap","startWrap"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    return true;
+  }
+};
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>
