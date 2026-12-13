@@ -28,6 +28,9 @@
   .numrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
   .numrow .lbl { min-width:0; }
   .numrow .mark { font-weight:bold; }
+  .numrow input[type=text] { flex:1 1 120px; width:auto; min-width:0; }
+  .pib { min-width:44px; min-height:40px; padding:0 10px; font-size:1.15em; border:1px solid #1d5c8f; background:#eef4fa; color:#1d5c8f; border-radius:4px; cursor:pointer; flex:0 0 auto; touch-action:manipulation; }
+  .pib:disabled { opacity:.45; cursor:default; }
   .fig { margin:8px 0; max-width:100%; }
   .fig svg { max-width:220px; width:100%; height:auto; }
   table.match { width:100%; table-layout:fixed; border-collapse:collapse; }
@@ -286,6 +289,14 @@ function saveState(){
 }
 
 const form = document.getElementById("quiz");
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest(".pib"); if(!b || b.disabled) return;
+  const inp = document.getElementById(b.dataset.for); if(!inp || inp.disabled) return;
+  const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+  inp.value = inp.value.slice(0,a) + "π" + inp.value.slice(z);
+  inp.focus(); try { inp.setSelectionRange(a+1,a+1); } catch(_){}
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+});
 function render(saved){
   let n = 0, html = "";
   QUESTIONS.forEach((q,i)=>{
@@ -299,9 +310,9 @@ function render(saved){
       q.order = so && so.order ? so.order : shuffle(q.options.map((_,k)=>k));
       q.order.forEach(k=>{ html += `<label id="q${i}o${k}"><input type="radio" name="q${i}" value="${k}"> ${esc(q.options[k])}</label>`; });
     } else if(q.type==="num"){
-      html += `<div class="numrow"><input type="text" id="q${i}t" autocomplete="off" spellcheck="false" aria-label="antwoord vraag ${n}"></div>`;
+      html += `<div class="numrow"><input type="text" id="q${i}t" autocomplete="off" spellcheck="false" aria-label="antwoord vraag ${n}"><button type="button" class="pib" data-for="q${i}t" aria-label="π invoegen">π</button></div>`;
     } else if(q.type==="nums"){
-      q.fields.forEach((f,k)=>{ html += `<div class="numrow"><span class="lbl">${f.lbl}</span><input type="text" id="q${i}n${k}" autocomplete="off" spellcheck="false"><span class="mark" id="q${i}k${k}"></span></div>`; });
+      q.fields.forEach((f,k)=>{ html += `<div class="numrow"><span class="lbl">${f.lbl}</span><input type="text" id="q${i}n${k}" autocomplete="off" spellcheck="false"><button type="button" class="pib" data-for="q${i}n${k}" aria-label="π invoegen">π</button><span class="mark" id="q${i}k${k}"></span></div>`; });
     } else if(q.type==="match"){
       q.opts = so && so.opts ? so.opts : q.options;
       q.rows = so && so.rows ? so.rows : shuffle(q.pairs.map((_,k)=>k));
@@ -365,7 +376,7 @@ function markAll(){
     score += got;
     box.classList.add(got===q.points ? "good" : got>0 ? "part" : "bad");
   });
-  form.querySelectorAll("input,select").forEach(e=>e.disabled=true);
+  form.querySelectorAll("input,select,.pib").forEach(e=>e.disabled=true);
   return {score, max};
 }
 
