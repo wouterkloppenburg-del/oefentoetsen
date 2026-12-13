@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-13T14:56:49";
+window.MANIFEST_BIJGEWERKT = "2026-12-13T17:04:52";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -213,5 +213,11 @@ window.TOETSEN = [
         "titel":  "Oefentoets Wiskunde \u2013 H2 Ruimtemeetkunde \u0026 H3 Verbanden (variant 3)",
         "pad":  "Wiskunde/Oefentoets/Oefentoets_Wiskunde_H2-H3_3.html",
         "aangemaakt":  "2026-12-13T12:22:11"
+    },
+    {
+        "vak":  "Wiskunde",
+        "titel":  "Oefentoets Wiskunde \u2013 H2 Ruimtemeetkunde \u0026 H3 Verbanden (variant 4)",
+        "pad":  "Wiskunde/Oefentoets/Oefentoets_Wiskunde_H2-H3_4.html",
+        "aangemaakt":  "2026-12-13T17:03:45"
     }
 ];
