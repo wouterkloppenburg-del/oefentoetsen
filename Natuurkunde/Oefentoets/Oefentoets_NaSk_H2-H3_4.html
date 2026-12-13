@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<title>Oefentoets NaSk – H2 Stoffen & H3 Water (variant 4)</title>
+<style>
+  :root { --blue:#1f6fb2; --green:#2e8b57; --red:#c0392b; --grey:#f3f5f8; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin:0; background:#eef2f6; color:#222; line-height:1.45; }
+  header { position:sticky; top:0; z-index:10; background:var(--blue); color:#fff; padding:10px 20px;
+           display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  header h1 { font-size:1.1rem; margin:0; }
+  #timer { font-size:1.6rem; font-weight:bold; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.15);
+           padding:4px 14px; border-radius:8px; }
+  #timer.warn { background:#e67e22; } #timer.danger { background:var(--red); animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.6; } }
+  main { max-width:860px; margin:20px auto; padding:0 14px 60px; }
+  .card { background:#fff; border-radius:10px; padding:18px 22px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .q h3 { margin:0 0 8px; font-size:1rem; display:flex; justify-content:space-between; gap:10px; }
+  .pts { color:#666; font-weight:normal; white-space:nowrap; }
+  .section { color:var(--blue); margin:26px 0 10px; font-size:1.15rem; }
+  label.opt { display:flex; align-items:center; gap:6px; min-height:44px; padding:6px 10px; border:1px solid #d6dde5; border-radius:6px; margin:5px 0; cursor:pointer; }
+  label.opt:hover { background:var(--grey); }
+  input[type=text] { font-size:1rem; padding:6px 8px; border:1px solid #b9c3ce; border-radius:6px; width:200px; }
+  select { font-size:1rem; padding:6px; border:1px solid #b9c3ce; border-radius:6px; }
+  button { min-height:44px; font-size:1rem; padding:10px 22px; border:0; border-radius:8px; background:var(--blue); color:#fff; cursor:pointer; }
+  button:hover { filter:brightness(1.1); } button.secondary { background:#6c7a89; }
+  .feedback { margin-top:10px; padding:10px 12px; border-radius:6px; font-size:.95rem; }
+  .feedback.good { background:#e5f5ec; border-left:5px solid var(--green); }
+  .feedback.half { background:#fff4e0; border-left:5px solid #e67e22; }
+  .feedback.bad  { background:#fdecea; border-left:5px solid var(--red); }
+  .q.locked input, .q.locked select { pointer-events:none; }
+  table { border-collapse:collapse; font-size:.9rem; margin:6px 0; }
+  td, th { border:1px solid #ccd; padding:3px 8px; text-align:left; }
+  th { background:var(--grey); }
+  details summary { cursor:pointer; font-weight:bold; color:var(--blue); }
+  input[type=text], select { min-height:40px; }
+  summary { min-height:44px; display:flex; align-items:center; }
+  .tables { display:flex; flex-wrap:wrap; gap:24px; }
+  #result h2 { margin-top:0; } .big { font-size:2.2rem; font-weight:bold; }
+  .hidden { display:none; }
+  .hint { color:#555; font-size:.9rem; }
+  svg text { font-family: Arial, sans-serif; }
+  svg { max-width:100%; height:auto; }
+  .tables > * { max-width:100%; overflow-x:auto; }
+  .timeup { background:#fdecea; border-left:5px solid var(--red); font-weight:bold; }
+  .q h3 span, label.opt, .feedback { overflow-wrap:anywhere; }
+  @media (max-width:480px) {
+    header { flex-wrap:wrap; gap:6px; padding:8px 10px; }
+    header h1 { font-size:.95rem; flex:1 1 100%; order:3; }
+    main { padding:0 8px 60px; margin-top:12px; }
+    .card { padding:14px 12px; }
+    input[type=text] { width:100%; max-width:100%; margin-bottom:6px; }
+    select { max-width:100%; }
+    td, th { padding:3px 5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="../../index.html" style="color:#fff;text-decoration:none;font-weight:bold;margin-right:12px;white-space:nowrap;display:inline-block;padding:11px 0">← Overzicht</a>
+  <h1>Oefentoets NaSk – H2 Stoffen &amp; H3 Water (variant 4)</h1>
+  <div id="timer">30:00</div>
+</header>
+
+<main>
+  <div id="start" class="card">
+    <h2>Welkom Julian!</h2>
+    <p>Deze oefentoets gaat over <b>Hoofdstuk 2 Stoffen</b> (§2.1–2.4) en <b>Hoofdstuk 3 Water</b> (§3.1–3.4).</p>
+    <ul>
+      <li>Je hebt <b>30 minuten</b>. Als de tijd op is, wordt de toets automatisch ingeleverd.</li>
+      <li>Gebruik een rekenmachine en kladpapier. Schrijf bij rekenvragen eerst <i>gegeven – gevraagd – formule – uitwerking</i> op je kladpapier.</li>
+      <li>Decimalen mag je met een komma of punt typen (bijv. 2,7 of 2.7). Let op: een punt met precies drie cijfers erachter telt als duizendtal (2.500 = 2500).</li>
+      <li>Kies bij rekenvragen ook de juiste <b>eenheid</b> – anders kost dat een punt.</li>
+      <li>Onderaan de pagina staan tabellen met dichtheden en smelt-/kookpunten.</li>
+      <li>De volgorde van de meerkeuze-antwoorden verandert elke keer, dus je kunt de toets vaker maken.</li>
+    </ul>
+    <button id="startBtn">Start de toets</button>
+  </div>
+
+  <form id="quiz" class="hidden" autocomplete="off"></form>
+
+  <div id="tablesCard" class="card hidden">
+    <details open>
+      <summary>Tabellen (mag je gebruiken)</summary>
+      <div class="tables">
+        <table>
+          <tr><th>Stof</th><th>Dichtheid (g/cm³)</th></tr>
+          <tr><td>alcohol</td><td>0,80</td></tr><tr><td>aluminium</td><td>2,7</td></tr>
+          <tr><td>benzine</td><td>0,72</td></tr><tr><td>glas</td><td>2,6</td></tr>
+          <tr><td>goud</td><td>19,3</td></tr><tr><td>ijs (−4 °C)</td><td>0,92</td></tr>
+          <tr><td>ijzer</td><td>7,9</td></tr><tr><td>koper</td><td>8,96</td></tr>
+          <tr><td>kwik</td><td>13,5</td></tr><tr><td>lood</td><td>11,3</td></tr>
+          <tr><td>messing</td><td>8,5</td></tr><tr><td>perspex</td><td>1,2</td></tr>
+          <tr><td>vurenhout</td><td>0,58</td></tr><tr><td>water</td><td>1,0</td></tr>
+          <tr><td>zilver</td><td>10,5</td></tr><tr><td>zink</td><td>7,2</td></tr>
+        </table>
+        <table>
+          <tr><th>Stof</th><th>Smeltpunt (°C)</th><th>Kookpunt (°C)</th></tr>
+          <tr><td>aceton</td><td>−95</td><td>56</td></tr><tr><td>alcohol</td><td>−114</td><td>78</td></tr>
+          <tr><td>aluminium</td><td>660</td><td>2467</td></tr><tr><td>butaan</td><td>−138</td><td>−0,5</td></tr>
+          <tr><td>glycerol</td><td>20</td><td>290</td></tr><tr><td>goud</td><td>1064</td><td>2860</td></tr>
+          <tr><td>ijzer</td><td>1559</td><td>2800</td></tr>
+          <tr><td>lood</td><td>328</td><td>1740</td></tr><tr><td>propaan</td><td>−188</td><td>−42</td></tr><tr><td>stikstof</td><td>−210</td><td>−196</td></tr>
+          <tr><td>water</td><td>0</td><td>100</td></tr><tr><td>zuurstof</td><td>−219</td><td>−183</td></tr>
+        </table>
+        <div class="hint">
+          <b>Formules</b><br>
+          ρ = m / V<br>
+          V<sub>balk</sub> = l · b · h<br>
+          V<sub>cilinder</sub> = π · r² · h<br><br>
+          <b>Eenheden</b><br>
+          1 m³ = 1000 dm³<br>
+          1 L = 1 dm³ = 1000 cm³<br>
+          1 mL = 1 cm³<br>
+          1 kg = 1000 g; 1 g = 1000 mg
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="submitWrap" class="hidden" style="text-align:center">
+    <button id="submitBtn">Inleveren en nakijken</button>
+  </div>
+
+  <div id="result" class="card hidden"></div>
+</main>
+
+<script>
+/* Vraagtypes:
+   mc   : meerkeuze, options[0] is het goede antwoord (wordt geschud)
+   num  : getal met tolerantie (abs) en optionele eenheid (units[0] = goed)
+   text : kort invulveld, accept = lijst geaccepteerde antwoorden (kleine letters) */
+const QUESTIONS = [
+ {sec:"Deel A – Stoffen (§2.1 en §2.2)"},
+ {type:"mc", pts:1, q:"Welk gevarensymbool heeft een <b>uitroepteken (!)</b>?",
+  options:["Schadelijk/irriterend","Giftig","Corrosief","Explosief"],
+  expl:"Het uitroepteken (!) is het symbool voor schadelijk/irriterend.",
+  onderwerp:"Gevarensymbolen", bron:"§2.1 Stofeigenschappen, blz. 37 (gevarensymbolen)"},
+ {type:"mc", pts:1, q:"Welke van deze eigenschappen is een <b>stofeigenschap</b>?",
+  options:["Brandbaarheid","Massa","Volume","Vorm"],
+  expl:"Geur, kleur, smaak en brandbaarheid zijn stofeigenschappen: ze horen bij de stof. Massa, volume en vorm horen bij het voorwerp.",
+  onderwerp:"Stofeigenschappen", bron:"§2.1 Stofeigenschappen, blz. 37"},
+ {type:"mc", pts:1, q:"Wanneer kan een gevaarlijke stof gevaar opleveren?",
+  options:["Bij inademen, inslikken, op huid/ogen/kleren, bij vuur en bij mengen","Alleen als je de stof inslikt","Alleen als de stof brandt","Alleen als de stof vast is"],
+  expl:"Gevaar ontstaat bij inademen, inslikken, op huid/ogen/kleren, bij vuur en bij mengen met andere stoffen.",
+  onderwerp:"Stofeigenschappen", bron:"§2.1 Stofeigenschappen, blz. 37"},
+ {type:"text", pts:1, q:"Een stof die bestaat uit twee of meer stoffen heet een …",
+  accept:["mengsel","een mengsel"], answer:"mengsel",
+  expl:"Een <b>mengsel</b> bestaat uit twee of meer stoffen; een zuivere stof uit één stof.",
+  onderwerp:"Zuivere stoffen en mengsels", bron:"§2.2 Mengsels, blz. 41"},
+ {type:"num", pts:2, q:"Op een fles water staat: <i>natrium 20 mg/L</i>. De fles bevat 750 mL. Hoeveel mg natrium zit er in de fles?",
+  value:15, tol:0.1, units:["mg","g","mg/L","mL"],
+  expl:"750 mL = 0,75 L. Massa = 20 mg/L × 0,75 L = <b>15 mg</b>.",
+  onderwerp:"Concentratie", bron:"§2.2 Mengsels, blz. 42 (concentratie in mg/L)"},
+ {type:"mc", pts:1, q:"Je lost zout op in water. Wat is de <b>opgeloste stof</b>?",
+  options:["Zout","Water","Zoutwater","Er is geen opgeloste stof"],
+  expl:"Zout is de opgeloste stof, water is het oplosmiddel.",
+  onderwerp:"Oplossing en suspensie", bron:"§2.2 Mengsels, blz. 42"},
+ {type:"mc", pts:1, q:"Hoe groot is een watermolecuul ongeveer?",
+  options:["0,15 nm","1 nm","0,15 mm","1 mm"],
+  expl:"Een watermolecuul is 0,15 nm (nanometer); een suikermolecuul ongeveer 1 nm.",
+  onderwerp:"Oplossing en suspensie", bron:"§2.2 Mengsels, blz. 43"},
+ {type:"mc", pts:1, q:"Waarvoor gebruik je alcohol op een doek?",
+  options:["Om voorwerpen vetvrij te maken","Om voorwerpen nat te houden","Om roest te maken","Om water op te lossen in vet"],
+  expl:"Met alcohol op een doek maak je voorwerpen vetvrij: vetten lossen wel op in alcohol, niet in water.",
+  onderwerp:"Alcohol als oplosmiddel", bron:"§2.2 Mengsels, blz. 44"},
+
+ {sec:"Deel B – Massa, volume en dichtheid (§2.3 en §2.4)"},
+ {type:"num", pts:1, q:"Reken om: 3,5 kg = … g",
+  value:3500, tol:0, units:["g","kg","mg"],
+  expl:"1 kg = 1000 g, dus 3,5 × 1000 = <b>3500 g</b>.",
+  onderwerp:"Massa en gewicht", bron:"§2.3 Massa en volume, blz. 48"},
+ {type:"num", pts:1, q:"Reken om: 750 mL = … L",
+  value:0.75, tol:0, units:["L","mL","cm³"],
+  expl:"1 L = 1000 mL, dus 750 : 1000 = <b>0,75 L</b>.",
+  onderwerp:"Volume en eenheden", bron:"§2.3 Massa en volume, blz. 49"},
+ {type:"mc", pts:1, q:"Voor welke stoffen gebruik je de eenheden L en mL?",
+  options:["Alleen voor vloeistoffen en gassen","Alleen voor vaste stoffen","Voor alle stoffen","Alleen voor metalen"],
+  expl:"L en mL gebruik je alleen voor vloeistoffen en gassen; voor vaste stoffen gebruik je dm³ en cm³.",
+  onderwerp:"Volume en eenheden", bron:"§2.3 Massa en volume, blz. 49"},
+ {type:"num", pts:1, q:"Er staat 20 mL water in een maatcilinder. Je laat er een metalen kogeltje in zakken. Het water stijgt tot 32 mL. Wat is het volume van het kogeltje in cm³?",
+  value:12, tol:0, units:["cm³","mL","g"], unitAlso:["mL"],
+  expl:"Onderdompelmethode: V = eindstand − beginstand = 32 − 20 = 12 mL = <b>12 cm³</b>.",
+  onderwerp:"Volume meten", bron:"§2.3 Massa en volume, blz. 49–50 (onderdompelmethode)"},
+ {type:"num", pts:2, q:"Het kogeltje uit de vorige vraag heeft een massa van 135,6 g. Bereken de dichtheid.",
+  value:11.3, tol:0.05, units:["g/cm³","g","cm³","mL"],
+  expl:"Gegeven: m = 135,6 g, V = 12 cm³. Formule: ρ = m / V.<br>ρ = 135,6 / 12 = <b>11,3 g/cm³</b>. Volgens de tabel is dat lood.",
+  onderwerp:"Dichtheid", bron:"§2.4 Dichtheid, blz. 57–58 (ρ = m/V, tabel 1)"},
+ {type:"num", pts:2, q:"Een metalen balkje is 4,0 cm lang, 2,0 cm breed en 1,0 cm hoog. De massa is 57,6 g. Bereken de dichtheid.",
+  value:7.2, tol:0.05, units:["g/cm³","g","cm³","kg"],
+  expl:"Eerst het volume: V = l · b · h = 4,0 · 2,0 · 1,0 = 8,0 cm³.<br>Dan ρ = m / V = 57,6 / 8,0 = <b>7,2 g/cm³</b>.",
+  onderwerp:"Dichtheid", bron:"§2.3 blz. 50 (V = l · b · h) en §2.4 Dichtheid, blz. 58 (ρ = m/V)"},
+ {type:"mc", pts:1, q:"Van welk metaal is het balkje uit de vorige vraag gemaakt? (Gebruik de tabel.)",
+  options:["Zink","IJzer","Staal","Aluminium"],
+  expl:"7,2 g/cm³ hoort bij zink. IJzer is 7,9, staal 7,8 en aluminium 2,7 g/cm³.",
+  onderwerp:"Dichtheid", bron:"§2.4 Dichtheid, blz. 57 (tabel 1)"},
+ {type:"num", pts:2, q:"Je weegt 50 mL alcohol. De massa is 40 g. Bereken de dichtheid van alcohol.",
+  value:0.8, tol:0.01, units:["g/cm³","g","mL","kg"],
+  expl:"50 mL = 50 cm³. ρ = m / V = 40 / 50 = <b>0,80 g/cm³</b>.",
+  onderwerp:"Dichtheid", bron:"§2.4 Dichtheid, blz. 57–58"},
+ {type:"mc", pts:1, q:"Welke van deze stoffen heeft volgens de tabel de <b>grootste dichtheid</b>?",
+  options:["Goud","Lood","Kwik","Zilver"],
+  expl:"Goud 19,3 &gt; kwik 13,5 &gt; lood 11,3 &gt; zilver 10,5 g/cm³.",
+  onderwerp:"Dichtheid", bron:"§2.4 Dichtheid, blz. 57 (tabel 1)"},
+ {type:"num", pts:2, q:"Een baksteen is 20 cm lang, 10 cm breed en 5,0 cm hoog. Bereken het volume.",
+  value:1000, tol:0, units:["cm³","cm²","cm","dm³"], alt:[{value:1, tol:0, unit:"dm³"}],
+  expl:"Gegeven: l = 20 cm, b = 10 cm, h = 5,0 cm. Formule: V = l · b · h.<br>V = 20 · 10 · 5,0 = <b>1000 cm³</b> (= 1 dm³).",
+  onderwerp:"Volume berekenen", bron:"§2.3 Massa en volume, blz. 50 (V = l · b · h)"},
+ {type:"num", pts:2, q:"Een stuk buis (massieve cilinder) heeft een diameter van 4,0 cm en een lengte van 50 cm. Bereken het volume. (Rond af op één decimaal.)",
+  value:628.3, tol:0.5, units:["cm³","cm²","cm","g"],
+  expl:"Let op: de straal is de helft van de diameter: r = 4,0 / 2 = 2,0 cm.<br>V = π · r² · h = π · 2,0² · 50 = π · 4,0 · 50 = <b>628,3 cm³</b>.",
+  onderwerp:"Volume berekenen", bron:"§2.3 Massa en volume, blz. 50 (V = π · r² · h)"},
+ {type:"mc", pts:1, q:"Je giet olie op water. Wat gebeurt er?",
+  options:["De olie drijft op het water","Het water drijft op de olie","Olie en water mengen helemaal","De olie zinkt en blijft op de bodem"],
+  expl:"Olie heeft een kleinere dichtheid dan water, dus olie drijft op water.",
+  onderwerp:"Drijven en zinken", bron:"§2.4 Dichtheid, blz. 58"},
+
+ {sec:"Deel C – Water: fasen en deeltjesmodel (§3.1 t/m §3.3)"},
+ {type:"mc", pts:1, q:"Wat is <b>stoom</b>?",
+  options:["Hete waterdamp; je kunt het niet zien","Kleine waterdruppeltjes die je kunt zien","Kleine ijskristallen","Lucht met rook erin"],
+  expl:"Stoom is hete waterdamp, en dat is net als waterdamp een onzichtbaar gas.",
+  onderwerp:"Fasen van water", bron:"§3.1 Water, blz. 85"},
+ {type:"mc", pts:1, q:"Hoe bewegen de moleculen in een <b>vaste stof</b>?",
+  options:["Ze trillen rond een evenwichtsstand","Ze bewegen langs elkaar","Ze bewegen los van elkaar op grote afstand","Ze bewegen helemaal niet"],
+  expl:"In een vaste stof trillen de moleculen rond een evenwichtsstand: vaste vorm en vast volume.",
+  onderwerp:"Deeltjesmodel", bron:"§3.1 Water, blz. 86"},
+ {type:"mc", pts:1, q:"Je laat een waterdruppel vallen op een vettig oppervlak. Welke aantrekking werkt er dan?",
+  options:["Alleen cohesie, geen adhesie","Alleen adhesie, geen cohesie","Adhesie is groter dan cohesie","Geen cohesie en geen adhesie"],
+  expl:"Op een vettig oppervlak is er geen adhesie (water–vet), alleen cohesie (water–water). De druppel blijft daardoor bolvormig liggen.",
+  onderwerp:"Cohesie en adhesie", bron:"§3.1 Water, blz. 87"},
+ {type:"mc", pts:1, q:"Welke vorm heeft de kristalstructuur van ijs?",
+  options:["Zeshoekig","Vierkant","Rond","Driehoekig"],
+  expl:"IJs heeft een zeshoekige kristalstructuur.",
+  onderwerp:"Kristallen", bron:"§3.1 Water, blz. 87"},
+ {type:"mc", pts:1, q:"Waaruit bestaan <b>metalen</b>?",
+  options:["Uit veel kleine kristalletjes","Uit één groot kristal","Uit losse moleculen zonder vaste plaats","Uit waterdruppels"],
+  expl:"Metalen bestaan uit veel kleine kristalletjes.",
+  onderwerp:"Kristallen", bron:"§3.1 Water, blz. 87"},
+ {type:"text", pts:1, q:"Hoe heet de faseovergang van <b>vloeistof naar vaste stof</b>?",
+  accept:["stollen","het stollen","bevriezen","stolling"], answer:"stollen (bij water: bevriezen)",
+  expl:"Vloeibaar → vast = <b>stollen</b>. Bij water heet dat bevriezen.",
+  onderwerp:"Faseovergangen", bron:"§3.3 Faseovergangen, blz. 98"},
+ {type:"mc", pts:1, q:"Welke faseovergang gaat precies de <b>andere kant op</b> dan smelten?",
+  options:["Stollen","Verdampen","Condenseren","Vervluchtigen"],
+  expl:"Smelten: vast → vloeibaar. Stollen: vloeibaar → vast.",
+  onderwerp:"Faseovergangen", bron:"§3.3 Faseovergangen, blz. 98"},
+ {type:"mc", pts:1, q:"Bij welke twee faseovergangen ontstaat een <b>vaste stof</b>?",
+  options:["Stollen en rijpen","Smelten en vervluchtigen","Condenseren en verdampen","Smelten en rijpen"],
+  expl:"Stollen: vloeibaar → vast. Rijpen: gas → vast.",
+  onderwerp:"Faseovergangen", bron:"§3.3 Faseovergangen, blz. 98"},
+ {type:"mc", pts:1, q:"Bij welke twee faseovergangen ontstaat een <b>vloeistof</b>?",
+  options:["Smelten en condenseren","Verdampen en stollen","Rijpen en vervluchtigen","Smelten en verdampen"],
+  expl:"Smelten: vast → vloeibaar. Condenseren: gas → vloeibaar.",
+  onderwerp:"Faseovergangen", bron:"§3.3 Faseovergangen, blz. 98"},
+ {type:"mc", pts:1, q:"Waarom <b>zet</b> een vaste stof uit als je hem verwarmt?",
+  options:["De moleculen gaan heviger trillen, waardoor de afstand tussen de moleculen groter wordt",
+           "De moleculen worden zelf groter",
+           "Er komen meer moleculen bij",
+           "De moleculen trekken elkaar sterker aan"],
+  expl:"Als de temperatuur stijgt, gaan de moleculen heviger trillen. De afstand tussen de moleculen wordt groter: de stof zet uit.",
+  onderwerp:"Smelten en verdampen volgens het deeltjesmodel", bron:"§3.3 Faseovergangen, blz. 99–100"},
+ {type:"mc", pts:1, q:"Water koelt af van 4 °C naar 0 °C (het bevriest nog niet). Wat gebeurt er met de <b>dichtheid</b>?",
+  options:["Die wordt kleiner, want het water zet uit en de massa blijft gelijk","Die wordt groter, want het water krimpt","Die blijft gelijk","Die wordt groter, want de massa neemt toe"],
+  expl:"Van 4 °C naar 0 °C zet water uit. De massa blijft gelijk, het volume wordt groter, dus ρ = m/V wordt kleiner. Bij 4 °C is de dichtheid het grootst.",
+  onderwerp:"Water: een uitzondering", bron:"§3.3 Faseovergangen, blz. 100–101"},
+ {type:"num", pts:2, q:"In een emmer zit 20 L water van 0 °C. Het water bevriest helemaal. Het volume neemt met ongeveer 10% toe. Hoeveel dm³ ijs ontstaat er ongeveer?",
+  value:22, tol:0.1, units:["dm³","L","cm³","kg"], unitAlso:["L"],
+  expl:"20 L = 20 dm³. 10% van 20 dm³ = 2 dm³. IJs: 20 + 2 = <b>22 dm³</b>.",
+  onderwerp:"Water: een uitzondering", bron:"§3.3 Faseovergangen, blz. 101"},
+
+ {sec:"Deel D – Temperatuur, smelt- en kookpunt (§3.2 en §3.4)"},
+ {type:"mc", pts:1, q:"Welke vloeistof zit meestal in een vloeistofthermometer?",
+  options:["Alcohol met een kleurstof","Water","Olie","Melk"],
+  expl:"Een vloeistofthermometer is gevuld met alcohol en een kleurstof.",
+  onderwerp:"Thermometer", bron:"§3.2 Temperatuur, blz. 92"},
+ {type:"num", pts:1, q:"Bij het ijken verdeel je de schaal tussen 0 °C en 100 °C in tien gelijke delen. Hoeveel graden is één deel?",
+  value:10, tol:0, units:["°C","°F"],
+  expl:"100 : 10 = <b>10 °C</b> per deel.",
+  onderwerp:"IJken", bron:"§3.2 Temperatuur, blz. 93"},
+ {type:"mc", pts:1, q:"Welke kleur heeft een weerhut?",
+  options:["Wit","Zwart","Groen","Rood"],
+  expl:"Een weerhut is een witgeschilderd kastje.",
+  onderwerp:"Weerhut", bron:"§3.2 Temperatuur, blz. 93"},
+ {type:"mc", pts:1, q:"Je verwarmt water in een pan. Welke bellen ontstaan er <b>eerst</b>?",
+  options:["Luchtbelletjes van opgeloste lucht","Waterdampbellen","Bellen van zuurstof uit het water","Er ontstaan pas bellen bij 100 °C"],
+  expl:"Eerst ontstaan luchtbelletjes (opgeloste lucht), daarna waterdampbellen.",
+  onderwerp:"Koken en kookpunt", bron:"§3.4 Kookpunt en smeltpunt, blz. 106"},
+ {type:"mc", pts:1, q:"Water kookt. Je blijft de pan verwarmen. Wat doet de temperatuur van het water?",
+  options:["Die blijft 100 °C","Die stijgt steeds verder","Die daalt","Die stijgt tot 110 °C en blijft dan gelijk"],
+  expl:"Tijdens het koken blijft de temperatuur 100 °C: dat is het kookpunt van water.",
+  onderwerp:"Koken en kookpunt", bron:"§3.4 Kookpunt en smeltpunt, blz. 106"},
+ {type:"mc", pts:1, q:"Wat is waar over het <b>smeltpunt van ijs</b> en het <b>vriespunt van water</b>?",
+  options:["Ze zijn allebei 0 °C","Het smeltpunt is hoger dan het vriespunt","Het vriespunt is hoger dan het smeltpunt","Het smeltpunt is 0 °C en het vriespunt 4 °C"],
+  expl:"Smeltend ijs heeft dezelfde temperatuur als bevriezend water: 0 °C.",
+  onderwerp:"Smeltpunt en vriespunt", bron:"§3.4 Kookpunt en smeltpunt, blz. 107"},
+ {type:"mc", pts:1, q:"Gebruik de tabel. Welke stof is bij <b>1000 °C vloeibaar</b>?",
+  options:["Aluminium","Goud","IJzer","Water"],
+  expl:"Aluminium smelt bij 660 °C en kookt bij 2467 °C, dus bij 1000 °C is het vloeibaar. Goud (1064) en ijzer (1559) zijn dan nog vast; water is een gas.",
+  onderwerp:"Smeltpunt en vriespunt", bron:"§3.4 Kookpunt en smeltpunt, blz. 107 (tabel 1)"},
+ {type:"mc", pts:1, q:"Wat heeft een mengsel van ijs en zout vergeleken met zuiver ijs?",
+  options:["Een lager smeltpunt","Een hoger smeltpunt","Hetzelfde smeltpunt","Geen smeltpunt"],
+  expl:"Een mengsel van ijs en zout heeft een lager smeltpunt dan zuiver ijs.",
+  onderwerp:"Vriespunt verlagen", bron:"§3.4 Kookpunt en smeltpunt, blz. 107"}
+];
+
+/* ---------- opbouw ---------- */
+const DURATION = 30*60;
+let remaining = DURATION, timerId = null, submitted = false;
+const form = document.getElementById('quiz');
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const norm = s => s.trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!]$/,'');
+const parseNum = s => {
+  s = s.trim().replace(/\s/g,'');
+  // punt gevolgd door precies 3 cijfers = duizendtalscheiding (2.500 = 2500)
+  if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g,'');
+  s = s.replace(',', '.');
+  return s==='' || isNaN(Number(s)) ? null : Number(s);
+};
+const fmt = n => String(n).replace('.', ',');
+
+function build() {
+  let n = 0, total = 0;
+  form.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    if (q.sec) { const h = document.createElement('h2'); h.className='section'; h.textContent=q.sec; form.appendChild(h); return; }
+    const div = document.createElement('div'); div.className='card q'; div.id='q'+idx;
+    if (q.type==='html') { div.innerHTML=q.html; form.appendChild(div); return; }
+    n++; total += q.pts; q.nr = n;
+    let body = `<h3><span>${n}. ${q.q}</span><span class="pts">${q.pts} p</span></h3>`;
+    if (q.type==='mc') {
+      q.shown = shuffle(q.options);
+      body += q.shown.map((o,i)=>`<label class="opt"><input type="radio" name="a${idx}" value="${i}"> ${'ABCD'[i]}. ${o}</label>`).join('');
+    } else if (q.type==='num') {
+      body += `<input type="text" inputmode="decimal" name="a${idx}" placeholder="getal">`;
+      if (q.units) {
+        q.shownUnits = shuffle([...new Set(q.units)]);
+        body += ` <select name="u${idx}"><option value="">eenheid…</option>${q.shownUnits.map(u=>`<option>${u.trim()}</option>`).join('')}</select>`;
+      }
+    } else if (q.type==='text') {
+      body += `<input type="text" name="a${idx}" placeholder="antwoord">`;
+    }
+    body += `<div class="feedback hidden"></div>`;
+    div.innerHTML = body; form.appendChild(div);
+  });
+  return total;
+}
+
+function saveResult(score, max, cijfer, duurSec, onderwerpen) {
+  try {
+    const K = 'julian-toetsen-resultaten';
+    const arr = JSON.parse(localStorage.getItem(K) || '[]');
+    arr.push({ vak:'Natuurkunde', toets:decodeURIComponent(location.pathname.split('/').pop()), titel:document.title,
+      score, max, cijfer, duurSec, datum:new Date().toISOString(), onderwerpen });
+    localStorage.setItem(K, JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function grade() {
+  if (submitted) return; submitted = true;
+  clearInterval(timerId); clearState();
+  let score = 0, max = 0;
+  const perTopic = {};
+  QUESTIONS.forEach((q, idx) => {
+    if (!q.type || q.type==='html') return;
+    max += q.pts;
+    const div = document.getElementById('q'+idx); div.classList.add('locked');
+    const fb = div.querySelector('.feedback'); let got = 0, correct = '';
+    if (q.type==='mc') {
+      const sel = form.querySelector(`input[name=a${idx}]:checked`);
+      const goodIdx = q.shown.indexOf(q.options[0]);
+      if (sel && Number(sel.value)===goodIdx) got = q.pts;
+      correct = `${'ABCD'[goodIdx]}. ${q.options[0]}`;
+      div.querySelectorAll('label.opt').forEach((l,i)=>{ if(i===goodIdx) l.style.background='#e5f5ec'; else if(sel && Number(sel.value)===i) l.style.background='#fdecea'; });
+    } else if (q.type==='num') {
+      const v = parseNum(form[`a${idx}`].value);
+      const u = q.units ? form[`u${idx}`].value : '';
+      let valOk = v!==null && Math.abs(v - q.value) <= q.tol + 1e-9;
+      let unitOk = true;
+      if (q.units) {
+        const okUnits = [q.units[0], ...(q.unitAlso||[])].map(x=>x.trim());
+        unitOk = okUnits.includes(u);
+      }
+      // alternatieve juiste combinatie getal + eenheid (bijv. 1650 mL)
+      (q.alt||[]).forEach(a => {
+        if (v!==null && Math.abs(v - a.value) <= a.tol + 1e-9 && (!valOk || !unitOk)) { valOk = true; unitOk = (u === a.unit); }
+      });
+      if (valOk && unitOk) got = q.pts;
+      else if (valOk && !unitOk) got = Math.max(q.pts-1, 0);
+      correct = fmt(q.value) + (q.units ? ' ' + q.units[0].trim() : '');
+      if (valOk && !unitOk) correct += ' (getal goed, eenheid fout)';
+    } else if (q.type==='text') {
+      const a = norm(form[`a${idx}`].value);
+      if (q.accept.map(norm).includes(a)) got = q.pts;
+      correct = q.answer;
+    }
+    score += got;
+    if (!perTopic[q.onderwerp]) perTopic[q.onderwerp] = {onderwerp:q.onderwerp, score:0, max:0};
+    perTopic[q.onderwerp].score += got; perTopic[q.onderwerp].max += q.pts;
+    fb.className = 'feedback ' + (got===q.pts ? 'good' : got>0 ? 'half' : 'bad');
+    fb.innerHTML = `<b>${got===q.pts?'✔ Goed':got>0?'◐ Deels goed':'✘ Fout'} – ${got}/${q.pts} p.</b> Juiste antwoord: <b>${correct}</b><br>${q.expl}<br><i class="bron">Bron: ${q.bron}</i>`;
+  });
+  const cijfer = Math.max(1, Math.round((1 + 9*score/max)*10)/10);
+  if (endTime) remaining = Math.max(0, Math.ceil((endTime - Date.now())/1000));
+  const used = DURATION - remaining, mm = Math.floor(used/60), ss = used%60;
+  saveResult(score, max, cijfer, Math.min(DURATION, used), Object.values(perTopic));
+  const res = document.getElementById('result');
+  res.classList.remove('hidden');
+  res.innerHTML = `<h2>Resultaat</h2>
+    <div class="big">${score} / ${max} punten</div>
+    <p>Indicatie cijfer: <b style="font-size:1.4rem">${fmt(cijfer)}</b> &nbsp;·&nbsp; Gebruikte tijd: ${mm}:${String(ss).padStart(2,'0')}${remaining<=0?' (tijd was op – automatisch ingeleverd)':''}</p>
+    <p>Scroll naar boven om per vraag te zien wat goed en fout ging, met uitleg.</p>
+    <p><a href="../../index.html">← Terug naar het overzicht</a></p>`;
+  document.getElementById('submitWrap').classList.add('hidden');
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+const STATE_KEY = 'nask-h2h3-4-state';
+let endTime = null;
+function saveState() {
+  if (submitted || !endTime) return;
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(huidigeStaat())); } catch (e) {}
+}
+function huidigeStaat() {
+  const answers = {};
+  form.querySelectorAll('input[type=text], select').forEach(el => answers[el.name] = el.value);
+  form.querySelectorAll('input[type=radio]:checked').forEach(el => answers[el.name] = el.value);
+  const order = {};
+  QUESTIONS.forEach((q, idx) => { if (q.shown || q.shownUnits) order[idx] = {shown:q.shown, shownUnits:q.shownUnits}; });
+  return {endTime, answers, order};
+}
+function clearState() { try { sessionStorage.removeItem(STATE_KEY); } catch (e) {} }
+
+function tick() {
+  if (submitted) return;
+  remaining = Math.max(0, Math.ceil((endTime - Date.now())/1000));
+  const t = document.getElementById('timer');
+  const m = Math.floor(remaining/60), s = remaining%60;
+  t.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  t.className = remaining <= 60 ? 'danger' : remaining <= 300 ? 'warn' : '';
+  if (remaining <= 0) {
+    grade();
+    const msg = document.createElement('div');
+    msg.className = 'card timeup';
+    msg.textContent = 'De tijd is om! Je toets is automatisch ingeleverd en je resultaat is opgeslagen.';
+    const res = document.getElementById('result');
+    res.insertBefore(msg, res.firstChild);
+  }
+}
+
+function startQuiz(state) {
+  build();
+  if (state) {
+    Object.entries(state.order||{}).forEach(([idx,o]) => {
+      const q = QUESTIONS[idx]; const div = document.getElementById('q'+idx);
+      if (o.shown) { q.shown = o.shown; div.querySelectorAll('label.opt').forEach((l,i)=>{ l.lastChild.textContent = ` ${'ABCD'[i]}. ${o.shown[i]}`; }); }
+      if (o.shownUnits) { q.shownUnits = o.shownUnits; const sel = div.querySelector('select'); sel.innerHTML = `<option value="">eenheid…</option>` + o.shownUnits.map(u=>`<option>${u.trim()}</option>`).join(''); }
+    });
+    Object.entries(state.answers||{}).forEach(([name,val]) => {
+      const els = form.querySelectorAll(`[name="${name}"]`);
+      els.forEach(el => { if (el.type==='radio') el.checked = (el.value===val); else el.value = val; });
+    });
+  }
+  endTime = state ? state.endTime : Date.now() + DURATION*1000;
+  document.getElementById('start').classList.add('hidden');
+  ['quiz','tablesCard','submitWrap'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
+  saveState();
+  form.addEventListener('input', saveState);
+  form.addEventListener('change', saveState);
+  tick();
+  if (!submitted) timerId = setInterval(tick, 1000);
+}
+
+document.getElementById('startBtn').onclick = () => startQuiz(null);
+document.addEventListener('visibilitychange', () => { if (endTime && !submitted) tick(); });
+window.addEventListener('beforeunload', e => {
+  if (endTime && !submitted) { saveState(); e.preventDefault(); e.returnValue = ''; }
+});
+(function restore() {
+  try {
+    const st = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null');
+    if (st && st.endTime) startQuiz(st);
+  } catch (e) {}
+})();
+document.getElementById('submitBtn').onclick = () => {
+  if (confirm('Weet je zeker dat je wilt inleveren?')) grade();
+};
+form.addEventListener('submit', e => e.preventDefault());
+window.addEventListener('beforeunload', e => { if (timerId && !submitted) { e.preventDefault(); e.returnValue=''; } });
+
+// Vergrendeling (zie TOETS-FORMAAT.md): sync.js toont een gemaakte toets alleen nog als uitslag.
+window.JT_TOETS = {
+  vak: 'Natuurkunde',
+  bezig: () => !!endTime && !submitted,
+  staat: () => huidigeStaat(),
+  bekijk: (st) => {
+    startQuiz(Object.assign({}, st || {}, { endTime: Date.now() + DURATION*1000 }));
+    grade();
+    ['result','timer','submitWrap'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    return true;
+  }
+};
+</script>
+<script src="../../sync.js"></script>
+</body>
+</html>

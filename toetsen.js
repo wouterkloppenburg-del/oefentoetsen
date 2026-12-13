@@ -1,5 +1,5 @@
 // Automatisch gegenereerd door update-manifest.ps1 - niet met de hand bewerken.
-window.MANIFEST_BIJGEWERKT = "2026-12-12T17:32:54";
+window.MANIFEST_BIJGEWERKT = "2026-12-13T11:34:03";
 window.VAKKEN = [
     {
         "vak":  "Beeldende vorming",
@@ -189,6 +189,12 @@ window.TOETSEN = [
         "titel":  "Oefentoets NaSk \u2013 H2 Stoffen \u0026 H3 Water (variant 3)",
         "pad":  "Natuurkunde/Oefentoets/Oefentoets_NaSk_H2-H3_3.html",
         "aangemaakt":  "2026-12-12T17:29:46"
+    },
+    {
+        "vak":  "Natuurkunde",
+        "titel":  "Oefentoets NaSk \u2013 H2 Stoffen \u0026 H3 Water (variant 4)",
+        "pad":  "Natuurkunde/Oefentoets/Oefentoets_NaSk_H2-H3_4.html",
+        "aangemaakt":  "2026-12-13T11:33:48"
     },
     {
         "vak":  "Wiskunde",
